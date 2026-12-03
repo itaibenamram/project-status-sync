@@ -12,9 +12,10 @@ sources:
   - Itai (2026-12-03): "lets debug/research what I've been constantly asking YOU for the past 4-5 days", then "I agree" to the three fixes
   - Project chat audit, Nov 30 to Dec 3: ~65 of ~170 of Itai's messages were status questions (see #185)
   - Itai (2026-12-03): the storybook should answer most "what's going on" questions
+  - Itai (2026-12-03): "we're a different product that claude project uses - so almost a full new look"; cobalt, meaning "something needs you"; "I want us to use more icons as well (merge and approve for example)"
   - STANDARDS.md (Asking Itai, Who wrote a comment, Merging), .github/workflows/agent-bridge.yml, storybook-site.yml
   - tools/storybook-site (build.mjs, src/gate.ts, wrangler.jsonc)
-  - Project status artifact (2026-12-02, v4 look Itai kept): rows with a status word, issue or PR number on every row, a light progress bar per area
+  - Project status artifact (2026-12-02, v4 look Itai kept): rows with a status word, issue or PR number on every row, a light progress bar per area; drawn in v3 with this repo's own kit (kit.brief.md, v3.0)
   - GitHub docs: built-in project automations can't react to labels; GITHUB_TOKEN can't write a user-owned project; merges made with GITHUB_TOKEN don't start other workflows
 depends_on: []
 stores_data: yes
@@ -22,7 +23,7 @@ epic: 1
 issues: [1]
 status: for approval
 prs: []
-version: 2
+version: 3
 ---
 ## Story
 
@@ -34,7 +35,7 @@ Built in three parts that can ship one at a time: the Status page (steps 1–5),
 
 Starts from: Phone home screen › Status
 
-1. **Answer first: what needs you.** One line says how many things need you ("3 things need you"), then those items, each with what it is, its number, how long it has waited and its one action (approve, merge, decide). Desktop: the answer and Needs you across the top, The work and Getting there side by side below. (H23.1)
+1. **Answer first: what needs you.** One line says how many things need you ("3 things need you"), then those items, each with what it is, its number, how long it has waited and its one icon action in cobalt (approve, merge, decide). Desktop: the answer and Needs you across the top, The work and Getting there side by side below. (H23.1)
 2. **Who has each piece of work.** The work is one list; each row starts with the mark of who has it next (Claude, Grok, Sunny). An issue whose last word is yours, Grok's or Sunny's with no Claude reply after it is Claude's turn. (H23.2)
 3. **What's stuck comes first.** Counts of stuck and moving work open The work. Only exceptions get a word: Fixing (a red check) and Quiet (24 hours with nothing). They sort to the top. (H23.3, H23.4)
 4. **Getting there.** Each epic with how much of it is done, the latest merges with all of the week's one tap away, and the phone app's version. (H23.5, H23.6)
@@ -80,7 +81,7 @@ In Sunup:
 - The existing `STORYBOOK_DEPLOY_TOKEN` (from the Edit Cloudflare Workers template) can deploy the page and create and write its KV namespace, so no new Cloudflare token is needed.
 - The Sunup repo can use an Action from another private repo of Itai's once he allows it in `project-status-sync`'s Settings › Actions › Access.
 - The Actions token can read everything the page needs (issues, PRs, checks, sub-issues) in this repo.
-- The page follows the Project status look Itai kept: one column, a status word on each row, a number on every row, light progress bars, and Sunup kit tokens in light and dark.
+- The page follows the Project status look Itai kept (one column, a number on every row, light progress bars) in this product's own kit: cobalt only for what needs you, icons for actions and states, light and dark.
 
 ## Decided
 
@@ -100,3 +101,4 @@ In Sunup:
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
 | v1 | 2026-12-03 | for approval | "Not clear at all. sections need to be clearer. what's the story we're telling here? where should the eyes go first? what's the visual hierarchy here?" (Itai, on step 1) | 185 |
+| v2 | 2026-12-03 | for approval | "we're a different product that claude project uses - so almost a full new look" and "I want us to use more icons as well" (Itai): redrawn in Project status's own kit | 1 |
