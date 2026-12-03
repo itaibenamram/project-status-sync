@@ -37,4 +37,4 @@ A quiet, dense instrument panel: a neutral page where the only colour that speak
 
 ## Story conventions
 
-Checks use `H<flow number>.<n>`. Decisions use `D-<n>`. The status-sync story keeps the number it had in Sunup (flow 23, checks H23.n, decisions D-92 and D-94 to D-98), so links from Sunup's #185 still match. Statuses are `not started`, `partly`, and `done`. The product owner approves each story.
+Checks use `H<flow number>.<n>`. Decisions use `D-<n>`. The status-sync story is flow 1 (it was flow 23 in Sunup; its Sunup decisions D-92 and D-94 to D-98 are D-1 to D-6 here). Statuses are `not started`, `partly`, and `done`. The product owner approves each story.

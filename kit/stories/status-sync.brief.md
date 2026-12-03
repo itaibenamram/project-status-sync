@@ -2,7 +2,7 @@
 flow: status-sync
 title: See where the project stands without asking
 short: Project status
-number: 23
+number: 1
 preset: blueprint
 roles: [owner (Itai), Claude threads, Grok (sunup-finops-advisor), Sunny (sunny-sunup-finance)]
 sources:
@@ -35,14 +35,14 @@ Built in three parts that can ship one at a time: the Status page (steps 1–5),
 
 Starts from: Phone home screen › Status
 
-1. **Answer first: what needs you.** One line says how many things need you ("3 things need you"), then those items, each with what it is, its number, how long it has waited and its one icon action in cobalt (approve, merge, decide). Desktop: the answer and Needs you across the top, The work and Getting there side by side below. (H23.1)
-2. **Who has each piece of work.** The work is one list; each row starts with the mark of who has it next (Claude, Grok, Sunny). An issue whose last word is yours, Grok's or Sunny's with no Claude reply after it is Claude's turn. (H23.2)
-3. **What's stuck comes first.** Counts of stuck and moving work open The work. Only exceptions get a mark: Fixing (a red check) and Quiet (24 hours with nothing), an icon with its word on desktop and the icon alone on the phone. They sort to the top. (H23.3, H23.4)
-4. **Getting there.** Each epic with how much of it is done, the latest merges with all of the week's one tap away, and the phone app's version. (H23.5, H23.6)
-5. **Nothing needs you, and when the page is behind.** With nothing waiting, the opening line says "Nothing needs you". If the last update is over an hour old while work is open, a quiet warning sits above the answer. (H23.7)
-6. **No one keeps it up to date.** Each GitHub event refreshes the page within about a minute, with no AI calls; a burst makes one refresh. `building` and `review` stop being labels, and `needs you` comes off by itself when Itai replies without the Claude Code footer. (H23.8, H23.9)
-7. **Green PRs merge themselves.** A thread adds `ready` to a PR that meets STANDARDS "Merging"; an off-the-shelf Action squash-merges it once every check is green and the branch is up to date, and the usual deploys still run. (H23.10)
-8. **Every reply reaches a thread.** The relay also carries Itai's own issue comments to open PRs that mention the issue; a reply with no open PR shows as Claude's turn in The work. (H23.11)
+1. **Answer first: what needs you.** One line says how many things need you ("3 things need you"), then those items, each with what it is, its number, how long it has waited and its one icon action in cobalt (approve, merge, decide). Desktop: the answer and Needs you across the top, The work and Getting there side by side below. (H1.1)
+2. **Who has each piece of work.** The work is one list; each row starts with the mark of who has it next (Claude, Grok, Sunny). An issue whose last word is yours, Grok's or Sunny's with no Claude reply after it is Claude's turn. (H1.2)
+3. **What's stuck comes first.** Counts of stuck and moving work open The work. Only exceptions get a mark: Fixing (a red check) and Quiet (24 hours with nothing), an icon with its word on desktop and the icon alone on the phone. They sort to the top. (H1.3, H1.4)
+4. **Getting there.** Each epic with how much of it is done, the latest merges with all of the week's one tap away, and the phone app's version. (H1.5, H1.6)
+5. **Nothing needs you, and when the page is behind.** With nothing waiting, the opening line says "Nothing needs you". If the last update is over an hour old while work is open, a quiet warning sits above the answer. (H1.7)
+6. **No one keeps it up to date.** Each GitHub event refreshes the page within about a minute, with no AI calls; a burst makes one refresh. `building` and `review` stop being labels, and `needs you` comes off by itself when Itai replies without the Claude Code footer. (H1.8, H1.9)
+7. **Green PRs merge themselves.** A thread adds `ready` to a PR that meets STANDARDS "Merging"; an off-the-shelf Action squash-merges it once every check is green and the branch is up to date, and the usual deploys still run. (H1.10)
+8. **Every reply reaches a thread.** The relay also carries Itai's own issue comments to open PRs that mention the issue; a reply with no open PR shows as Claude's turn in The work. (H1.11)
 
 ## Data model
 
@@ -52,7 +52,7 @@ Starts from: Phone home screen › Status
 
 ## Code hygiene
 
-The tool lives in its own private repo, `itaibenamram/project-status-sync` (D-92). Sunup is its first user and only plugs it in.
+The tool lives in its own private repo, `itaibenamram/project-status-sync` (D-1). Sunup is its first user and only plugs it in.
 
 In `project-status-sync`:
 - `action.yml`: a reusable GitHub Action that Sunup calls with `uses: itaibenamram/project-status-sync@v1`.
@@ -85,12 +85,12 @@ In Sunup:
 
 ## Decided
 
-- D-94 The page is its own site behind the storybook's Cloudflare Access sign-in, saved to the phone's home screen and linked from the storybook; the Project status artifact retires. (Itai, 2026-12-03)
-- D-95 Any thread may add `ready` to a PR that meets STANDARDS "Merging"; a PR that changes production data or secrets waits for Itai to add `ready`. (Itai, 2026-12-03)
-- D-96 Itai creates a fine-grained `MERGE_TOKEN` when auto-merge is built. (Itai, 2026-12-03)
-- D-97 Work is quiet after 24 hours with no commit, comment or CI run. (Itai, 2026-12-03)
-- D-98 Refreshes run on the home runners and fall back to GitHub's. (Itai, 2026-12-03)
-- D-92 The status tool is its own product in its own private repo, `itaibenamram/project-status-sync`, used by Sunup the way Kitflow is. (Itai, 2026-12-03)
+- D-2 The page is its own site behind the storybook's Cloudflare Access sign-in, saved to the phone's home screen and linked from the storybook; the Project status artifact retires. (Itai, 2026-12-03)
+- D-3 Any thread may add `ready` to a PR that meets STANDARDS "Merging"; a PR that changes production data or secrets waits for Itai to add `ready`. (Itai, 2026-12-03)
+- D-4 Itai creates a fine-grained `MERGE_TOKEN` when auto-merge is built. (Itai, 2026-12-03)
+- D-5 Work is quiet after 24 hours with no commit, comment or CI run. (Itai, 2026-12-03)
+- D-6 Refreshes run on the home runners and fall back to GitHub's. (Itai, 2026-12-03)
+- D-1 The status tool is its own product in its own private repo, `itaibenamram/project-status-sync`, used by Sunup the way Kitflow is. (Itai, 2026-12-03)
 
 ## Open
 
