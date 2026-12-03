@@ -347,3 +347,14 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .calm-box { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 36px 16px 28px; }
 /* A story step's frames: the phone row, then the desktop frame below it */
 .step-frames { display: grid; gap: 18px; }
+/* Cobalt only means "needs you": base parts that used the accent for other jobs take ink or grey here. */
+a { color: var(--ink); }
+a:hover { text-decoration: underline; }
+.progress > i { background: var(--ink2); }
+.new { background: var(--sunk); color: var(--ink2); }
+.tab .n.hot { background: var(--ink); color: var(--bg); }
+.toast .act { color: var(--bg); text-decoration: underline; }
+.erd .key rect { stroke: var(--ink); }
+.diagram svg .box.acc { stroke: var(--ink); }
+/* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
+.item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }

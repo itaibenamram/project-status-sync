@@ -37,7 +37,7 @@ Starts from: Phone home screen › Status
 
 1. **Answer first: what needs you.** One line says how many things need you ("3 things need you"), then those items, each with what it is, its number, how long it has waited and its one icon action in cobalt (approve, merge, decide). Desktop: the answer and Needs you across the top, The work and Getting there side by side below. (H23.1)
 2. **Who has each piece of work.** The work is one list; each row starts with the mark of who has it next (Claude, Grok, Sunny). An issue whose last word is yours, Grok's or Sunny's with no Claude reply after it is Claude's turn. (H23.2)
-3. **What's stuck comes first.** Counts of stuck and moving work open The work. Only exceptions get a word: Fixing (a red check) and Quiet (24 hours with nothing). They sort to the top. (H23.3, H23.4)
+3. **What's stuck comes first.** Counts of stuck and moving work open The work. Only exceptions get a mark: Fixing (a red check) and Quiet (24 hours with nothing), an icon with its word on desktop and the icon alone on the phone. They sort to the top. (H23.3, H23.4)
 4. **Getting there.** Each epic with how much of it is done, the latest merges with all of the week's one tap away, and the phone app's version. (H23.5, H23.6)
 5. **Nothing needs you, and when the page is behind.** With nothing waiting, the opening line says "Nothing needs you". If the last update is over an hour old while work is open, a quiet warning sits above the answer. (H23.7)
 6. **No one keeps it up to date.** Each GitHub event refreshes the page within about a minute, with no AI calls; a burst makes one refresh. `building` and `review` stop being labels, and `needs you` comes off by itself when Itai replies without the Claude Code footer. (H23.8, H23.9)

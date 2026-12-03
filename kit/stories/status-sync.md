@@ -115,10 +115,10 @@ flowchart LR
 
 | When | What happens |
 | --- | --- |
-| The home PC is off | The run falls back to GitHub's runners; if that fails too, step 6's warning shows after an hour |
+| The home PC is off | The run falls back to GitHub's runners; if that fails too, step 5's warning shows after an hour |
 | A burst of 20 events after a merge | Runs cancel each other; the newest writes once |
-| A PR names no issue | It still shows under Moving, without an epic; STANDARDS asks every PR to name its issue |
-| An item is both needs you and assigned to Grok | It shows once, under Waiting on you |
+| A PR names no issue | It still shows in The work, without an epic; STANDARDS asks every PR to name its issue |
+| An item is both needs you and assigned to Grok | It shows once, under Needs you |
 | A comment from itaibenamram with the Claude Code footer | Counts as Claude, not Itai: it doesn't clear needs you and isn't relayed as his |
 | A ready PR goes red after a push | It waits; it merges when green again, or a thread takes ready off |
 
@@ -181,8 +181,8 @@ itaibenamram/Personal-finance
 
 | Was | Now (v3) | Why |
 | --- | --- | --- |
-| v2: drawn in Sunup's kit (dark obsidian, periwinkle accent, the Sunup mark) | Project status's own kit v3.0: a neutral page where cobalt is the only colour, and it means "needs you"; the status-light mark | "we're a different product that claude project uses - so almost a full new look" (Itai, Dec 3); "Cobalt and the accent is something needs you" |
-| v2: word buttons (Approve, Merge, Decide) and word chips (Fixing, Quiet) | Icon buttons with names and tooltips; Fixing is a wrench, Quiet a moon, ready a green merge icon; retry is an icon on the Fixing row | "I want us to use more icons as well (merge and approve for example). Sunup also had that problem that instead of visuals it used text." (Itai, Dec 3) |
+| v2: drawn in Sunup's kit (dark obsidian, periwinkle accent, the Sunup mark) | Project status's own kit v3.0: a neutral page where cobalt is the only colour, and it means "needs you"; the status-light mark | "we're a different product that claude project uses - so almost a full new look" (Itai, Dec 3, #1); "Cobalt and the accent is something needs you" |
+| v2: word buttons (Approve, Merge, Decide) and word chips (Fixing, Quiet) | Icon buttons with names and tooltips; Fixing is a wrench, Quiet a moon, ready a green merge icon; retry is an icon on the Fixing row | "I want us to use more icons as well (merge and approve for example). Sunup also had that problem that instead of visuals it used text." (Itai, Dec 3, #1) |
 | v2: Grok and Sunny shared the sparkles mark | Sunny has its own sun mark | One mark per actor (S19) |
 | v2: "Nothing needs you" only changed the heading | A calm, centred answer and a grey dot in the mark | The new kit's empty state: the mark itself says whether anything waits |
 | Was (v1) | Now (v2) | Why |

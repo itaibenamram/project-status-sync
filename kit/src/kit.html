@@ -70,13 +70,13 @@
       <div class="row wrap" style="gap:14px">
         <svg class="i"><use href="#i-approve"/></svg><svg class="i"><use href="#i-merge"/></svg><svg class="i"><use href="#i-decide"/></svg><svg class="i"><use href="#i-refresh"/></svg><svg class="i"><use href="#i-reply"/></svg><svg class="i"><use href="#i-pr"/></svg><svg class="i"><use href="#i-issue"/></svg><svg class="i"><use href="#i-wrench"/></svg><svg class="i"><use href="#i-moon"/></svg><svg class="i"><use href="#i-running"/></svg><svg class="i"><use href="#i-flag"/></svg><svg class="i"><use href="#i-phone"/></svg><svg class="i"><use href="#i-claude"/></svg><svg class="i"><use href="#i-sparkles"/></svg><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-external"/></svg>
       </div>
-      <figcaption><b>Icons over words.</b> Approve, merge, decide, retry, reply; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
+      <figcaption><b>Never an action or a state without its icon</b>, and never an icon without an accessible name. Approve, merge, decide, retry, reply; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="row wrap" style="gap:12px">
         <span class="chip line">corners 6 · 8 · 12</span><span class="state ready"><svg class="i"><use href="#i-merge"/></svg>pill tags</span><span class="chip line">controls 32 / phone 36</span><span class="chip line">tap 44 on the phone</span>
       </div>
-      <figcaption><b>Soft shapes</b>: 12px for sheets and frames, 8px for buttons, pills for states. Spacing steps are 4, 8, 12, 20.</figcaption>
+      <figcaption><b>Soft shapes, three radii only</b>: 12px for sheets and frames, 8px for buttons, pills for states; never square corners or a fourth radius. Spacing steps are 4, 8, 12, 20.</figcaption>
     </figure>
   </div>
 
@@ -151,10 +151,10 @@
   <div class="spec">
     <figure class="surface pad full">
       <div class="sh">The work<span class="counts"><span><b>2</b>stuck</span><span><b>5</b>moving</span></span></div>
-      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span><span class="act" role="button" aria-label="Retry checks on PR 188" title="Retry checks on PR 188"><svg class="i"><use href="#i-refresh"/></svg></span></span></div>
+      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red · 3 h</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span><span class="act" role="button" aria-label="Retry checks on PR 188" title="Retry checks on PR 188"><svg class="i"><use href="#i-refresh"/></svg></span></span></div>
       <div class="item"><span class="who" aria-label="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><span><span class="t">Sunny's own sign-in, part 2</span><span class="m"><svg class="i"><use href="#i-issue"/></svg><span class="ref">#142</span>· nothing for 1 day</span></span><span class="end"><span class="state quiet"><svg class="i"><use href="#i-moon"/></svg>Quiet</span></span></div>
-      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i"><use href="#i-running"/></svg>checks running</span></span><span class="end"></span></div>
-      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Share grants: the export's average price</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 190</span>· checks passed</span></span><span class="end"><span class="state ready only" aria-label="Merges itself" title="Merges itself"><svg class="i"><use href="#i-merge"/></svg></span></span></div>
+      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i"><use href="#i-running"/></svg>checks running · 6 min</span></span><span class="end"></span></div>
+      <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Share grants: the export's average price</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 190</span>· checks passed · 20 min</span></span><span class="end"><span class="state ready only" aria-label="Merges itself" title="Merges itself"><svg class="i"><use href="#i-merge"/></svg></span></span></div>
       <figcaption><b>Mark the exception, not the rule.</b> Moving work has no state. Stuck work gets an icon and one word, <b>Fixing</b> (a red check, with retry) or <b>Quiet</b> (24 hours with nothing), and sorts to the top. A PR labelled ready shows a green merge icon only: it merges itself. Counts of stuck and moving open the section.</figcaption>
     </figure>
   </div>
@@ -215,13 +215,13 @@
         <div class="mi"><svg class="i"><use href="#i-external"/></svg>Open on GitHub</div>
         <div class="mi hi"><svg class="i"><use href="#i-link"/></svg>Copy link</div>
         <div class="ms"></div>
-        <div class="mi"><svg class="i"><use href="#i-moon"/></svg>Quiet means 24 h</div>
+        <div class="mi"><svg class="i"><use href="#i-refresh"/></svg>Retry checks</div>
       </div>
       <figcaption>The row's ⋯ menu holds <b>everything except the main action</b>, top right of the row.</figcaption>
     </figure>
     <figure class="surface pad">
       <span class="toast"><svg class="i"><use href="#i-merge"/></svg>PR 189 merged</span>
-      <figcaption><b>One quiet toast per action</b>, at the foot of the screen; the row leaves Needs you on the next refresh.</figcaption>
+      <figcaption><b>One quiet toast per action</b>, at the foot of the screen. <b>Motion is state only</b>: when a refresh moves a row (it leaves Needs you, turns Quiet) it fades in 0.2s; nothing else moves, and reduced motion turns it off.</figcaption>
     </figure>
   </div>
 
@@ -257,11 +257,11 @@
           <div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><span class="ref">PR 189</span>· 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i"><use href="#i-merge"/></svg></span></span></div>
           <div class="item"><span class="need-bar"></span><span><span class="t">Keep or drop the idea: US estate tax</span><span class="m"><span class="ref">#131</span>· 1 day</span></span><span class="end"><span class="act need" role="button" aria-label="Decide on #131" title="Decide on #131"><svg class="i"><use href="#i-decide"/></svg></span></span></div>
           <div class="sh">The work<span class="counts"><span><b>2</b>stuck</span><span><b>5</b>moving</span></span></div>
-          <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent there before</span><span class="m"><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing only" aria-label="Fixing" title="Fixing"><svg class="i"><use href="#i-wrench"/></svg></span></span></div>
+          <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent there before</span><span class="m"><span class="ref">PR 188</span>· 3 h</span></span><span class="end"><span class="state fixing only" aria-label="Fixing" title="Fixing"><svg class="i"><use href="#i-wrench"/></svg></span></span></div>
           <div class="item"><span class="who" aria-label="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><span><span class="t">Sunny's own sign-in, part 2</span><span class="m"><span class="ref">#142</span>· 1 day</span></span><span class="end"><span class="state quiet only" aria-label="Quiet" title="Quiet"><svg class="i"><use href="#i-moon"/></svg></span></span></div>
         </div>
       </div>
-      <figcaption>The phone frame is <b>390×844</b>, drawn first. No tab bar: it is one page, answer first. On the phone, states shrink to their icon to keep titles whole. Target sizes: 390×844 and 1280×800.</figcaption>
+      <figcaption>The phone frame is <b>390×844</b>, drawn first, and every story is <b>checked at 360px wide</b>: titles cut with an ellipsis, never wrap into the meta line, and nothing clips. No tab bar: it is one page, answer first. On the phone, states shrink to their icon to keep titles whole. Target sizes: 390×844 and 1280×800.</figcaption>
     </figure>
     <figure class="full">
       <div class="frame desktop"><div class="ps-wrap">
@@ -272,11 +272,12 @@
             <p class="sub">The rest is moving.</p>
             <div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i"><use href="#i-approve"/></svg></span></span></div>
             <div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· checks passed · changes live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i"><use href="#i-merge"/></svg></span></span></div>
+            <div class="item"><span class="need-bar"></span><span><span class="t">Keep or drop the idea: US estate tax</span><span class="m"><svg class="i"><use href="#i-issue"/></svg><span class="ref">#131</span>· idea · 1 day</span></span><span class="end"><span class="act need" role="button" aria-label="Decide on #131" title="Decide on #131"><svg class="i"><use href="#i-decide"/></svg></span></span></div>
           </div>
           <div>
             <div class="sh">The work<span class="counts"><span><b>2</b>stuck</span><span><b>5</b>moving</span></span></div>
-            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span></span></div>
-            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><span class="ref">PR 184</span>· checks running</span></span><span class="end"></span></div>
+            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><span class="ref">PR 188</span>· 1 check red · 3 h</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span></span></div>
+            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><span class="ref">PR 184</span>· checks running · 6 min</span></span><span class="end"></span></div>
           </div>
           <div>
             <div class="sh">Getting there<span class="c">3 epics</span></div>

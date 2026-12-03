@@ -355,6 +355,17 @@ button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-siz
 .calm-box { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 36px 16px 28px; }
 /* A story step's frames: the phone row, then the desktop frame below it */
 .step-frames { display: grid; gap: 18px; }
+/* Cobalt only means "needs you": base parts that used the accent for other jobs take ink or grey here. */
+a { color: var(--ink); }
+a:hover { text-decoration: underline; }
+.progress > i { background: var(--ink2); }
+.new { background: var(--sunk); color: var(--ink2); }
+.tab .n.hot { background: var(--ink); color: var(--bg); }
+.toast .act { color: var(--bg); text-decoration: underline; }
+.erd .key rect { stroke: var(--ink); }
+.diagram svg .box.acc { stroke: var(--ink); }
+/* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
+.item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
 
 html:has(body.sb), body.sb { height: 100%; }
 body.sb { overflow: hidden; margin: 0; }
@@ -652,7 +663,7 @@ body.sb-folded #sb-fold .i { transform: rotate(180deg); }
 
 <div class="sb-bar" id="sb-filters"><span class="lbl">Sort</span><span class="seg"><button type="button" data-sort="changed" aria-pressed="true">Changed</button><button type="button" data-sort="created" aria-pressed="false">Created</button><button type="button" data-sort="number" aria-pressed="false">Number</button></span></div>
 <div class="sb-fold sb-chapter" data-epic="1" data-fold="epic-1"><div class="sb-fh" data-fold-head role="button" tabindex="0" aria-expanded="true"><svg class="i sm sb-chev"><use href="#i-down"/></svg><b>Status page</b><a href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">#1</a><span class="sb-meta" title="1 story · A page that keeps itself up to date from GitHub events: what needs the owner, the work, and progress per epic"><span class="sb-count">1 story</span><span class="sb-purpose"> · A page that keeps itself up to date from GitHub events: what needs the owner, the work, and progress per epic</span></span></div><div class="sb-fold-body"><a class="sb-sline" href="#flow-status-sync" data-status="for approval" data-epic="1" data-preset="blueprint" data-platform="" data-num="23" data-changed="2026-12-03" data-created="2026-12-03"><span class="sb-strip warn"></span><span class="sb-sl"><span class="sb-nm">See where the project stands without asking</span><span class="sb-fx"><span>for approval</span><span>blueprint · v3</span><span>0 of 11 proven</span><span>#1</span><span>2 past versions</span></span></span><span class="sb-dt"><span>changed Dec 3</span><span>created Dec 3</span></span></a></div></div>
-<p class="xs faint">Built by kit/build.mjs at 21:47. The next build replaces this page; edit the stories, not this file.</p>
+<p class="xs faint">Built by kit/build.mjs at 21:49. The next build replaces this page; edit the stories, not this file.</p>
 </section>
 <section data-view="checks" hidden>
 <div class="sb-bar"><button class="sb-fchip" type="button" data-cf="not started" aria-pressed="false">Not started <span class="n">11</span></button><span class="lbl">Group by</span><span class="seg"><button type="button" data-gb="story" aria-pressed="true">Story</button><button type="button" data-gb="status" aria-pressed="false">Status</button></span></div>
