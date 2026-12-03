@@ -1,0 +1,9 @@
+{
+  "extraKnownMarketplaces": {
+    "kitflow": {
+      "source": { "source": "github", "repo": "itaibenamram/kitflow" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": { "kitflow@kitflow": true }
+}

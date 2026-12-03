@@ -6,7 +6,7 @@ number: 23
 preset: blueprint
 roles: [owner (Itai), Claude threads, Grok (sunup-finops-advisor), Sunny (sunny-sunup-finance)]
 sources:
-  - issue #185, epic #80
+  - Sunup issue itaibenamram/Personal-finance#185, Sunup epic #80; this repo's issue #1
   - Itai (2026-12-03): "I feel that I asked you 100 times to update the board. i want event driven, not scheduled. I know orchestration is token consuming. And after a few days of work - we're not 100% synced."
   - Itai (2026-12-03): "Github didn't give me the view I expected." and the orchestration between Claude and Grok "is getting better - but not 100% yet"
   - Itai (2026-12-03): "lets debug/research what I've been constantly asking YOU for the past 4-5 days", then "I agree" to the three fixes
@@ -18,8 +18,8 @@ sources:
   - GitHub docs: built-in project automations can't react to labels; GITHUB_TOKEN can't write a user-owned project; merges made with GITHUB_TOKEN don't start other workflows
 depends_on: []
 stores_data: yes
-epic: 80
-issues: [185]
+epic: 1
+issues: [1]
 status: for approval
 prs: []
 version: 2
