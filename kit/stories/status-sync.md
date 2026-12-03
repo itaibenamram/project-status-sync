@@ -3,7 +3,7 @@
 
 Status: for approval · version 2 · preset blueprint
 
-Epic: #80 · Issues: #185
+Epic: [#1](https://github.com/itaibenamram/project-status-sync/issues/1) · Issues: [#1](https://github.com/itaibenamram/project-status-sync/issues/1)
 
 Proof: 0 of 11 proven · 11 not started
 
