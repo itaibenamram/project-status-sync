@@ -36,7 +36,7 @@ def query(s: Settings) -> str:
     }}
     pullRequests(states: OPEN, first: 100, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
       nodes {{ {_ITEM}
-        isDraft
+        isDraft mergeStateStatus headRefOid
         closingIssuesReferences(first: 10) {{ nodes {{ number }} }}
         reviews(last: 10) {{ nodes {{ author {{ login }} body submittedAt }} }}
         commits(last: 1) {{ nodes {{ commit {{ committedDate statusCheckRollup {{ state }} }} }} }} }}
@@ -91,6 +91,8 @@ def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: s
             "closes": [x["number"] for x in n["closingIssuesReferences"]["nodes"]],
             "last_commit_at": commit.get("committedDate"),
             "checks": _CHECKS.get(rollup or ""),
+            "merge_state": (n.get("mergeStateStatus") or "").lower() or None,  # clean, behind, dirty, blocked...
+            "head_sha": n.get("headRefOid"),
         })
     epics = []
     for num in s.epics:

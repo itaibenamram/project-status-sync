@@ -11,7 +11,7 @@ import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import cloudflare, derive, github, replies, settings, text
+from . import cloudflare, derive, github, merge, replies, settings, text
 
 
 def describe_event(name: str | None, payload: dict) -> str | None:
@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--facts", help="derive from a saved facts file instead of reading GitHub")
     ap.add_argument("--save-facts", help="also write the facts that were read, for a test fixture")
     ap.add_argument("--act", action="store_true", help="on a new issue comment, also take needs you off and relay it to PRs (needs write access)")
+    ap.add_argument("--merge", action="store_true", help="squash-merge PRs labelled ready once green and up to date (needs MERGE_TOKEN)")
     ap.add_argument("--cloudflare", action="store_true", help="set up Cloudflare if needed and publish (needs CLOUDFLARE_API_TOKEN)")
     ap.add_argument("--page-dir", help="the page Worker's folder, to tell whether it needs deploying")
     ap.add_argument("--mark-deployed", metavar="HASH", help="record that the page at HASH is deployed, and stop")
@@ -94,7 +95,10 @@ def main(argv: list[str] | None = None) -> int:
             _act(os.environ.get("GITHUB_EVENT_NAME"), payload, s, replies.GitHub(repo, token, os.environ.get("GITHUB_API_URL") or replies.API))
         now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         answer = github.fetch(s, repo=repo, token=token)
-        facts = github.normalize(answer, s, now=now, event=describe_event(os.environ.get("GITHUB_EVENT_NAME"), payload), repo=repo)
+        event = describe_event(os.environ.get("GITHUB_EVENT_NAME"), payload)
+        facts = github.normalize(answer, s, now=now, event=event, repo=repo)
+        if a.merge and _merge(facts, s, repo):
+            facts = github.normalize(github.fetch(s, repo=repo, token=token), s, now=now, event=event, repo=repo)
     if a.save_facts:
         Path(a.save_facts).write_text(json.dumps(facts, indent=2))
 
@@ -126,6 +130,21 @@ def main(argv: list[str] | None = None) -> int:
                 url=site.url and f"{site.url}/{status['repo'] or repo}")
         print(f"cloudflare: published to {site.url or 'KV'}", file=sys.stderr)
     return 0
+
+
+def _merge(facts: dict, s: settings.Settings, repo: str) -> bool:
+    """H1.10. Returns whether anything changed, so the Status is read again."""
+    steps = merge.plan(facts["pulls"], s)
+    if not steps:
+        return False
+    if not os.environ.get("MERGE_TOKEN"):
+        print(f"::warning::merge: {len(steps)} ready PR(s) wait for a merge-token (see README)", file=sys.stderr)
+        return False
+    gh = replies.GitHub(repo, os.environ["MERGE_TOKEN"], os.environ.get("GITHUB_API_URL") or replies.API)
+    done = merge.carry_out(steps, gh)
+    for line in done:
+        print(f"merge: {line}", file=sys.stderr)
+    return any(not d.startswith("left") for d in done)
 
 
 def _act(event: str | None, payload: dict, s: settings.Settings, gh: replies.GitHub) -> None:

@@ -9,6 +9,8 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  push:
+    branches: [claude/project-thread-bjp1p0] # the default branch: a merge brings ready PRs that are now behind up to date
   workflow_dispatch:
 concurrency:
   group: status-sync
@@ -27,3 +29,4 @@ jobs:
       - uses: ./
         with:
           cloudflare-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          merge-token: ${{ secrets.MERGE_TOKEN }}

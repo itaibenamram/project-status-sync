@@ -12,6 +12,11 @@ inputs:
       On a new issue comment, take `needs you` off when the owner replied, and quote the owner's and agents'
       comments on open PRs that mention the issue. Needs issues and pull-requests write. "false" turns it off.
     default: "true"
+  merge-token:
+    description: >-
+      A fine-grained token (contents, pull requests and workflows: write) on this repo. With it, PRs labelled
+      ready squash-merge themselves once green and up to date, and the workflows after a merge still run.
+    default: ""
   cloudflare-token:
     description: >-
       One Cloudflare API token (see README). With it, the Action sets up the page itself on its first run:
@@ -39,10 +44,12 @@ runs:
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
         REPLIES: ${{ inputs.replies }}
+        MERGE_TOKEN: ${{ inputs.merge-token }}
       run: |
         out="$RUNNER_TEMP/status.json"
         echo "file=$out" >> "$GITHUB_OUTPUT"
         act=""; [ "$REPLIES" = "true" ] && act="--act"
+        [ -n "$MERGE_TOKEN" ] && act="$act --merge"
         uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out" $act \
           --cloudflare --page-dir "$GITHUB_ACTION_PATH/page"
     # The page Worker is deployed only when its code changed since the last deploy (first run included).

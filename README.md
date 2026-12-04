@@ -22,7 +22,7 @@ Rebuild and check it with `node kit/build.mjs`.
 
 ## Use it
 
-Three things in the project's repo. An agent can do the first two with the `/status-setup` skill (see [Claude Code](#claude-code)); the third is yours.
+Three things in the project's repo, and an optional fourth. An agent can do the first two with the `/status-setup` skill (see [Claude Code](#claude-code)); the tokens are yours.
 
 1. **Settings** at `.github/status-sync.yml` ([a full one](tests/data/settings.yml)):
 
@@ -44,6 +44,7 @@ Three things in the project's repo. An agent can do the first two with the `/sta
      pull_request: { types: [opened, reopened, closed, labeled, unlabeled, synchronize, ready_for_review] }
      pull_request_review:
      workflow_run: { workflows: [CI], types: [completed] }   # your CI workflow's name: a check finishing refreshes too
+     push: { branches: [main] }                              # after a merge, ready PRs that fell behind are updated
      workflow_dispatch:
    concurrency: { group: status-sync, cancel-in-progress: true }   # a burst of events makes one refresh
    permissions: { contents: read, issues: write, pull-requests: write, checks: read, statuses: read }
@@ -56,6 +57,8 @@ Three things in the project's repo. An agent can do the first two with the `/sta
    ```
 
 3. **One Cloudflare token.** [Create it here](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22access%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22access_acct%22%2C%22type%22%3A%22read%22%7D%5D&name=Project%20status): the permissions come ticked (Workers Scripts edit, Workers KV Storage edit, Access apps edit, Access organization read). Save it as the repo secret `CLOUDFLARE_API_TOKEN`.
+
+4. **Optional: green PRs merge themselves.** [Create a fine-grained token here](https://github.com/settings/personal-access-tokens/new?name=MERGE_TOKEN&description=Project+status%3A+merges+PRs+labelled+ready&expires_in=366&contents=write&pull_requests=write&workflows=write) (contents, pull requests and workflows: write come ticked; pick this repo under Repository access) and save it as the repo secret `MERGE_TOKEN`. Then a PR labelled `ready` squash-merges once every check is green and its branch is up to date; a branch that is behind is updated first. It merges with your token, so the workflows that run after a merge, like deploys, still start.
 
 Besides the refresh, a new comment on an issue sets off two things. If the owner wrote it without the Claude Code footer, `needs you` comes off. The owner's and each agent's comments are also quoted on every open PR that mentions the issue, which wakes the Claude thread watching that PR. A reply with no open PR shows on the page as Claude's turn. Set `replies: "false"` to turn this off. The page reads a PR's state from GitHub, so labels like `building` or `review` aren't needed and can be deleted.
 
