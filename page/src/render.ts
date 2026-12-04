@@ -168,7 +168,7 @@ export function renderStatus(s: Status, now: Date): string {
   const updated = `Updated ${ago(s.generated_at, now)}`;
   const why = s.event ? `<span class="ps-wide">, after ${esc(s.event)}</span>` : "";
   const head =
-    `<div class="ps-head"><span class="brand"><span class="mark${calm ? " calm" : ""}"></span>Project status</span>` +
+    `<div class="ps-head"><a class="brand" href="/"><span class="mark${calm ? " calm" : ""}"></span>Project status</a>` +
     `<span class="fresh" title="${esc(s.generated_at)}"><span>${esc(updated)}${why}</span></span></div>`;
 
   const behind = isBehind(s, now)
@@ -206,14 +206,28 @@ export function renderStatus(s: Status, now: Date): string {
   );
 }
 
-export function renderEmpty(): string {
+export function renderEmpty(repo?: string): string {
   return page(
     "Project status",
-    `<div class="ps-wrap"><div class="ps-head"><span class="brand"><span class="mark calm"></span>Project status</span></div>` +
+    `<div class="ps-wrap">${brandHead(true)}` +
       `<div class="calm-box"><span class="mark lg calm"></span><div class="answer calm"><span class="n">No status</span> yet</div>` +
-      `<p class="sub">The first refresh hasn't run. It runs on the next issue or PR event.</p></div></div>`,
+      `<p class="sub">${repo ? `Nothing has been published for ${esc(repo)}. ` : ""}The first refresh runs on the next issue or PR event.</p></div></div>`,
   );
 }
+
+/** "/": every project that publishes here. */
+export function renderIndex(repos: string[]): string {
+  if (!repos.length) return renderEmpty();
+  return page(
+    "Projects",
+    `<div class="ps-wrap">${brandHead(false)}<h1 class="sh">Projects<span class="c">${repos.length}</span></h1>` +
+      repos.map((r) => `<div class="item"><span class="lead">${icon("list")}</span><span><a class="t" href="/${esc(r)}">${esc(r)}</a></span><span class="end"></span></div>`).join("") +
+      `</div>`,
+  );
+}
+
+const brandHead = (calm: boolean) =>
+  `<div class="ps-head"><a class="brand" href="/"><span class="mark${calm ? " calm" : ""}"></span>Project status</a></div>`;
 
 function page(title: string, body: string): string {
   return (

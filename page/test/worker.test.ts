@@ -33,8 +33,11 @@ beforeAll(async () => {
   )) as CryptoKeyPair;
   keys = [{ ...((await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey), kid: "k1" }];
 });
+const REPO = "itaibenamram/Personal-finance";
 beforeEach(async () => {
-  await e().STATUS.put("status", JSON.stringify(fixture));
+  for (const { name } of (await e().STATUS.list()).keys) await e().STATUS.delete(name);
+  await e().STATUS.put(`status:${REPO}`, JSON.stringify(fixture));
+  await e().STATUS.put(`text:${REPO}`, "# itaibenamram/Personal-finance status at 2026-12-03T14:22:00Z\n");
 });
 
 describe("Access", () => {
@@ -60,27 +63,43 @@ describe("Access", () => {
 });
 
 describe("the page from KV", () => {
-  it("serves the page from the Status in KV", async () => {
-    const r = await get("/", await token({}));
+  it("serves each project's page at /<owner>/<repo>", async () => {
+    const r = await get(`/${REPO}`, await token({}));
     expect(r.status).toBe(200);
     expect(r.headers.get("Content-Type")).toContain("text/html");
     expect(r.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
     expect(await r.text()).toContain("3 things</span> need you");
   });
-  it("serves the Status itself at /status.json", async () => {
-    const r = await get("/status.json", await token({}));
-    expect(await r.json()).toEqual(fixture);
-    expect(r.headers.get("Cache-Control")).toBe("no-store");
+  it("serves the Status at .json and the short text for agents at .txt", async () => {
+    const jwt = await token({});
+    const j = await get(`/${REPO}.json`, jwt);
+    expect(await j.json()).toEqual(fixture);
+    expect(j.headers.get("Cache-Control")).toBe("no-store");
+    const t = await get(`/${REPO}.txt`, jwt);
+    expect(t.headers.get("Content-Type")).toContain("text/plain");
+    expect(await t.text()).toMatch(/^# itaibenamram\/Personal-finance status/);
   });
-  it("explains itself before the first refresh", async () => {
-    await e().STATUS.delete("status");
-    expect(await (await get("/", await token({}))).text()).toContain("The first refresh hasn't run");
-    expect((await get("/status.json", await token({}))).status).toBe(404);
+  it("opens the only project from /, and lists them when there are more", async () => {
+    const jwt = await token({});
+    const one = await get("/", jwt);
+    expect(one.status).toBe(302);
+    expect(one.headers.get("Location")).toBe(`https://status.example.com/${REPO}`);
+    await e().STATUS.put("status:itaibenamram/project-status-sync", JSON.stringify(fixture));
+    const list = await (await get("/", jwt)).text();
+    expect(list).toContain('href="/itaibenamram/Personal-finance"');
+    expect(list).toContain('href="/itaibenamram/project-status-sync"');
+  });
+  it("explains itself before a project's first refresh", async () => {
+    const jwt = await token({});
+    const r = await get("/someone/else", jwt);
+    expect(r.status).toBe(404);
+    expect(await r.text()).toContain("Nothing has been published for someone/else");
+    expect((await get("/someone/else.json", jwt)).status).toBe(404);
   });
   it("has no other routes and takes no writes", async () => {
     const jwt = await token({});
-    expect((await get("/admin", jwt)).status).toBe(404);
-    const put = await handle(new Request("https://status.example.com/status.json", { method: "PUT", body: "{}", headers: { "Cf-Access-Jwt-Assertion": jwt } }), e(), { now: () => NOW, keys: async () => keys });
+    expect((await get("/a/b/c", jwt)).status).toBe(404);
+    const put = await handle(new Request(`https://status.example.com/${REPO}.json`, { method: "PUT", body: "{}", headers: { "Cf-Access-Jwt-Assertion": jwt } }), e(), { now: () => NOW, keys: async () => keys });
     expect(put.status).toBe(405);
   });
 });

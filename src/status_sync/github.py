@@ -127,3 +127,11 @@ def fetch(s: Settings, *, repo: str, token: str) -> dict:
     if answer.get("errors"):
         raise RuntimeError(f"GitHub GraphQL errors: {answer['errors']}")
     return answer
+
+
+def fetch_file(repo: str, path: str, token: str) -> str:
+    """One file from the repo's default branch, for when the settings aren't checked out (agents)."""
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/{path}", headers={
+        "Authorization": f"bearer {token}", "Accept": "application/vnd.github.raw", "User-Agent": "status-sync"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode()

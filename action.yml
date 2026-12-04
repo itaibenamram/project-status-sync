@@ -1,5 +1,5 @@
 name: Project status
-description: Refresh the project status from GitHub events, with plain rules and no AI calls
+description: Keep a project status page up to date from GitHub events, with plain rules and no AI calls
 inputs:
   settings:
     description: Path to the settings file in the calling repo
@@ -7,19 +7,21 @@ inputs:
   token:
     description: Token that can read the repo's issues, pull requests and checks
     default: ${{ github.token }}
-  cloudflare-account-id:
-    description: Cloudflare account that holds the Status KV namespace. Leave empty to skip publishing.
-    default: ""
-  kv-namespace-id:
-    description: Id of the KV namespace the page Worker reads (binding STATUS)
-    default: ""
   cloudflare-token:
-    description: Cloudflare API token that can write to that KV namespace (Workers KV Storage, Edit)
+    description: >-
+      One Cloudflare API token (see README). With it, the Action sets up the page itself on its first run:
+      storage, the page, and the Access sign-in. Without it, it only works out the Status.
+    default: ""
+  cloudflare-account-id:
+    description: Only when the token can see more than one Cloudflare account
     default: ""
 outputs:
   status-file:
     description: Path of the status.json this run wrote
     value: ${{ steps.derive.outputs.file }}
+  url:
+    description: This project's page
+    value: ${{ steps.derive.outputs.url }}
 runs:
   using: composite
   steps:
@@ -29,14 +31,35 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
         SETTINGS: ${{ inputs.settings }}
-        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
-        STATUS_KV_NAMESPACE_ID: ${{ inputs.kv-namespace-id }}
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
       run: |
         out="$RUNNER_TEMP/status.json"
-        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out" --publish
         echo "file=$out" >> "$GITHUB_OUTPUT"
-    # The Status is also kept on the run, to see what a refresh wrote.
+        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out" \
+          --cloudflare --page-dir "$GITHUB_ACTION_PATH/page"
+    # The page Worker is deployed only when its code changed since the last deploy (first run included).
+    - if: steps.derive.outputs.deploy == 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - if: steps.derive.outputs.deploy == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}/page
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ steps.derive.outputs.account }}
+        KV_ID: ${{ steps.derive.outputs.namespace }}
+        TEAM: ${{ steps.derive.outputs.team }}
+        AUD: ${{ steps.derive.outputs.aud }}
+      run: |
+        npm ci --no-audit --no-fund
+        sed -i "s/00000000000000000000000000000000/$KV_ID/" wrangler.jsonc
+        npm run deploy -- --var "ACCESS_TEAM_DOMAIN:$TEAM" --var "ACCESS_AUD:$AUD"
+        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --mark-deployed "${{ steps.derive.outputs.hash }}"
+    - if: steps.derive.outputs.url
+      shell: bash
+      run: echo "### [Project status](${{ steps.derive.outputs.url }})" >> "$GITHUB_STEP_SUMMARY"
     - uses: actions/upload-artifact@v4
       with:
         name: status

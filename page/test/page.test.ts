@@ -68,7 +68,7 @@ describe("the page", () => {
   });
 
   it("explains itself before the first refresh", () => {
-    expect(text(renderEmpty())).toContain("The first refresh hasn't run");
+    expect(text(renderEmpty("o/r"))).toContain("Nothing has been published for o/r");
   });
 
   it("speaks ages short", () => {

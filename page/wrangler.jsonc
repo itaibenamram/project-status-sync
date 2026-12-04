@@ -3,11 +3,12 @@
   "name": "project-status",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  // The Status, one JSON value under the key "status", written by the Action's publish step.
-  // Create it once with: npx wrangler kv namespace create STATUS, then put its id here.
+  // Every project's Status, under status:<owner>/<repo> (and text:<owner>/<repo> for agents), written by the Action.
+  // The Action finds or creates the namespace and fills in its id when it deploys.
+  "workers_dev": true,
   "kv_namespaces": [{ "binding": "STATUS", "id": "00000000000000000000000000000000" }],
   "vars": {
-    // Cloudflare Access: the team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag.
+    // Cloudflare Access: the team domain (https://<team>.cloudflareaccess.com) and the application AUD tag; the Action sets both.
     // The page answers only requests that carry a valid Access token for this application.
     "ACCESS_TEAM_DOMAIN": "",
     "ACCESS_AUD": ""

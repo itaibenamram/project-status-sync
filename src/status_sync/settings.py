@@ -34,6 +34,7 @@ class Settings:
     app_version_file: str | None = None
     app_version_key: str | None = None
     ignore_logins: tuple[str, ...] = field(default=("github-actions[bot]",))
+    viewers: tuple[str, ...] = ()  # emails Cloudflare Access lets into the page
 
     def agent_for(self, login: str) -> Agent | None:
         low = login.lower()
@@ -62,8 +63,13 @@ def from_dict(raw: dict) -> Settings:
         app_version_file=app.get("file"),
         app_version_key=app.get("key"),
         ignore_logins=tuple(raw.get("ignore_logins", ["github-actions[bot]"])),
+        viewers=tuple(raw.get("viewers", [])),
     )
 
 
 def load(path: str | Path) -> Settings:
-    return from_dict(yaml.safe_load(Path(path).read_text()))
+    return parse(Path(path).read_text())
+
+
+def parse(text: str) -> Settings:
+    return from_dict(yaml.safe_load(text))
