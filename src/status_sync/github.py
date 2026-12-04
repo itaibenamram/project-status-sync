@@ -1,0 +1,129 @@
+"""One GraphQL read of everything the Status needs, normalized into plain facts.
+
+`query()` builds the request, `normalize()` turns the answer into the facts derive.py reads,
+and `fetch()` is the only function that touches the network.
+"""
+
+from __future__ import annotations
+
+import json
+import urllib.request
+
+from .settings import Settings
+
+API = "https://api.github.com/graphql"
+
+_ITEM = """number title url createdAt author { login }
+      labels(first: 20) { nodes { name } }
+      assignees(first: 10) { nodes { login } }
+      comments(last: 10) { nodes { author { login } body createdAt } }"""
+
+
+def query(s: Settings) -> str:
+    epics = "\n".join(
+        f"    e{n}: issue(number: {n}) {{ number title url subIssues(first: 100) {{ nodes {{ number state }} }} }}"
+        for n in s.epics
+    )
+    app = ""
+    if s.app_version_file:
+        path = json.dumps(f"HEAD:{s.app_version_file}")
+        app = f"    appVersion: object(expression: {path}) {{ ... on Blob {{ text }} }}"
+    return f"""query($owner: String!, $name: String!) {{
+  repository(owner: $owner, name: $name) {{
+    issues(states: OPEN, first: 100, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
+      nodes {{ {_ITEM}
+        parent {{ number }} }}
+    }}
+    pullRequests(states: OPEN, first: 100, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
+      nodes {{ {_ITEM}
+        isDraft
+        closingIssuesReferences(first: 10) {{ nodes {{ number }} }}
+        reviews(last: 10) {{ nodes {{ author {{ login }} body submittedAt }} }}
+        commits(last: 1) {{ nodes {{ commit {{ committedDate statusCheckRollup {{ state }} }} }} }} }}
+    }}
+    merged: pullRequests(states: MERGED, first: 50, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
+      nodes {{ number title url mergedAt }}
+    }}
+{epics}
+{app}
+  }}
+}}"""
+
+
+_CHECKS = {"SUCCESS": "success", "FAILURE": "failure", "ERROR": "failure", "PENDING": "pending", "EXPECTED": "pending"}
+
+
+def _login(node: dict | None) -> str:
+    return ((node or {}).get("author") or {}).get("login") or "ghost"
+
+
+def _comments(node: dict) -> list[dict]:
+    out = [{"author": _login(c), "body": c.get("body") or "", "created_at": c["createdAt"]} for c in node["comments"]["nodes"]]
+    for r in (node.get("reviews") or {}).get("nodes", []):
+        if r.get("submittedAt"):
+            out.append({"author": _login(r), "body": r.get("body") or "", "created_at": r["submittedAt"]})
+    return out
+
+
+def _common(n: dict) -> dict:
+    return {
+        "number": n["number"],
+        "title": n["title"],
+        "url": n.get("url"),
+        "created_at": n["createdAt"],
+        "author": _login(n),
+        "labels": [x["name"] for x in n["labels"]["nodes"]],
+        "assignees": [x["login"] for x in n["assignees"]["nodes"]],
+        "comments": _comments(n),
+    }
+
+
+def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: str) -> dict:
+    r = answer["data"]["repository"]
+    issues = [{**_common(n), "parent": (n.get("parent") or {}).get("number")} for n in r["issues"]["nodes"]]
+    pulls = []
+    for n in r["pullRequests"]["nodes"]:
+        commit = (n["commits"]["nodes"] or [{}])[-1].get("commit") or {}
+        rollup = (commit.get("statusCheckRollup") or {}).get("state")
+        pulls.append({
+            **_common(n),
+            "draft": n.get("isDraft", False),
+            "closes": [x["number"] for x in n["closingIssuesReferences"]["nodes"]],
+            "last_commit_at": commit.get("committedDate"),
+            "checks": _CHECKS.get(rollup or ""),
+        })
+    epics = []
+    for num in s.epics:
+        e = r.get(f"e{num}")
+        if e:
+            subs = [{"number": x["number"], "closed": x["state"] == "CLOSED"} for x in e["subIssues"]["nodes"]]
+            epics.append({"number": e["number"], "title": e["title"], "url": e.get("url"), "sub_issues": subs})
+    merged = [
+        {"number": m["number"], "title": m["title"], "url": m.get("url"), "merged_at": m["mergedAt"]}
+        for m in r["merged"]["nodes"] if m.get("mergedAt")
+    ]
+    return {
+        "now": now,
+        "event": event,
+        "repo": repo,
+        "issues": issues,
+        "pulls": pulls,
+        "merged": merged,
+        "epics": epics,
+        "app_version_text": (r.get("appVersion") or {}).get("text"),
+    }
+
+
+def fetch(s: Settings, *, repo: str, token: str) -> dict:
+    owner, name = repo.split("/", 1)
+    body = json.dumps({"query": query(s), "variables": {"owner": owner, "name": name}}).encode()
+    req = urllib.request.Request(API, data=body, headers={
+        "Authorization": f"bearer {token}",
+        "Content-Type": "application/json",
+        "User-Agent": "status-sync",
+    })
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        answer = json.load(resp)
+    if answer.get("errors"):
+        raise RuntimeError(f"GitHub GraphQL errors: {answer['errors']}")
+    return answer

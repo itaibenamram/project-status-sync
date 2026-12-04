@@ -1,0 +1,45 @@
+import json
+from pathlib import Path
+
+from status_sync import cli, github, settings
+
+DATA = Path(__file__).parent / "data"
+
+
+def test_one_query_asks_for_every_epic_and_the_app_version():
+    s = settings.load(DATA / "settings.yml")
+    q = github.query(s)
+    for n in (58, 32, 80):
+        assert f"e{n}: issue(number: {n})" in q
+    assert 'object(expression: "HEAD:finance/android/gradle.properties")' in q
+    assert q.count("query(") == 1
+
+
+def test_normalize_reads_checks_closes_and_merges():
+    s = settings.load(DATA / "settings.yml")
+    answer = json.loads((DATA / "graphql_answer.json").read_text())
+    f = github.normalize(answer, s, now="2026-12-03T14:22:00Z", event=None, repo="o/r")
+    pr = {p["number"]: p for p in f["pulls"]}
+    assert pr[188]["checks"] == "failure" and pr[184]["checks"] == "pending" and pr[191]["checks"] is None
+    assert pr[189]["closes"] == [170]
+    assert [m["number"] for m in f["merged"]] == [183, 181, 180, 178, 160]  # unmerged PR 159 dropped
+    assert f["app_version_text"].startswith("# app")
+
+
+def test_describe_event():
+    assert cli.describe_event("pull_request", {"action": "closed", "pull_request": {"number": 183, "merged": True}}) == "PR 183 merged"
+    assert cli.describe_event("pull_request", {"action": "labeled", "pull_request": {"number": 184}, "label": {"name": "ready"}}) == "PR 184 labelled ready"
+    assert cli.describe_event("issues", {"action": "closed", "issue": {"number": 169}}) == "issue #169 closed"
+    assert cli.describe_event("issue_comment", {"issue": {"number": 150}}) == "comment on #150"
+    assert cli.describe_event(None, {}) is None
+
+
+def test_cli_derives_from_saved_facts(tmp_path):
+    s = settings.load(DATA / "settings.yml")
+    answer = json.loads((DATA / "graphql_answer.json").read_text())
+    facts = github.normalize(answer, s, now="2026-12-03T14:22:00Z", event="PR 183 merged", repo="o/r")
+    (tmp_path / "facts.json").write_text(json.dumps(facts))
+    out = tmp_path / "status.json"
+    assert cli.main(["--settings", str(DATA / "settings.yml"), "--facts", str(tmp_path / "facts.json"), "--out", str(out)]) == 0
+    status = json.loads(out.read_text())
+    assert status["version"] == 1 and len(status["needs_you"]) == 3
