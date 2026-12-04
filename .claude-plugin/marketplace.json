@@ -1,0 +1,11 @@
+{
+  "name": "project-status",
+  "owner": { "name": "itaibenamram" },
+  "plugins": [
+    {
+      "name": "project-status",
+      "source": "./",
+      "description": "Connect a GitHub repo to the Project status page (/status-setup)."
+    }
+  ]
+}

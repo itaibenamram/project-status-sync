@@ -1,15 +1,16 @@
-"""Entrypoint: read GitHub, derive the Status, write status.json. The edges live here."""
+"""Entrypoint: read GitHub, derive the Status, write it (and publish it). The edges live here."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import derive, github, settings
+from . import cloudflare, derive, github, settings, text
 
 
 def describe_event(name: str | None, payload: dict) -> str | None:
@@ -40,20 +41,50 @@ def describe_event(name: str | None, payload: dict) -> str | None:
     return name.replace("_", " ")
 
 
+def _token() -> str:
+    if os.environ.get("GITHUB_TOKEN"):
+        return os.environ["GITHUB_TOKEN"]
+    try:  # an agent's own gh sign-in
+        return subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        raise SystemExit("status-sync: set GITHUB_TOKEN or sign in with gh") from None
+
+
+def _output(**values: object) -> None:
+    """Hand values to the Action's next steps."""
+    if path := os.environ.get("GITHUB_OUTPUT"):
+        with open(path, "a") as f:
+            f.writelines(f"{k}={v}\n" for k, v in values.items() if v is not None)
+
+
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="status-sync")
-    ap.add_argument("--settings", default=".github/status-sync.yml")
+    ap = argparse.ArgumentParser(prog="status-sync", description="Work out a repo's Status from GitHub, with plain rules and no AI calls.")
+    ap.add_argument("--repo", help="owner/name; defaults to GITHUB_REPOSITORY")
+    ap.add_argument("--settings", default=".github/status-sync.yml", help="read from the repo itself when not here")
+    ap.add_argument("--text", action="store_true", help="print the Status as short plain text (for agents) and stop")
     ap.add_argument("--out", default="status.json")
     ap.add_argument("--facts", help="derive from a saved facts file instead of reading GitHub")
     ap.add_argument("--save-facts", help="also write the facts that were read, for a test fixture")
+    ap.add_argument("--cloudflare", action="store_true", help="set up Cloudflare if needed and publish (needs CLOUDFLARE_API_TOKEN)")
+    ap.add_argument("--page-dir", help="the page Worker's folder, to tell whether it needs deploying")
+    ap.add_argument("--mark-deployed", metavar="HASH", help="record that the page at HASH is deployed, and stop")
     a = ap.parse_args(argv)
 
-    s = settings.load(a.settings)
+    if a.mark_deployed:
+        cf, site = _site(None)
+        cloudflare.mark_deployed(cf, site, a.mark_deployed)
+        return 0
+
+    repo = a.repo or os.environ.get("GITHUB_REPOSITORY")
     if a.facts:
+        s = settings.load(a.settings)
         facts = json.loads(Path(a.facts).read_text())
     else:
-        repo = os.environ["GITHUB_REPOSITORY"]
-        token = os.environ["GITHUB_TOKEN"]
+        if not repo:
+            raise SystemExit("status-sync: name the repo with --repo owner/name")
+        token = _token()
+        local = Path(a.settings)
+        s = settings.load(local) if local.exists() else settings.parse(github.fetch_file(repo, a.settings, token))
         payload = {}
         if os.environ.get("GITHUB_EVENT_PATH") and Path(os.environ["GITHUB_EVENT_PATH"]).exists():
             payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
@@ -64,10 +95,39 @@ def main(argv: list[str] | None = None) -> int:
         Path(a.save_facts).write_text(json.dumps(facts, indent=2))
 
     status = derive.derive(facts, s)
+    if a.text:
+        sys.stdout.write(text.render(status))
+        return 0
     Path(a.out).write_text(json.dumps(status, indent=2))
     print(f"status: {len(status['needs_you'])} need you, {status['work']['stuck']} stuck, "
           f"{status['work']['moving']} moving · model calls: 0", file=sys.stderr)
+
+    if a.cloudflare:
+        if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+            print("cloudflare: skipped, no cloudflare-token (see README, Use it)", file=sys.stderr)
+            return 0
+        cf, site = _site(s)
+        cloudflare.publish(cf, site, status["repo"] or repo, status, text.render(status))
+        for m in site.made:
+            print(f"cloudflare: created {m}", file=sys.stderr)
+        for n in site.notes:
+            print(f"::warning::{n}", file=sys.stderr)
+        deploy = None
+        if a.page_dir and site.aud:
+            page = Path(a.page_dir)
+            digest = cloudflare.page_hash(page, page.parent / "kit")
+            deploy = "true" if cloudflare.deployed_hash(cf, site) != digest else "false"
+            _output(hash=digest)
+        _output(deploy=deploy, account=site.account, namespace=site.namespace, team=site.team, aud=site.aud,
+                url=site.url and f"{site.url}/{status['repo'] or repo}")
+        print(f"cloudflare: published to {site.url or 'KV'}", file=sys.stderr)
     return 0
+
+
+def _site(s: settings.Settings | None) -> tuple[cloudflare.Cloudflare, cloudflare.Site]:
+    cf = cloudflare.Cloudflare(os.environ["CLOUDFLARE_API_TOKEN"], api=os.environ.get("CLOUDFLARE_API_BASE") or cloudflare.API)
+    site = cloudflare.ensure(cf, viewers=list(s.viewers) if s else [], account=os.environ.get("CLOUDFLARE_ACCOUNT_ID") or None)
+    return cf, site
 
 
 if __name__ == "__main__":

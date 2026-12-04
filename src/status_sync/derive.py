@@ -198,6 +198,7 @@ def derive(facts: dict, s: Settings) -> dict:
         "app_version": app_version(facts.get("app_version_text"), s),
         "open_work": bool(needs or stuck or moving),  # the page warns when behind only while work is open
         "people": {a.key: a.name for a in s.agents} | {"claude": "Claude", "you": "You"},
+        "marks": {a.key: a.icon for a in s.agents if a.icon} | {"claude": "claude"},  # icon per actor
     }
 
 

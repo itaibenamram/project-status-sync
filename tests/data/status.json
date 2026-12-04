@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "repo": "itaibenamram/Personal-finance",
+  "generated_at": "2026-12-03T14:22:00Z",
+  "event": "PR 183 merged",
+  "needs_you": [
+    {
+      "kind": "issue",
+      "number": 131,
+      "title": "Keep or drop the idea: US estate tax",
+      "url": "https://github.com/itaibenamram/Personal-finance/issues/131",
+      "waiting_on": "you",
+      "state": "quiet",
+      "since": "2026-12-02T10:00:00Z",
+      "note": null,
+      "epic": 32,
+      "action": "decide"
+    },
+    {
+      "kind": "pr",
+      "number": 189,
+      "title": "Share grants export",
+      "url": "https://github.com/itaibenamram/Personal-finance/pull/189",
+      "waiting_on": "you",
+      "state": "moving",
+      "since": "2026-12-03T12:20:00Z",
+      "note": "checks passed",
+      "epic": 32,
+      "action": "merge"
+    },
+    {
+      "kind": "pr",
+      "number": 174,
+      "title": "Story: sort movements yourself",
+      "url": "https://github.com/itaibenamram/Personal-finance/pull/174",
+      "waiting_on": "you",
+      "state": "moving",
+      "since": "2026-12-03T13:42:00Z",
+      "note": "checks passed",
+      "epic": 58,
+      "action": "approve"
+    }
+  ],
+  "work": {
+    "stuck": 3,
+    "moving": 6,
+    "items": [
+      {
+        "kind": "pr",
+        "number": 188,
+        "title": "See what you spent at the same place before",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/188",
+        "waiting_on": "claude",
+        "state": "fixing",
+        "since": "2026-12-03T11:20:00Z",
+        "note": "a check is red",
+        "epic": 58
+      },
+      {
+        "kind": "issue",
+        "number": 39,
+        "title": "Weekly review panel",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/39",
+        "waiting_on": "claude",
+        "state": "quiet",
+        "since": "2026-12-01T10:00:00Z",
+        "note": null,
+        "epic": 32
+      },
+      {
+        "kind": "issue",
+        "number": 142,
+        "title": "Sunny's own sign-in, part 2",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/142",
+        "waiting_on": "sunny",
+        "state": "quiet",
+        "since": "2026-12-02T12:00:00Z",
+        "note": "asked",
+        "epic": 58
+      },
+      {
+        "kind": "pr",
+        "number": 184,
+        "title": "Sort movements, part 1b",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/184",
+        "waiting_on": "claude",
+        "state": "running",
+        "since": "2026-12-03T14:16:00Z",
+        "note": "checks running",
+        "epic": 58
+      },
+      {
+        "kind": "pr",
+        "number": 190,
+        "title": "Share grants: the export's average price",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/190",
+        "waiting_on": "claude",
+        "state": "ready",
+        "since": "2026-12-03T14:02:00Z",
+        "note": "checks passed",
+        "epic": 32
+      },
+      {
+        "kind": "issue",
+        "number": 150,
+        "title": "Phone purchases capture",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/150",
+        "waiting_on": "claude",
+        "state": "moving",
+        "since": "2026-12-03T14:00:00Z",
+        "note": "You replied",
+        "epic": 58
+      },
+      {
+        "kind": "issue",
+        "number": 168,
+        "title": "Transfer to your own Excellence account",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/168",
+        "waiting_on": "claude",
+        "state": "moving",
+        "since": "2026-12-03T13:57:00Z",
+        "note": "Sunny replied",
+        "epic": 32
+      },
+      {
+        "kind": "issue",
+        "number": 176,
+        "title": "27 Cal bank payments match no statement",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/176",
+        "waiting_on": "sunny",
+        "state": "moving",
+        "since": "2026-12-03T13:20:00Z",
+        "note": "asked",
+        "epic": 58
+      },
+      {
+        "kind": "issue",
+        "number": 123,
+        "title": "Say when unsorted investments hide a suggestion",
+        "url": "https://github.com/itaibenamram/Personal-finance/issues/123",
+        "waiting_on": "grok",
+        "state": "moving",
+        "since": "2026-12-03T11:20:00Z",
+        "note": "asked",
+        "epic": 32
+      }
+    ]
+  },
+  "epics": [
+    {
+      "number": 58,
+      "title": "The everyday Sunup app",
+      "url": "https://github.com/itaibenamram/Personal-finance/issues/58",
+      "done": 3,
+      "in_progress": 2,
+      "to_do": 3
+    },
+    {
+      "number": 32,
+      "title": "Investments",
+      "url": "https://github.com/itaibenamram/Personal-finance/issues/32",
+      "done": 2,
+      "in_progress": 2,
+      "to_do": 4
+    },
+    {
+      "number": 80,
+      "title": "Agent tools",
+      "url": "https://github.com/itaibenamram/Personal-finance/issues/80",
+      "done": 1,
+      "in_progress": 0,
+      "to_do": 1
+    }
+  ],
+  "merged": {
+    "latest": [
+      {
+        "number": 183,
+        "title": "Spending categories compare months",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/183",
+        "merged_at": "2026-12-03T14:20:00Z"
+      },
+      {
+        "number": 181,
+        "title": "Backup export, part 2",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/181",
+        "merged_at": "2026-12-03T11:20:00Z"
+      },
+      {
+        "number": 180,
+        "title": "Payee history for one place",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/180",
+        "merged_at": "2026-12-03T09:20:00Z"
+      }
+    ],
+    "week": [
+      {
+        "number": 183,
+        "title": "Spending categories compare months",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/183",
+        "merged_at": "2026-12-03T14:20:00Z"
+      },
+      {
+        "number": 181,
+        "title": "Backup export, part 2",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/181",
+        "merged_at": "2026-12-03T11:20:00Z"
+      },
+      {
+        "number": 180,
+        "title": "Payee history for one place",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/180",
+        "merged_at": "2026-12-03T09:20:00Z"
+      },
+      {
+        "number": 178,
+        "title": "Share grants: vesting dates",
+        "url": "https://github.com/itaibenamram/Personal-finance/pull/178",
+        "merged_at": "2026-11-30T15:00:00Z"
+      }
+    ]
+  },
+  "app_version": "1.14.2",
+  "open_work": true,
+  "people": {
+    "grok": "Grok",
+    "sunny": "Sunny",
+    "claude": "Claude",
+    "you": "You"
+  },
+  "marks": {
+    "grok": "sparkles",
+    "sunny": "sun",
+    "claude": "claude"
+  }
+}

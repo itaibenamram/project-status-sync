@@ -1,0 +1,7 @@
+{
+  "name": "project-status",
+  "description": "Connect a GitHub repo to the Project status page: writes its settings and workflow, and gives the owner the one Cloudflare token link.",
+  "version": "0.1.0",
+  "author": { "name": "itaibenamram" },
+  "repository": "https://github.com/itaibenamram/project-status-sync"
+}

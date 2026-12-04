@@ -22,7 +22,7 @@ stores_data: yes
 epic: 1
 issues: [1]
 status: in development
-prs: [4]
+prs: [4, 5, 6]
 version: 3
 ---
 ## Story

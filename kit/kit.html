@@ -369,6 +369,18 @@ a:hover { text-decoration: underline; }
 .diagram svg .box.acc { stroke: var(--ink); }
 /* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
 .item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
+/* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
+   and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
+.ps-gap { height: 12px; }
+.item a.t, .epic a.t { text-decoration: none; }
+.item a.t:hover, .epic a.t:hover { text-decoration: underline; }
+a.act, a.more, a.brand { text-decoration: none; }
+@media (max-width: 720px) {
+  .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
+  .ps-desk { grid-template-columns: minmax(0, 1fr); }
+  .ps-wrap .ps-wide { display: none; }
+  .ps-wrap .state { padding: 0; width: 22px; justify-content: center; }
+}
 </style>
 </head>
 <body>
