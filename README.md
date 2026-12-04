@@ -46,6 +46,7 @@ Three things in the project's repo. An agent can do the first two with the `/sta
      workflow_run: { workflows: [CI], types: [completed] }   # your CI workflow's name: a check finishing refreshes too
      workflow_dispatch:
    concurrency: { group: status-sync, cancel-in-progress: true }   # a burst of events makes one refresh
+   permissions: { contents: read, issues: write, pull-requests: write, checks: read, statuses: read }
    jobs:
      refresh:
        runs-on: ubuntu-latest
@@ -55,6 +56,8 @@ Three things in the project's repo. An agent can do the first two with the `/sta
    ```
 
 3. **One Cloudflare token.** [Create it here](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22access%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22access_acct%22%2C%22type%22%3A%22read%22%7D%5D&name=Project%20status): the permissions come ticked (Workers Scripts edit, Workers KV Storage edit, Access apps edit, Access organization read). Save it as the repo secret `CLOUDFLARE_API_TOKEN`.
+
+Besides the refresh, a new comment on an issue sets off two things. If the owner wrote it without the Claude Code footer, `needs you` comes off. The owner's and each agent's comments are also quoted on every open PR that mentions the issue, which wakes the Claude thread watching that PR. A reply with no open PR shows on the page as Claude's turn. Set `replies: "false"` to turn this off. The page reads a PR's state from GitHub, so labels like `building` or `review` aren't needed and can be deleted.
 
 On its first run the Action sets up the rest and says what it made: the storage, the page, and an Access sign-in for `viewers`. The run's summary links the page, at `https://project-status.<your-subdomain>.workers.dev/<owner>/<repo>`. More projects share the same page and storage; each adds only steps 1 to 3. Without the token the Action still works out the Status and keeps it on the run.
 
