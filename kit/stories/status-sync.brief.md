@@ -21,7 +21,7 @@ depends_on: []
 stores_data: yes
 epic: 1
 issues: [1]
-status: for approval
+status: approved
 prs: []
 version: 3
 ---
@@ -94,7 +94,7 @@ In Sunup:
 
 ## Open
 
-- Approve the drawn flow, or mark changes on it.
+- Approved.
 
 ## History
 
