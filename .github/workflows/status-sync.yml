@@ -1,0 +1,27 @@
+# This repo runs its own Action on itself, so every change is tried on real GitHub data.
+name: Project status
+on:
+  issues:
+  issue_comment:
+  pull_request:
+    types: [opened, reopened, closed, labeled, unlabeled, synchronize, ready_for_review]
+  pull_request_review:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: status-sync
+  cancel-in-progress: true # a burst of events makes one refresh: the newest wins
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: read
+  statuses: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./

@@ -1,0 +1,32 @@
+name: Project status
+description: Refresh the project status from GitHub events, with plain rules and no AI calls
+inputs:
+  settings:
+    description: Path to the settings file in the calling repo
+    default: .github/status-sync.yml
+  token:
+    description: Token that can read the repo's issues, pull requests and checks
+    default: ${{ github.token }}
+outputs:
+  status-file:
+    description: Path of the status.json this run wrote
+    value: ${{ steps.derive.outputs.file }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - id: derive
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        SETTINGS: ${{ inputs.settings }}
+      run: |
+        out="$RUNNER_TEMP/status.json"
+        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out"
+        echo "file=$out" >> "$GITHUB_OUTPUT"
+    # Until the page is built (part 2), the Status is kept as a run artifact.
+    - uses: actions/upload-artifact@v4
+      with:
+        name: status
+        path: ${{ steps.derive.outputs.file }}
+        overwrite: true

@@ -21,8 +21,8 @@ depends_on: []
 stores_data: yes
 epic: 1
 issues: [1]
-status: approved
-prs: []
+status: in development
+prs: [4]
 version: 3
 ---
 ## Story
