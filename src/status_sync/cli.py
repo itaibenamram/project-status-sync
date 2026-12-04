@@ -7,10 +7,11 @@ import json
 import os
 import subprocess
 import sys
+import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import cloudflare, derive, github, settings, text
+from . import cloudflare, derive, github, replies, settings, text
 
 
 def describe_event(name: str | None, payload: dict) -> str | None:
@@ -65,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="status.json")
     ap.add_argument("--facts", help="derive from a saved facts file instead of reading GitHub")
     ap.add_argument("--save-facts", help="also write the facts that were read, for a test fixture")
+    ap.add_argument("--act", action="store_true", help="on a new issue comment, also take needs you off and relay it to PRs (needs write access)")
     ap.add_argument("--cloudflare", action="store_true", help="set up Cloudflare if needed and publish (needs CLOUDFLARE_API_TOKEN)")
     ap.add_argument("--page-dir", help="the page Worker's folder, to tell whether it needs deploying")
     ap.add_argument("--mark-deployed", metavar="HASH", help="record that the page at HASH is deployed, and stop")
@@ -88,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         payload = {}
         if os.environ.get("GITHUB_EVENT_PATH") and Path(os.environ["GITHUB_EVENT_PATH"]).exists():
             payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        if a.act:
+            _act(os.environ.get("GITHUB_EVENT_NAME"), payload, s, replies.GitHub(repo, token, os.environ.get("GITHUB_API_URL") or replies.API))
         now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         answer = github.fetch(s, repo=repo, token=token)
         facts = github.normalize(answer, s, now=now, event=describe_event(os.environ.get("GITHUB_EVENT_NAME"), payload), repo=repo)
@@ -122,6 +126,18 @@ def main(argv: list[str] | None = None) -> int:
                 url=site.url and f"{site.url}/{status['repo'] or repo}")
         print(f"cloudflare: published to {site.url or 'KV'}", file=sys.stderr)
     return 0
+
+
+def _act(event: str | None, payload: dict, s: settings.Settings, gh: replies.GitHub) -> None:
+    """Labels and relay (H1.9, H1.11) come before the read, so the refresh already shows their result."""
+    p = replies.plan(event, payload, s)
+    if not p:
+        return
+    try:
+        for line in replies.carry_out(p, gh):
+            print(f"replies: {line}", file=sys.stderr)
+    except urllib.error.HTTPError as e:
+        print(f"::warning::replies: GitHub said {e.code}; give the workflow issues: write and pull-requests: write", file=sys.stderr)
 
 
 def _site(s: settings.Settings | None) -> tuple[cloudflare.Cloudflare, cloudflare.Site]:

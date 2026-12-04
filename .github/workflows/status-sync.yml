@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true # a burst of events makes one refresh: the newest wins
 permissions:
   contents: read
-  issues: read
-  pull-requests: read
+  issues: write # take "needs you" off after the owner's reply (H1.9)
+  pull-requests: write # quote issue replies onto the PRs that mention them (H1.11)
   checks: read
   statuses: read
 jobs:
