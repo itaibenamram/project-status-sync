@@ -9,7 +9,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import derive, github, settings
+from . import derive, github, publish, settings
 
 
 def describe_event(name: str | None, payload: dict) -> str | None:
@@ -46,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="status.json")
     ap.add_argument("--facts", help="derive from a saved facts file instead of reading GitHub")
     ap.add_argument("--save-facts", help="also write the facts that were read, for a test fixture")
+    ap.add_argument("--publish", action="store_true", help="also write the Status to Cloudflare KV (needs the CLOUDFLARE_* settings)")
     a = ap.parse_args(argv)
 
     s = settings.load(a.settings)
@@ -67,6 +68,13 @@ def main(argv: list[str] | None = None) -> int:
     Path(a.out).write_text(json.dumps(status, indent=2))
     print(f"status: {len(status['needs_you'])} need you, {status['work']['stuck']} stuck, "
           f"{status['work']['moving']} moving · model calls: 0", file=sys.stderr)
+    if a.publish:
+        target = publish.Target.from_env()
+        if target is None:
+            print("publish: skipped, Cloudflare KV is not set up (see README)", file=sys.stderr)
+        else:
+            publish.publish(status, target)
+            print("publish: written to KV", file=sys.stderr)
     return 0
 
 

@@ -25,3 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./
+        with:
+          cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          kv-namespace-id: ${{ vars.STATUS_KV_NAMESPACE_ID }}
+          cloudflare-token: ${{ secrets.STATUS_KV_TOKEN }}

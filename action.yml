@@ -7,6 +7,15 @@ inputs:
   token:
     description: Token that can read the repo's issues, pull requests and checks
     default: ${{ github.token }}
+  cloudflare-account-id:
+    description: Cloudflare account that holds the Status KV namespace. Leave empty to skip publishing.
+    default: ""
+  kv-namespace-id:
+    description: Id of the KV namespace the page Worker reads (binding STATUS)
+    default: ""
+  cloudflare-token:
+    description: Cloudflare API token that can write to that KV namespace (Workers KV Storage, Edit)
+    default: ""
 outputs:
   status-file:
     description: Path of the status.json this run wrote
@@ -20,11 +29,14 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
         SETTINGS: ${{ inputs.settings }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+        STATUS_KV_NAMESPACE_ID: ${{ inputs.kv-namespace-id }}
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-token }}
       run: |
         out="$RUNNER_TEMP/status.json"
-        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out"
+        uv run --quiet --project "$GITHUB_ACTION_PATH" status-sync --settings "$SETTINGS" --out "$out" --publish
         echo "file=$out" >> "$GITHUB_OUTPUT"
-    # Until the page is built (part 2), the Status is kept as a run artifact.
+    # The Status is also kept on the run, to see what a refresh wrote.
     - uses: actions/upload-artifact@v4
       with:
         name: status

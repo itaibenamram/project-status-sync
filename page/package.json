@@ -1,0 +1,22 @@
+{
+  "name": "status-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/kit.mjs",
+    "dev": "wrangler dev",
+    "pretest": "node scripts/kit.mjs",
+    "test": "vitest run",
+    "precheck": "node scripts/kit.mjs",
+    "check": "tsc --noEmit",
+    "predeploy": "node scripts/kit.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "typescript": "5.9",
+    "vitest": "^4.1.5",
+    "wrangler": "^4.171.0"
+  }
+}

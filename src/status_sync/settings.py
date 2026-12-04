@@ -16,6 +16,7 @@ class Agent:
     key: str  # short id used in the Status, e.g. "grok"
     name: str  # shown on the page, e.g. "Grok"
     logins: tuple[str, ...]
+    icon: str | None = None  # a kit icon name for the agent's mark, e.g. "sparkles"; else its initial
 
 
 @dataclass(frozen=True)
@@ -41,7 +42,7 @@ class Settings:
 
 def from_dict(raw: dict) -> Settings:
     agents = tuple(
-        Agent(key=key, name=a.get("name", key.title()), logins=tuple(a.get("logins", [])))
+        Agent(key=key, name=a.get("name", key.title()), logins=tuple(a.get("logins", [])), icon=a.get("icon"))
         for key, a in (raw.get("agents") or {}).items()
     )
     app = raw.get("app_version") or {}

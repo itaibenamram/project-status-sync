@@ -5,7 +5,7 @@ Status: in development · version 3 · preset blueprint
 
 Epic: [#1](https://github.com/itaibenamram/project-status-sync/issues/1) · Issues: [#1](https://github.com/itaibenamram/project-status-sync/issues/1)
 
-Proof: 0 of 11 proven · 7 partly · 4 not started
+Proof: 0 of 11 proven · 8 partly · 3 not started
 
 ## Story
 
