@@ -14,7 +14,7 @@ depends_on: [status-detail]
 stores_data: yes
 epic: 1
 issues: [14]
-status: approved
+status: for approval
 prs: []
 version: 1
 ---
@@ -78,7 +78,7 @@ Starts from: Status page › any row › its panel
 
 ## Open
 
-- Approved.
+- Approve the drawn screens.
 
 ## History
 

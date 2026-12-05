@@ -3,20 +3,17 @@
 <head>
 <script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
 <style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="kit:type" content="brief">
-<meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="approved">
-<meta name="kit:version" content="1">
-<meta name="kit:epic" content="1">
-<meta name="kit:issues" content="14">
-<meta name="kit:screens" content="6">
-<meta name="kit:checks" content="7">
-<meta name="kit:open" content="0">
-<title>Brief · Tell one agent something from the page</title>
-<style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="kit:type" content="flow">
+  <meta name="kit:preset" content="blueprint">
+  <meta name="kit:status" content="for approval">
+  <meta name="kit:version" content="1">
+  <meta name="kit:epic" content="1">
+  <meta name="kit:issues" content="14">
+  <title>Flow · Tell one agent something from the page</title>
+  <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
 /* ===== Tokens ===== */
@@ -403,7 +400,7 @@ a:hover { text-decoration: underline; }
 .cmt .bd { grid-column: 2; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .lnk { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
 .lnk .i { width: 14px; height: 14px; color: var(--mute); flex: none; }
-.lnk .ref { margin-left: auto; }
+.lnk .ref { margin-left: auto; white-space: nowrap; flex: none; }
 .ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
 .ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 .ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
@@ -421,6 +418,18 @@ a:hover { text-decoration: underline; }
 .choice.sent .k { background: var(--ink); color: var(--bg); }
 .choice.off { opacity: .45; }
 .ask.done { border-color: var(--line2); }
+/* Tell row (kit v3.2, flow 3): one line to one agent. The marks are a one-of choice; the picked one is in ink. */
+.tell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 16px; padding: 6px 6px 6px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); }
+.tell:focus-within { border-color: var(--ink); }
+.tell .to { display: inline-flex; gap: 4px; }
+.tell .to .who { opacity: .45; cursor: pointer; }
+.tell .to .who.on { opacity: 1; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.tell .l { font-size: var(--fs-sm); color: var(--mute); min-width: 0; }
+.tell .l.typed { color: var(--ink); }
+.cmt .hd .to { display: inline-flex; align-items: center; gap: 4px; }
+.cmt .hd .to .i { width: 12px; height: 12px; }
+.cmt .hd .to .who { width: 18px; height: 18px; }
+.cmt .hd .to .who .i { width: 10px; height: 10px; }
 .pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
 .pn-note .i { width: 13px; height: 13px; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
@@ -520,36 +529,216 @@ a.act, a.more, a.brand { text-decoration: none; }
   <symbol id="i-running" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></symbol>
 </svg>
 
-<div class="kit-bar">
-  <a href="kit.html"><b>Project status</b></a><span class="chip line">brief · v1 · story 3</span>
+<header class="kit-bar">
+  <a class="kit-name brand" href="kit.html"><span class="mark"></span>Project status</a>
+  <span class="chip line mono">flow 3</span>
   <span class="grow"></span>
-  <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
-</div>
-<div class="page">
-  <div class="flow-head"><h1>Tell one agent something from the page</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip ok">approved · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/14" target="_blank" rel="noopener">#14</a></span></div>
-  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. The screens are drawn once it is approved. Preset blueprint · for owner (Itai), Claude threads, Grok, Sunny · stores data: yes.</p>
-<h2 class="sec-hd">Story</h2>
-<p class="story">As an owner, I want to write one line on an item's panel and pick who it is for: Claude, Grok or Sunny. Only that one wakes, with the whole message, and nobody else is disturbed. I don't want mentions or rules to remember: I pick a face and send.</p>
-<h2 class="sec-hd">Screens</h2>
-<p>Starts from: Status page › any row › its panel</p>
-<ol><li><b>A Tell row closes the panel.</b> Under the conversation: one line to type in, the marks of the agents this item can reach, and a send icon. No labels beyond the marks. It is there for the owner on every open PR and issue, also when nobody asked anything. (H3.1)</li><li><b>You pick one.</b> The marks are a one-of choice, never several. The one who has the item is picked already, so most messages are type and send. An agent this item can't reach isn't shown: Claude needs a PR with a thread on it (on an issue, the newest open PR that mentions it), and Grok or Sunny need a webhook. No JavaScript. (H3.2)</li><li><b>Telling Claude.</b> Send posts one comment as you on the PR, with your line and the hidden <span class="mono">status:page</span> marker. The thread watching that PR wakes with it. Nothing else is written. From an issue, the comment goes on the PR and names the issue. (H3.3)</li><li><b>Telling Grok or Sunny.</b> Send makes one POST to that agent's webhook: repo, item, link and your line. A run starts for that agent only, and it reads nothing else to understand it. The page also leaves one comment on the item so the conversation stays whole, and its first line is <span class="mono">For Grok:</span> (or Sunny). (H3.4)</li><li><b>Everyone else stays asleep, or stops at once.</b> A comment that opens with <span class="mono">For &lt;agent&gt;:</span> is relayed to no PR. A Claude thread that wakes on one, because it sits on its own PR, stops after the first line: one line in CLAUDE.md, written by setup, tells it to. An answer to Grok's or Sunny's ask gets the same first line. (H3.5, H3.6)</li><li><b>You see where it went.</b> The message shows in the conversation with your mark, an arrow and the mark of who it was for. If the webhook refuses, the panel says the agent wasn't reached and keeps your line; without a reply token, or for a viewer who isn't the owner, there is no Tell row and a post is refused. (H3.7)</li></ol>
-<h2 class="sec-hd">Data model</h2>
-<ul><li>A <b>Message</b> is one line from the owner to one agent about one item: the text (at most 2,000 characters), the recipient, the item. It is not stored by the page: it lives as the GitHub comment, and the recipient is read back from the comment's first line (<span class="mono">For &lt;agent&gt;:</span>) or, with no such line, is Claude.</li><li>An item's <b>reach</b> is the list of agents a Message can go to: Claude when the item is a PR or an open PR mentions it; an agent when it has <span class="mono">webhook: true</span> in the settings and a line in <span class="mono">AGENT_WEBHOOKS</span>.</li></ul>
-<h2 class="sec-hd">Code hygiene</h2>
-<ul><li>CHANGED <span class="mono">page/src/render.ts</span>: the Tell row, the picker, the &quot;to&quot; mark in the conversation.</li><li>CHANGED <span class="mono">page/src/index.ts</span>: <span class="mono">POST /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;/tell</span>, with the same owner, origin and length checks as the answer post.</li><li>CHANGED <span class="mono">page/src/deliver.ts</span>: a Message to Claude is one comment; to an agent, one webhook POST and one <span class="mono">For &lt;agent&gt;:</span> comment. An answer to an agent's ask gains the same first line.</li><li>CHANGED <span class="mono">src/status_sync/detail.py</span>: a Detail gains <span class="mono">reach</span>, and a comment gains <span class="mono">to</span> when it opens with <span class="mono">For &lt;agent&gt;:</span>.</li><li>CHANGED <span class="mono">src/status_sync/replies.py</span>: no change in behaviour (page comments are already relayed to no one); a test pins it for <span class="mono">For</span> comments.</li><li>CHANGED <span class="mono">skills/status-setup</span>: the CLAUDE.md line gains &quot;stop on a comment that opens with For and another agent's name&quot;.</li><li>CHANGED <span class="mono">kit/kit.css</span>, <span class="mono">kit/src/kit.html</span>: the Tell row and the one-of marks.</li><li>CHANGED <span class="mono">README.md</span>, <span class="mono">docs/status.md</span>.</li><li>No migration. Tests: vitest for the route, one write per Message, the refused posts; pytest for <span class="mono">reach</span> and <span class="mono">to</span>.</li></ul>
-<h2 class="sec-hd">Modules</h2>
-<ul><li><b>Contract (the webhook):</b> the same POST as flow 2's, with <span class="mono">message</span> in place of <span class="mono">question</span>, <span class="mono">answer</span> and <span class="mono">meaning</span>: <span class="mono">repo</span>, <span class="mono">item</span>, <span class="mono">url</span>, <span class="mono">message</span>, <span class="mono">from</span>.</li><li><b>Contract (the first line):</b> <span class="mono">For &lt;Agent name&gt;:</span> alone on the comment's first line, the name as in the settings. Anything after it is the message.</li><li><b>Review (security):</b> owner only, same origin only, comments only; never labels, merges or code. A Message is information for the agent, never approval for a step that can't be undone.</li><li><b>Edges:</b> an item that reaches no one → no Tell row. The webhook refuses → the comment is not posted either, the panel says so and keeps the line. GitHub refuses the record comment after the webhook went → the panel says it was sent but not recorded.</li></ul>
-<h2 class="sec-hd">Left out</h2>
-<ul><li>@mentions typed in the text: the picker is the only way to address someone.</li><li>One message to several agents: send it twice.</li><li>Telling a person, or anyone not in the settings.</li><li>Attachments and formatting.</li><li>Waking a Claude thread that has no PR.</li></ul>
-<h2 class="sec-hd">Assumed</h2>
-<ul><li>The one who has the item (<span class="mono">waiting_on</span>) is the right first pick; when that is you, Claude is picked on a PR and the assigned agent on an issue.</li><li>A Message doesn't change whose turn it is by itself: the normal rules read the new comment.</li><li>Itai's bots no longer watch every comment (the prompt sent to Sunny on 2026-12-05 drops that watch), so the record comment starts no run.</li></ul>
-<h2 class="sec-hd">Decided</h2>
-<ul><li>D-14 A message for Grok or Sunny keeps a record comment that opens with <span class="mono">For &lt;agent&gt;:</span>, also on a PR a Claude thread watches; that thread stops at the first line. (Itai, 2026-12-05)</li><li>D-15 From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue. (Itai, 2026-12-05)</li></ul>
-<h2 class="sec-hd">Open</h2>
-<ul><li>Approved.</li></ul>
-<h2 class="sec-hd">History</h2>
-<table class="tbl"><thead><tr><th>Version</th><th>Date</th><th>Status</th><th>Why it changed</th><th>Issues</th></tr></thead><tbody></tbody></table>
-</div>
+  <div class="seg" role="group" aria-label="Desktop frame width">
+    <button type="button" data-width-set="1280" aria-pressed="false">1280</button>
+    <button type="button" data-width-set="full" aria-pressed="true">Full</button>
+  </div>
+  <div class="seg" role="group" aria-label="Preview theme">
+    <button type="button" data-scheme="light dark" data-default-scheme aria-pressed="true">Auto</button>
+    <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+  </div>
+</header>
+
+<main class="page flow-page">
+  <div class="flow-head">
+    <h1>Flow · Tell one agent something from the page</h1>
+    <span class="grow"></span>
+    <span class="chip line mono">kit v3.2 · flow 3 · v1</span>
+    <span class="chip">for approval</span>
+  <span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/14" target="_blank" rel="noopener">#14</a></span></div>
+  <p class="story"><b>As an owner,</b> I want to write one line on an item&#x27;s panel and pick who it is for: Claude, Grok or Sunny. Only that one wakes, with the whole message, and nobody else is disturbed. I don&#x27;t want mentions or rules to remember: I pick a face and send.</p>
+  <ul class="roles">
+    <li><b>Owner (Itai)</b> types a line, picks a mark and sends.</li>
+    <li><b>Claude threads</b> get it as one comment on their PR, and stop at once on a comment that is for someone else.</li>
+    <li><b>Grok and Sunny</b> get it as one POST to their own Grok Bot webhook.</li>
+  </ul>
+  <p class="lede xs mute">Drawn at 390×844 in Project status&#x27;s kit, v3.2 (the Tell row is new). The rows are the same example project as flows 1 and 2. The Tell row looks the same in the desktop panel.</p>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k">When it speaks</div><div class="v">Only after your tap: one message, one agent (D-9)</div></div>
+    <div class="ops-tile"><div class="k">Cost</div><div class="v">One wake per message, no reads after it (D-10)</div></div>
+    <div class="ops-tile"><div class="k">The record</div><div class="v">Bot messages keep a comment that opens with For &lt;agent&gt;: (D-14)</div></div>
+    <div class="ops-tile"><div class="k">From an issue</div><div class="v">A message for Claude goes to the newest PR that mentions it (D-15)</div></div>
+  </div>
+
+  <section class="module" id="architecture">
+    <h2 class="sec-hd">How it fits</h2>
+    <p>Flow 2 lets the page answer whoever asked. This adds the other direction: you start. It uses the same two roads and nothing new: a PR comment for a Claude thread, a webhook for a Grok Bot agent. The picker replaces mentions, so nobody has to filter comments to find out whether one is for them.</p>
+<pre class="code">Owner types a line, picks a mark, sends ─▶ Worker POST …/&lt;n&gt;/tell (owner only, same origin)
+  to Claude ─▶ one GitHub comment as the owner on the PR ─▶ the thread watching it wakes
+  to an agent ─▶ one POST to its Grok Bot webhook ─▶ one run, for that agent only
+              ─▶ one record comment on the item, first line &quot;For &lt;agent&gt;:&quot;
+  either way ─▶ the comment&#x27;s own GitHub event refreshes the page; nothing polls
+
+Who can be picked (reach), worked out by the Action with each Detail:
+  Claude        the item is a PR, or an open PR mentions the issue
+  Grok, Sunny   webhook: true in the settings and a line in AGENT_WEBHOOKS</pre>
+  </section>
+
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<div class="erd-wrap"><svg class="erd" width="672" height="246" viewBox="0 0 672 246" role="img" aria-label="Data model: item is told about message; message goes to one agent; item can reach agent."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M290 58 L393 58" marker-end="url(#erd-arrow)"/><text class="e" x="341.5" y="51" text-anchor="middle">is told about</text><path d="M522.5 86 L522.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="530.5" y="132" text-anchor="start">goes to one</text><path d="M155 86 L155 198 L393 198" marker-end="url(#erd-arrow)"/><text class="e" x="163" y="146" text-anchor="start">can reach</text><g class="key"><rect x="20" y="30" width="270" height="56" rx="8"/><text class="t" x="32" y="53">Item</text><text class="s" x="32" y="72">an open PR or issue · its panel · its reach</text></g><g class="key"><rect x="393" y="30" width="259" height="56" rx="8"/><text class="t" x="405" y="53">Message</text><text class="s" x="405" y="72">one line · one recipient</text></g><g><rect x="393" y="170" width="259" height="56" rx="8"/><text class="t" x="405" y="193">Agent</text><text class="s" x="405" y="212">Claude, Grok or Sunny · how it is reached</text></g></svg></div>
+    <table class="tbl">
+      <thead><tr><th scope="col">Thing</th><th scope="col">What it holds</th><th scope="col">Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Message</td><td>The line (at most 2,000 characters), the recipient, the item</td><td>Not stored by the page: it lives as the GitHub comment. The recipient is read back from the first line (For &lt;agent&gt;:), and with no such line it is Claude</td></tr>
+        <tr><td>Reach</td><td>The agents a Message from this item can go to, the one who has the item first</td><td>Claude when the item is a PR or an open PR mentions it; an agent when it has a webhook</td></tr>
+      </tbody>
+    </table>
+    <p class="xs mute">No new KV keys: reach is one more field of detail:&lt;repo&gt;#&lt;number&gt;. Webhook keys stay in the Worker secret from flow 2.</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <ul>
+      <li><b>The webhook:</b> the same POST as flow 2&#x27;s, with <span class="mono">message</span> in place of question, answer and meaning: <span class="mono">repo</span>, <span class="mono">item</span>, <span class="mono">url</span>, <span class="mono">message</span>, <span class="mono">from</span>.</li>
+      <li><b>The first line:</b> <span class="mono">For &lt;Agent name&gt;:</span> alone on the comment&#x27;s first line, the name as in the settings. Anything after it is the message.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="review">
+    <h2 class="sec-hd">Review</h2>
+    <p>Security: owner only (the Access sign-in&#x27;s email), same origin only, at most 2,000 characters, comments only; never labels, merges or code. A Message is information for the agent, never approval for a step that can&#x27;t be undone. The webhook body holds only what the comment holds.</p>
+  </section>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edges</h2>
+    <ul>
+      <li>An item that reaches no one has no Tell row.</li>
+      <li>The webhook refuses: no comment is posted either, the panel says so and keeps the line.</li>
+      <li>GitHub refuses the record comment after the webhook went: the panel says it was sent but not recorded.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>As in flows 1 and 2: Python with uv, a pure core with I/O at the edges, pytest from recorded GitHub answers; TypeScript for the Worker with vitest. Nothing names Sunup.</p>
+<pre class="code">page/src/render.ts             the Tell row, the picker, the &quot;to&quot; mark in the conversation
+page/src/index.ts              POST /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;/tell, same checks as the answer post
+page/src/deliver.ts            a Message → one comment (Claude), or one POST and one For comment (agent);
+                               an answer to an agent&#x27;s ask gains the For line
+src/status_sync/detail.py      a Detail gains reach; a comment gains to when it opens with For &lt;agent&gt;:
+src/status_sync/replies.py     no change in behaviour; a test pins that For comments are relayed to no one
+skills/status-setup            the CLAUDE.md line gains: stop on a comment that is for another agent
+kit/kit.css, kit/src/kit.html  v3.2: the Tell row and the &quot;to&quot; mark
+README.md, docs/status.md      telling an agent, the first line</pre>
+    <p>Migration: none. Nothing is added or removed from storage beyond one field on each Detail.</p>
+    <p>Tests, by check:</p>
+    <ul>
+      <li>H3.1, H3.2, H3.7: <span class="mono">page/test/page.test.ts</span> renders the Tell row from a fixture Detail&#x27;s reach, the picked mark, no row without reach, token or owner; <span class="mono">tests/test_detail.py</span> reach and to.</li>
+      <li>H3.3, H3.4, H3.6: <span class="mono">page/test/worker.test.ts</span> one write per Message for Claude; one POST then one For comment for an agent; a refused webhook posts nothing; an agent&#x27;s answer opens with For.</li>
+      <li>H3.5: <span class="mono">tests/test_replies.py</span> a For comment is relayed to no one; the setup skill&#x27;s CLAUDE.md line.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="left-out">
+    <h2 class="sec-hd">Left out</h2>
+    <ul>
+      <li>@mentions typed in the text: the picker is the only way to address someone.</li>
+      <li>One message to several agents: send it twice.</li>
+      <li>Telling a person, or anyone not in the settings.</li>
+      <li>Attachments and formatting.</li>
+      <li>Waking a Claude thread that has no PR.</li>
+    </ul>
+  </section>
+
+  <h2 class="sec-hd">Screens</h2>
+  <div class="steps">
+<section class="step" data-from="Status page › any row › its panel">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Latest<span class="c">3 of 9</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">Cal shows the date as DD/MM in the export, but the statement uses the posting date. Two of the 27 payments in #176 move a day.</span></div><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b>· 3 h ago</span><span class="bd">Use the bank&#x27;s own date, not the posting date.</span></div><div class="sh">Links</div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg>Closes: Payee history for one place<span class="ref">#172</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Epic: The everyday Sunup app<span class="ref">#58</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Claude…</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>A Tell row closes the panel</h3><p>Under the conversation and the links: the marks of the agents this item can reach, one line to type in, and a send icon. No labels beyond the marks (icons over words). It is there on every open PR and issue, also when nobody asked anything. The send icon is plain, not cobalt: cobalt stays for what needs you.</p><div class="checks"><span class="check" data-check="H3.1">H3.1 For the owner, every open PR&#x27;s and issue&#x27;s panel ends with a Tell row: one line to type in, the marks of the agents the item can reach, and a send icon · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone" style="height:250px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Claude…</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div><div class="frame phone" style="height:250px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">27 Cal bank payments match no statement</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #176 on GitHub" title="Open #176 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· Sunny has it · 1 h</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Sunny…</span><span class="act" role="button" aria-label="Send to Sunny" title="Send to Sunny"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div><div class="frame phone" style="height:250px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Say when unsorted investments hide a suggestion</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #123 on GitHub" title="Open #123 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#123</span>· Grok has it · 3 h</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Grok…</span><span class="act" role="button" aria-label="Send to Grok" title="Send to Grok"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>You pick one</h3><p>One mark is always picked, in ink; a tap on another moves the pick, and the line&#x27;s hint follows (Tell Sunny…). Whoever has the item is picked already and comes first, so most messages are type and send. Left: a PR that Claude has. Middle: an issue Sunny has; Claude is offered because an open PR mentions it. Right: an issue no PR mentions, in a project where only Grok has a webhook, so Grok is the only mark. The marks are radio buttons in a plain form, so nothing needs JavaScript.</p><div class="checks"><span class="check" data-check="H3.2">H3.2 The marks are a one-of choice with whoever has the item picked already, an agent the item can&#x27;t reach isn&#x27;t shown, an item that reaches no one has no Tell row, and it works with no JavaScript · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone" style="height:420px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Latest<span class="c">3 of 9</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l typed">Match the three weekend payments by the bank&#x27;s date too.</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div></div><div class="surface pad"><pre class="code">POST /itaibenamram/Personal-finance/188/tell      to=claude
+  ─▶ one comment on PR 188, as you:
+
+     Match the three weekend payments by the bank&#x27;s date too.
+     &lt;!-- status:page --&gt;
+
+  ─▶ the Claude thread watching PR 188 wakes with it
+  ─▶ nothing else: no webhook, no relay, no label
+
+From issue #176 (no thread watches an issue), to=claude
+  ─▶ one comment on PR 188, the newest open PR that mentions #176:
+
+     On #176: Match the three weekend payments by the bank&#x27;s date too.
+     &lt;!-- status:page --&gt;
+
+  ─▶ no comment on #176 (D-15)</pre></div></div>
+<div class="cap"><span class="num">3</span><div><h3>Telling Claude</h3><p>Send posts one comment as you on the PR, holding your line. The thread watching that PR wakes with the whole message and reads nothing else. From an issue the comment goes straight to the newest open PR that mentions it and names the issue, with none on the issue itself (D-15). One wake, no reads (D-10).</p><div class="checks"><span class="check" data-check="H3.3">H3.3 Telling Claude posts one comment as the owner on the PR (from an issue, on the newest open PR that mentions it, naming the issue) with the line and the status:page marker, and writes nothing else · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone" style="height:420px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">27 Cal bank payments match no statement</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #176 on GitHub" title="Open #176 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· Sunny has it · 1 h</span></div><div class="sh">Latest<span class="c">1 of 4</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">27 Cal payments match no card statement total. Is the bank&#x27;s date or the posting date the one to match on?</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l typed">Use the bank&#x27;s date. Claude is changing the matcher in PR 188.</span><span class="act" role="button" aria-label="Send to Sunny" title="Send to Sunny"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div></div><div class="surface pad"><pre class="code">POST /itaibenamram/Personal-finance/176/tell      to=sunny
+  ─▶ POST &lt;sunny&#x27;s routine webhook&gt;   Authorization: Bearer &lt;key&gt;
+     {&quot;repo&quot;: &quot;itaibenamram/Personal-finance&quot;, &quot;item&quot;: 176, &quot;url&quot;: &quot;…/issues/176&quot;,
+      &quot;message&quot;: &quot;Use the bank&#x27;s date. Claude is changing the matcher in PR 188.&quot;,
+      &quot;from&quot;: &quot;owner&quot;}
+
+  ─▶ one comment on #176, as you (the record):
+
+     For Sunny:
+     Use the bank&#x27;s date. Claude is changing the matcher in PR 188.
+     &lt;!-- status:page --&gt;
+
+Grok Bot: runs started 1 (Sunny), GitHub reads 0. Nothing is sent to Grok.</pre></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Telling Grok or Sunny</h3><p>Send makes one POST to that agent&#x27;s webhook with the repo, the item, its link and your line, so a run starts for that agent only and it reads nothing to understand it. The page also leaves one comment on the item, so the conversation stays whole here and on GitHub, and its first line says who it is for (D-14). The webhook goes first: if it refuses, no comment is posted.</p><div class="checks"><span class="check" data-check="H3.4">H3.4 Telling Grok or Sunny makes one POST to that agent&#x27;s webhook with the repo, item, link and line, and leaves one comment on the item whose first line is For &lt;agent&gt;: · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="surface pad"><pre class="code">The record comment &quot;For Sunny: …&quot; on issue #176
+  relay (replies.py)         ─▶ quoted on no PR: it carries status:page
+  Grok, Sunny                ─▶ no run: their routines start from the webhook, not from comments
+
+The same kind of comment on PR 188, which a Claude thread watches
+  the thread wakes once, reads the first line &quot;For Sunny:&quot;, and ends its turn
+  no reply, no reads, no tool calls
+
+CLAUDE.md (one line, written by /status-setup)
+  A PR comment that opens with &quot;For &lt;name&gt;:&quot; and another agent&#x27;s name isn&#x27;t for you: end your turn.
+
+An answer to Grok&#x27;s ask on #123 (flow 2, step 9) now reads
+  For Grok:
+  &gt; Say so on the card instead of showing nothing?
+
+  **Yes, one line**: the card says three funds are unsorted
+  &lt;!-- status:page --&gt;</pre></div></div>
+<div class="cap"><span class="num">5</span><div><h3>Everyone else stays asleep, or stops at once</h3><p>A message for one agent must not cost the others. The relay already skips comments the page posts, so a For comment on an issue wakes no thread. Grok and Sunny start from their webhook, so a comment starts no run. The one case left is a For comment on a PR that a Claude thread watches: that thread wakes once, sees the first line and stops, which is the price of keeping the record (D-14). An answer to Grok&#x27;s or Sunny&#x27;s ask gets the same first line.</p><div class="checks"><span class="check" data-check="H3.5">H3.5 A comment that opens with For &lt;agent&gt;: is relayed to no PR, and setup writes one CLAUDE.md line telling a thread to stop on a comment that is for another agent · not started</span><span class="check" data-check="H3.6">H3.6 An answer to Grok&#x27;s or Sunny&#x27;s ask opens with the same For &lt;agent&gt;: line · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone" style="height:600px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">27 Cal bank payments match no statement</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #176 on GitHub" title="Open #176 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· Sunny has it · 1 h</span></div><div class="sh">Latest<span class="c">2 of 5</span></div><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b><span class="to"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span></span>· 1 min ago</span><span class="bd">Use the bank&#x27;s date. Claude is changing the matcher in PR 188.</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">27 Cal payments match no card statement total. Is the bank&#x27;s date or the posting date the one to match on?</span></div><div class="sh">Links</div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg>Mentioned by: See what you spent at the same place before<span class="ref">PR 188</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Epic: The everyday Sunup app<span class="ref">#58</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Sunny…</span><span class="act" role="button" aria-label="Send to Sunny" title="Send to Sunny"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div></div></div></div><div class="frame phone" style="height:600px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">27 Cal bank payments match no statement</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #176 on GitHub" title="Open #176 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· Sunny has it · 1 h</span></div><div class="sh">Latest<span class="c">1 of 4</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">27 Cal payments match no card statement total. Is the bank&#x27;s date or the posting date the one to match on?</span></div><div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span></span><span class="l typed">Use the bank&#x27;s date. Claude is changing the matcher in PR 188.</span><span class="act" role="button" aria-label="Send to Sunny" title="Send to Sunny"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></span></div><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>Sunny wasn&#x27;t reached, so nothing was sent. Your line is kept.</span></div></div></div><div class="frame phone" style="height:600px"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">27 Cal bank payments match no statement</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #176 on GitHub" title="Open #176 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· Sunny has it · 1 h</span></div><div class="sh">Latest<span class="c">1 of 4</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">27 Cal payments match no card statement total. Is the bank&#x27;s date or the posting date the one to match on?</span></div><div class="sh">Links</div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg>Mentioned by: See what you spent at the same place before<span class="ref">PR 188</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Epic: The everyday Sunup app<span class="ref">#58</span></div></div></div></div></div></div>
+<div class="cap"><span class="num">6</span><div><h3>You see where it went</h3><p>Left: the sent message is in the conversation with your mark, an arrow and the mark of who it was for, and the Tell row is empty again. Middle: the webhook refused, so the panel says Sunny wasn&#x27;t reached and keeps your line to send again. Right: a viewer who isn&#x27;t the owner, or a page with no reply token, has no Tell row, and a post from them is refused.</p><div class="checks"><span class="check" data-check="H3.7">H3.7 A sent message shows in the conversation with the owner&#x27;s mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token or for a viewer who isn&#x27;t the owner there is no Tell row and a post is refused · not started</span></div></div></div>
+</section>
+  </div>
+
+  <h2 class="sec-hd">What it needs</h2>
+  <table class="needs">
+    <thead><tr><th scope="col">Check</th><th scope="col">What the screen shows</th><th scope="col">Today</th></tr></thead>
+    <tbody><tr><td>H3.1</td><td>For the owner, every open PR&#x27;s and issue&#x27;s panel ends with a Tell row: one line to type in, the marks of the agents the item can reach, and a send icon</td><td><span class="chip">not started</span></td></tr><tr><td>H3.2</td><td>The marks are a one-of choice with whoever has the item picked already, an agent the item can&#x27;t reach isn&#x27;t shown, an item that reaches no one has no Tell row, and it works with no JavaScript</td><td><span class="chip">not started</span></td></tr><tr><td>H3.3</td><td>Telling Claude posts one comment as the owner on the PR (from an issue, on the newest open PR that mentions it, naming the issue) with the line and the status:page marker, and writes nothing else</td><td><span class="chip">not started</span></td></tr><tr><td>H3.4</td><td>Telling Grok or Sunny makes one POST to that agent&#x27;s webhook with the repo, item, link and line, and leaves one comment on the item whose first line is For &lt;agent&gt;:</td><td><span class="chip">not started</span></td></tr><tr><td>H3.5</td><td>A comment that opens with For &lt;agent&gt;: is relayed to no PR, and setup writes one CLAUDE.md line telling a thread to stop on a comment that is for another agent</td><td><span class="chip">not started</span></td></tr><tr><td>H3.6</td><td>An answer to Grok&#x27;s or Sunny&#x27;s ask opens with the same For &lt;agent&gt;: line</td><td><span class="chip">not started</span></td></tr><tr><td>H3.7</td><td>A sent message shows in the conversation with the owner&#x27;s mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token or for a viewer who isn&#x27;t the owner there is no Tell row and a post is refused</td><td><span class="chip">not started</span></td></tr></tbody>
+  </table>
+
+  <section id="decided">
+    <h2 class="sec-hd">Decided</h2>
+    <ol class="decided">
+      <li><b>D-14</b> A message for Grok or Sunny keeps a record comment that opens with For &lt;agent&gt;:, also on a PR a Claude thread watches; that thread stops at the first line. (Itai, 2026-12-05)</li>
+      <li><b>D-15</b> From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue. (Itai, 2026-12-05)</li>
+    </ol>
+  </section>
+
+  <section id="open">
+    <h2 class="sec-hd">Open</h2>
+    <ol class="open-q">
+      <li>Approve the drawn screens.</li>
+    </ol>
+  </section>
+</main>
 <script>/* kitflow-runtime */
 (()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
 const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
