@@ -2,6 +2,7 @@
 
 import json
 import re
+import urllib.parse
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -41,7 +42,8 @@ class FakeCloudflare(BaseHTTPRequestHandler):
                 return self._send(200, ns)
             return self._send(200, st["namespaces"])
         if m := re.fullmatch(r"/client/v4/accounts/acc1/storage/kv/namespaces/ns1/values/(.+)", p):
-            key = m.group(1)
+            assert "/" not in m.group(1), "a KV key must be one encoded path segment"
+            key = urllib.parse.unquote(m.group(1))
             if method == "PUT":
                 st["kv"][key] = body
                 return self._send(200, None)

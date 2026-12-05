@@ -33,7 +33,7 @@ app_version: { file: <path>, key: <KEY> }
 
 ## 3. Hand the owner the one step that is theirs
 
-In one short message: the PR link, then the token. Use the token link from the README's "Use it" step 3, and say to save the token as the repo secret `CLOUDFLARE_API_TOKEN` at `https://github.com/<repo>/settings/secrets/actions/new`. Say that once the PR is merged, the first event sets up the page and the run's summary links it.
+In one short message: the PR link, then the token. Use the token link from the README's "Use it" step 3, and say to save the token as the repo secret `CLOUDFLARE_API_TOKEN` at `https://github.com/<repo>/settings/secrets/actions/new`. If the owner wants green PRs to merge themselves, add the README's step 4 token link too (secret `MERGE_TOKEN`), and say they pick the repo under Repository access. Say that once the PR is merged, the first event sets up the page and the run's summary links it.
 
 ## Check it
 
