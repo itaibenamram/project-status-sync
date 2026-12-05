@@ -18,8 +18,8 @@ depends_on: [status-sync]
 stores_data: yes
 epic: 1
 issues: [10, 12]
-status: approved
-prs: []
+status: in development
+prs: [11, 13]
 version: 3
 ---
 ## Story
