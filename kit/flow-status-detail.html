@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="kit:type" content="flow">
   <meta name="kit:preset" content="blueprint">
-  <meta name="kit:status" content="approved">
+  <meta name="kit:status" content="in development">
   <meta name="kit:version" content="3">
   <meta name="kit:epic" content="1">
   <meta name="kit:issues" content="10, 12">
@@ -423,16 +423,33 @@ a:hover { text-decoration: underline; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
    and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
 .ps-gap { height: 12px; }
+/* The live panel: its back link is the phone's way out and its close icon the desktop's, so each shows on one screen only;
+   on the phone the open item takes the whole screen and the list waits behind the back link (H2.1). */
+.ps-split > .ps-panel .pn-back { display: none; text-decoration: none; }
+.ps-split > .ps-panel h1.t { margin: 0; }
+.lnk a { color: inherit; text-decoration: none; }
+.lnk a:hover { text-decoration: underline; }
+.cmt .bd { white-space: pre-line; }
+/* The live ask: each option is a button in a form, and Something else is a one-line form of its own; no script. */
+button.choice { font: inherit; text-align: left; width: 100%; color: inherit; }
+form.choices { margin: 0; }
+form.choice.other { grid-template-columns: 24px minmax(0, 1fr) auto; margin: 0; cursor: text; }
+form.choice.other input.l { font: inherit; font-size: var(--fs-sm); color: var(--ink); background: none; border: 0; outline: 0; min-width: 0; padding: 4px 0; }
+form.choice.other:focus-within { border-color: var(--ink); }
+.pn-note a { color: inherit; }
 .item a.t, .epic a.t { text-decoration: none; }
 .item a.t:hover, .epic a.t:hover { text-decoration: underline; }
 a.act, a.more, a.brand { text-decoration: none; }
 @media (max-width: 720px) {
   .ps-split { grid-template-columns: minmax(0, 1fr); }
   .ps-panel { border-left: 0; padding-left: 0; }
+  .ps-split > .ps-list, .ps-split > .ps-panel .act.ghost { display: none; }
+  .ps-split > .ps-panel .pn-back { display: inline-flex; }
   .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
   .ps-desk { grid-template-columns: minmax(0, 1fr); }
   .ps-wrap .ps-wide { display: none; }
   .ps-wrap .state { padding: 0; width: 22px; justify-content: center; }
+  .ps-wrap .pn-head .state { padding: 0 8px; width: auto; }
 }
 </style>
 </head>
@@ -514,7 +531,7 @@ a.act, a.more, a.brand { text-decoration: none; }
     <h1>Flow · See an item&#x27;s detail, and answer Claude, without leaving the page</h1>
     <span class="grow"></span>
     <span class="chip line mono">kit v3.1 · flow 2 · v3</span>
-    <span class="chip ok">approved</span>
+    <span class="chip">in development</span>
   <span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/10" target="_blank" rel="noopener">#10</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/12" target="_blank" rel="noopener">#12</a></span></div>
   <p class="story"><b>As an owner,</b> I want to tap any row and see what it is about right on the page: its checks, its size, the latest comments and where it links, with GitHub one icon away instead of the default. When a Claude thread needs me, I want its question on the page as a row I can answer with one tap, and my answer to reach that thread without me finding the PR. The page is my hub, not an orchestrator: it speaks to an agent only after my tap, and one tap sends one complete message to the one agent waiting for it.</p>
   <ul class="roles">
@@ -616,7 +633,7 @@ Status row: action &quot;answer&quot;, note &quot;Claude asks&quot;</pre>
         <tr><td>An ask on an issue with no open PR</td><td>Your answer lands on the issue and shows as Claude&#x27;s turn; no thread wakes</td></tr>
         <tr><td>The thread that asked has ended</td><td>The answer lands; the page can&#x27;t tell, and the next thread on the PR reads it</td></tr>
         <tr><td>An agent asks and has no webhook in the settings</td><td>Your answer lands on GitHub and the item shows as that agent&#x27;s turn; nothing is sent</td></tr>
-        <tr><td>The agent&#x27;s webhook refuses</td><td>The comment stays, and the row&#x27;s note says not delivered</td></tr>
+        <tr><td>The agent&#x27;s webhook refuses</td><td>The comment stays, and the panel says the agent&#x27;s webhook wasn&#x27;t reached</td></tr>
         <tr><td>Several open PRs mention the issue that got a reply</td><td>The newest one gets the quote; the others get nothing</td></tr>
         <tr><td>GitHub refuses the post</td><td>The panel says it wasn&#x27;t sent and keeps the text</td></tr>
         <tr><td>An item opened before its Detail exists</td><td>The panel shows the row&#x27;s own facts and the GitHub icon</td></tr>
@@ -755,8 +772,8 @@ Relayed from an agent&#x27;s comment. An agent&#x27;s comment is never the owner
 <section class="step">
 <div class="step-frames"><div class="surface pad"><pre class="code">.github/status-sync.yml              secret AGENT_WEBHOOKS (one line per agent)
 agents:                              grok  https://…/routines/…/webhook  &lt;key&gt;
-  - key: grok                        sunny https://…/routines/…/webhook  &lt;key&gt;
-    login: sunup-finops-advisor
+  grok:                              sunny https://…/routines/…/webhook  &lt;key&gt;
+    logins: [sunup-finops-advisor]
     webhook: true
 
 Grok asks on issue #131, you tap an option

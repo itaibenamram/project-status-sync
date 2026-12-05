@@ -16,7 +16,7 @@ The page keeps itself up to date from GitHub events with plain rules. Connecting
 - `app_version` (optional): a file in the repo that holds the app's version, such as `gradle.properties` with `VERSION_NAME`, or `package.json`, which needs no key.
 - The CI workflow's `name:` in `.github/workflows/`, for `workflow_run`.
 
-## 2. Write two files on a branch, and open a PR
+## 2. Write two files and one CLAUDE.md line on a branch, and open a PR
 
 `.github/status-sync.yml`, with a one-line comment above each field saying where its value came from:
 
@@ -27,6 +27,12 @@ agents:
   <key>: { name: <Name>, logins: [<login>], icon: <icon> }
 epics: [<n>, ...]
 app_version: { file: <path>, key: <KEY> }
+```
+
+A line in the repo's `CLAUDE.md` (make the file if there is none), so threads ask through the page instead of guessing or polling:
+
+```
+To ask the owner something, post one comment on your PR with `<!-- status:ask -->` on its own line, the question on the next line, then up to 4 `- [ ] label (recommended): what it means` options. Then end your turn; the answer arrives as a comment on that PR.
 ```
 
 `.github/workflows/status-sync.yml`: copy it from the README's "Use it" step 2, with the CI workflow's name filled in. If there is no CI workflow, drop `workflow_run`.

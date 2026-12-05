@@ -1,8 +1,9 @@
 // The Status Worker: one page per project at /<owner>/<repo> (.json for the Status, .txt for agents), from KV,
-// all behind Cloudflare Access. "/" lists the projects, or opens the only one.
+// and one detail per open item at /<owner>/<repo>/<number> (flow 2), all behind Cloudflare Access. "/" lists the projects, or opens the only one.
 
 import { teamKeys, verifyAccess, type Jwk } from "./access";
-import { renderEmpty, renderIndex, renderStatus, type Status } from "./render";
+import { MAX_TEXT, deliver, secretName, type Answer, type Fetcher } from "./deliver";
+import { renderEmpty, renderIndex, renderStatus, type Answered, type Detail, type Status } from "./render";
 
 export interface Env {
   STATUS: KVNamespace;
@@ -13,6 +14,7 @@ export interface Env {
 export interface Deps {
   now: () => number;
   keys: (team: string, now: number) => Promise<Jwk[]>;
+  fetch?: Fetcher; // GitHub and the agents' webhooks; tests pass their own
 }
 
 const HEADERS = {
@@ -21,12 +23,13 @@ const HEADERS = {
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY",
 };
-const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
-  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: HEADERS });
-  
+  const answering = req.method === "POST" && /\/\d+\/answer$/.test(url.pathname);
+  if (req.method !== "GET" && req.method !== "HEAD" && !answering) return new Response("Method not allowed", { status: 405, headers: HEADERS });
+
   const team = env.ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");
   if (!team || !env.ACCESS_AUD) return new Response("Access is not set up for this page", { status: 503, headers: HEADERS });
   const now = deps.now();
@@ -41,9 +44,24 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     if (repos.length === 1) return Response.redirect(new URL(`/${repos[0]}`, url).toString(), 302);
     return html(renderIndex(repos));
   }
-  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)(\.json|\.txt)?$/);
+  if (answering) return answer(req, url, env, deps, who, now);
+  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)(?:\/(\d+))?(\.json|\.txt)?$/);
   if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
-  const [, repo, ext] = m;
+  const [, repo, num, ext] = m;
+  if (num) {
+    // One item's detail: the panel beside the list, or .txt (short text for agents) and .json.
+    const stored = await env.STATUS.get(`detail:${repo}#${num}`);
+    const detail = stored ? (JSON.parse(stored) as Detail) : null;
+    if (ext === ".txt") {
+      return new Response(detail?.text ?? "No detail yet.\n", { status: detail ? 200 : 404, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    if (ext === ".json") {
+      return new Response(stored ?? "null", { status: stored ? 200 : 404, headers: { ...HEADERS, "Content-Type": "application/json" } });
+    }
+    const status = await env.STATUS.get(`status:${repo}`);
+    if (!status) return html(renderEmpty(repo), 404);
+    return html(renderStatus(JSON.parse(status) as Status, new Date(now), await opened(env, repo, Number(num), detail, JSON.parse(status) as Status, who)));
+  }
   if (ext === ".txt") {
     const body = await env.STATUS.get(`text:${repo}`);
     return new Response(body ?? "No status yet.\n", { status: body ? 200 : 404, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8" } });
@@ -53,6 +71,60 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     return new Response(raw ?? "null", { status: raw ? 200 : 404, headers: { ...HEADERS, "Content-Type": "application/json" } });
   }
   return html(raw ? renderStatus(JSON.parse(raw) as Status, new Date(now)) : renderEmpty(repo), raw ? 200 : 404);
+}
+
+const secrets = (env: Env) => env as unknown as Record<string, string | undefined>;
+const isOwner = (s: Status, who: string) => !!s.owner_email && s.owner_email.toLowerCase() === who.toLowerCase();
+
+/** What the panel needs besides the Detail: who is looking, whether the page can post, and a just-sent answer. */
+async function opened(env: Env, repo: string, number: number, detail: Detail | null, s: Status, who: string) {
+  const sent = detail?.ask ? await env.STATUS.get(`answered:${repo}#${number}`) : null;
+  return {
+    number, detail,
+    owner: isOwner(s, who),
+    token: !!secrets(env)[secretName("REPLY", repo)],
+    answered: sent ? (JSON.parse(sent) as Answered) : null,
+  };
+}
+
+/** POST /<owner>/<repo>/<number>/answer: the page's one write (H2.8, H2.10, H2.11). Owner only, same origin only. */
+async function answer(req: Request, url: URL, env: Env, deps: Deps, who: string, now: number): Promise<Response> {
+  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)\/(\d+)\/answer$/);
+  if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
+  const [, repo, num] = m;
+  const refuse = (why: string, status = 403) => new Response(why, { status, headers: HEADERS });
+  if (req.headers.get("Origin") !== url.origin) return refuse("Answers come from the page itself");
+  const raw = await env.STATUS.get(`status:${repo}`);
+  if (!raw) return refuse("Not found", 404);
+  const s = JSON.parse(raw) as Status;
+  if (!isOwner(s, who)) return refuse("Only the owner answers here");
+  const token = secrets(env)[secretName("REPLY", repo)];
+  if (!token) return refuse("The page has no reply token for this project", 409);
+  const stored = await env.STATUS.get(`detail:${repo}#${num}`);
+  const detail = stored ? (JSON.parse(stored) as Detail) : null;
+  const panelUrl = new URL(`/${repo}/${num}`, url).toString();
+  if (!detail?.ask) return Response.redirect(panelUrl, 303); // already answered, or nothing was asked
+
+  const form = await req.formData();
+  const typed = String(form.get("text") ?? "").trim();
+  const pick = Number(form.get("choice") ?? 0);
+  const option = pick >= 1 ? detail.ask.options[pick - 1] : undefined;
+  if (typed.length > MAX_TEXT) return refuse(`An answer is at most ${MAX_TEXT} characters`, 400);
+  const a: Answer | null = option ? { label: option.label, meaning: option.meaning } : typed ? { label: typed, meaning: null } : null;
+  if (!a) return refuse("Pick an option or write a line", 400);
+
+  const sent = await deliver(deps.fetch ?? ((u, init) => fetch(u, init)), {
+    repo, number: Number(num), url: detail.url, ask: detail.ask, answer: a, token,
+    hooks: secrets(env)[secretName("HOOKS", repo)], from: "owner", // never the sign-in's email: the body leaves for another service
+  });
+  if (!sent.ok) {
+    // GitHub refused: nothing was sent anywhere. Say so and keep what was typed.
+    const open = { ...(await opened(env, repo, Number(num), detail, s, who)), notSent: { status: sent.status, text: option ? "" : typed } };
+    return html(renderStatus(s, new Date(now), open), 502);
+  }
+  const mark: Answered = { ask_at: detail.ask.at, choice: option ? pick : 0, text: a.label, at: new Date(now).toISOString(), delivered: sent.delivered };
+  await env.STATUS.put(`answered:${repo}#${num}`, JSON.stringify(mark), { expirationTtl: 3600 });
+  return Response.redirect(panelUrl, 303);
 }
 
 const html = (body: string, status = 200) =>
