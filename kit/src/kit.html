@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="3.2">
-<title>Project status design kit · v3.2</title>
+<meta name="kit:version" content="3.3">
+<title>Project status design kit · v3.3</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.2 · responsive</span>
+  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.3 · responsive</span>
   <nav>
     <a href="#foundations">Foundations</a>
     <a href="#controls">Controls</a>
@@ -31,7 +31,7 @@
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Project status design kit · v3.2</h1>
+  <h1>Project status design kit · v3.3</h1>
   <p class="lede">A quiet, dense instrument panel. The page is ink and greys, and the only colour that speaks is cobalt, which always means "this needs you". Red is for Fixing, amber for Quiet, and green only for checks that passed. Icons carry the actions and states, so a row reads at a glance. Inter at 13px on desktop and 15px on the phone, tabular numbers for every count and time, soft 12px corners and pill tags. One token set follows the system light or dark theme. Version 3.0 replaces the Sunup kit this repo started from; it keeps Sunup's layout rules (answer first, the page as the canvas, mark the exception).</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -235,9 +235,9 @@
       <figcaption><b>An ask reads like Claude&#x27;s own questions and is outlined in cobalt because it needs you.</b> One numbered row per option: its label in bold, what it means underneath, the recommended one marked and first, and a last row, Something else, to type an answer. A tap on a row sends it. Once answered, the chosen row takes an ink outline and a check, the others grey out, and the outline goes grey.</figcaption>
     </figure>
     <figure class="surface pad">
-      <div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Claude…</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i"><use href="#i-send"/></svg></span></div>
+      <div class="tell"><span class="to"><span class="pick" role="button" aria-label="For Sunny" title="For Sunny"><span class="who" aria-label="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><svg class="i sm"><use href="#i-down"/></svg></span><div class="menu" role="menu"><span class="mi hi" role="menuitemradio" aria-checked="true"><span class="who"><svg class="i"><use href="#i-sun"/></svg></span><span>Sunny</span><span class="hint">has it</span></span><span class="mi" role="menuitemradio" aria-checked="false"><span class="who"><svg class="i"><use href="#i-claude"/></svg></span><span>Claude</span></span><span class="mi" role="menuitemradio" aria-checked="false"><span class="who"><svg class="i"><use href="#i-sparkles"/></svg></span><span>Grok</span></span></div></span><span class="l">Write a line, or @name…</span><span class="act" role="button" aria-label="Send" title="Send"><svg class="i"><use href="#i-send"/></svg></span></div>
       <div class="cmt"><span class="who you" aria-label="You">I</span><span class="hd"><b>You</b><span class="to"><svg class="i"><use href="#i-arrow-right"/></svg><span class="who" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span></span>· 1 min ago</span><span class="bd">Use the bank's date. Claude is changing the matcher in PR 188.</span></div>
-      <figcaption><b>The Tell row sends one line to one agent.</b> <span class="new">new</span> The marks are a one-of choice: the picked one is in ink, the others are dimmed, and the hint names who is picked. The send icon is plain, because cobalt is only for what needs you. A sent message shows who it was for with an arrow and that agent's mark.</figcaption>
+      <figcaption><b>The Tell row sends one line to one agent.</b> <span class="new">new</span> One mark says who it is for, whoever has the item, so the row stays one mark wide with 3 agents or 20. A tap opens a menu above the row: every agent the item can reach, the one who has it first, the picked one filled. The send icon is plain, because cobalt is only for what needs you. A sent message shows who it was for with an arrow and that agent's mark.</figcaption>
     </figure>
   </div>
 

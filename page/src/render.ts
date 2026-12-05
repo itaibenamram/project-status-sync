@@ -8,6 +8,7 @@ import { ICONS, KIT_CSS } from "./kit.gen";
 
 export type Who = string; // "you", "claude", or an agent key from the settings
 export type State = "fixing" | "quiet" | "ready" | "running" | "moving";
+export type DetailState = State | "merged"; // a PR merged this week opens in the panel too
 
 export interface Row {
   kind: "issue" | "pr";
@@ -67,13 +68,15 @@ export interface Detail {
   url: string | null;
   text: string;
   waiting_on?: Who;
-  state?: State;
+  state?: DetailState;
   since?: string;
   note?: string | null;
   action?: Row["action"];
   epic?: Ref | null;
   body?: string;
-  comments?: { who: Who; at: string; body: string }[];
+  comments?: { who: Who; at: string; body: string; to?: Who }[];
+  reach?: Who[]; // who a line from the page can go to, whoever has the item first (flow 3)
+  claude_pr?: number; // an issue's line for Claude goes to this PR
   comments_total?: number;
   checks?: { name: string; state: "pass" | "fail" | "run"; at: string | null }[];
   size?: { files: number; added: number; removed: number } | null;
@@ -91,6 +94,14 @@ export interface Open {
   token?: boolean; // the page holds a reply token for this project
   answered?: Answered | null;
   notSent?: { status: number; text: string }; // GitHub refused the answer
+  reach?: Who[]; // the Detail's reach, less the agents whose webhook the page doesn't hold (flow 3)
+  told?: Told; // what the Tell row has to say after a post that didn't go through
+}
+/** A line that wasn't sent, kept in the Tell row with the reason (H3.7). */
+export interface Told {
+  to: Who;
+  text: string;
+  why: string;
 }
 /** An answer the page just posted, kept for an hour so the panel can say so before the next refresh. */
 export interface Answered {
@@ -206,10 +217,10 @@ function epicRow(e: Epic, s: Status): string {
   );
 }
 
-function mergedRow(m: Merged, now: Date): string {
+function mergedRow(m: Merged, s: Status, now: Date, open?: Open): string {
   return (
-    `<div class="item"><span class="lead">${icon("merge")}</span>` +
-    `<span>${link(m.url, esc(m.title), ' class="t"')}<span class="m"><span class="ref">PR ${m.number}</span>· ${esc(ago(m.merged_at, now))}</span></span>` +
+    `<div class="${itemCls(m.number, open)}"><span class="lead">${icon("merge")}</span>` +
+    `<span>${link(at(s, m.number) ?? m.url, esc(m.title), ' class="t"')}<span class="m"><span class="ref">PR ${m.number}</span>· ${esc(ago(m.merged_at, now))}</span></span>` +
     `<span class="end"></span></div>`
   );
 }
@@ -259,7 +270,7 @@ export function renderStatus(s: Status, now: Date, open?: Open): string {
         s.epics.map((e) => epicRow(e, s)).join("")
       : "") +
     `<h2 class="sh">Merged lately</h2>` +
-    (week ? s.merged.latest.map((m) => mergedRow(m, now)).join("") : `<p class="sub">Nothing merged this week.</p>`) +
+    (week ? s.merged.latest.map((m) => mergedRow(m, s, now, open)).join("") : `<p class="sub">Nothing merged this week.</p>`) +
     (more || ver ? `<div class="row">${more}<span class="grow"></span>${ver}</div>` : "");
 
   if (open) {
@@ -296,10 +307,11 @@ function panelHead(s: Status, title: string, acts: string, meta: string): string
   );
 }
 
-function itemMeta(d: { kind: string; number: number; waiting_on?: Who; state?: State; since?: string }, s: Status, now: Date): string {
+function itemMeta(d: { kind: string; number: number; waiting_on?: Who; state?: DetailState; since?: string }, s: Status, now: Date): string {
+  if (d.state === "merged") return `${icon("merge")}<span class="ref">${esc(ref(d))}</span>· Merged${d.since ? ` ${esc(ago(d.since, now))}` : ""}`;
   const who = d.waiting_on ?? "claude";
   const name = s.people[who] ?? who;
-  const st = d.state ? STATE[d.state] : undefined;
+  const st = d.state ? STATE[d.state as State] : undefined;
   return (
     `${whoMark(who, s)}${icon(d.kind === "pr" ? "pr" : "issue")}<span class="ref">${esc(ref(d))}</span>` +
     `· ${who === "you" ? "Needs you" : `${esc(name)} has it`}${d.since ? ` · ${esc(age(d.since, now))}` : ""}` +
@@ -353,6 +365,30 @@ function askBox(s: Status, d: Detail, ask: Ask, open: Open, now: Date): string {
   );
 }
 
+/** The Tell row (flow 3): one line to one agent. One mark shows who it is for; it opens a menu of everyone the
+ *  item can reach, whoever has it first. Radio buttons in a form, so no script. A line that starts with @name
+ *  goes to that agent whatever the menu says. */
+function tellRow(s: Status, d: Detail, open: Open): string {
+  const reach = open.reach ?? [];
+  if (!open.owner || !open.token || !reach.length || !s.repo || d.state === "merged") return "";
+  const on = open.told && reach.includes(open.told.to) ? open.told.to : reach[0];
+  const name = (w: Who) => s.people[w] ?? w;
+  const marks = reach.map((w) => whoMark(w, s)).join("");
+  const items = reach.map((w) =>
+    `<label class="mi"><input type="radio" name="to" value="${esc(w)}"${w === on ? " checked" : ""}>${whoMark(w, s)}<span>${esc(name(w))}</span>` +
+    (w === d.waiting_on ? `<span class="hint">has it</span>` : "") + `</label>`).join("");
+  const picker = reach.length > 1
+    ? `<details class="to"><summary aria-label="Who it is for" title="Who it is for">${marks}${icon("down", "i sm")}</summary><div class="menu">${items}</div></details>`
+    : `<span class="to"><input type="hidden" name="to" value="${esc(on)}">${whoMark(on, s)}</span>`;
+  const hint = reach.length > 1 ? "Write a line, or @name…" : `Tell ${name(on)}…`;
+  const failed = open.told ? `<span class="pn-note" role="alert">${icon("warn")}${esc(open.told.why)}</span>` : "";
+  return (
+    `<form class="tell" method="post" action="${esc(`/${s.repo}/${d.number}/tell`)}">${picker}` +
+    `<input class="l" name="text" maxlength="2000" required placeholder="${esc(hint)}" aria-label="Tell an agent" value="${esc(open.told?.text ?? "")}">` +
+    `<button class="act" type="submit" aria-label="Send" title="Send">${icon("send")}</button></form>${failed}`
+  );
+}
+
 function panel(s: Status, open: Open, now: Date): string {
   const d = open.detail;
   const gh = (n: number) => (s.repo ? `https://github.com/${s.repo}/issues/${n}` : null);
@@ -403,7 +439,7 @@ function panel(s: Status, open: Open, now: Date): string {
   const said = d.comments ?? [];
   if (said.length) {
     out += sh("Latest", `${said.length} of ${d.comments_total ?? said.length}`) + said.map((c) =>
-      `<div class="cmt">${whoMark(c.who, s)}<span class="hd"><b>${esc(s.people[c.who] ?? c.who)}</b>· ${esc(ago(c.at, now))}</span>` +
+      `<div class="cmt">${whoMark(c.who, s)}<span class="hd"><b>${esc(s.people[c.who] ?? c.who)}</b>${c.to ? `<span class="to">${icon("arrow-right")}${whoMark(c.to, s)}</span>` : ""}· ${esc(ago(c.at, now))}</span>` +
       `<span class="bd md">${md(c.body)}</span></div>`).join("");
   } else if (d.body) {
     out += `<p class="sub md">${md(d.body)}</p>`;
@@ -413,7 +449,7 @@ function panel(s: Status, open: Open, now: Date): string {
     (d.mentioned_by ?? []).map((r) => refRow(s, "pr", "Mentioned by", r, true)).join("") +
     (d.epic ? refRow(s, "flag", "Epic", { ...d.epic, title: d.epic.title?.replace(/^Epic:\s*/i, "") ?? null }) : "");
   if (links) out += sh("Links") + links;
-  return out + `</div>`;
+  return out + tellRow(s, d, open) + `</div>`;
 }
 
 export function renderEmpty(repo?: string): string {

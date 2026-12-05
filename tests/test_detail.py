@@ -32,7 +32,7 @@ def all_details(facts, s):
 def test_there_is_one_detail_per_row_and_per_epic(facts, s, all_details):
     status = derive.derive(facts, s)
     rows = {r["number"] for r in status["needs_you"] + status["work"]["items"]}
-    assert set(all_details) == rows | {58, 32, 80}
+    assert set(all_details) == rows | {58, 32, 80} | {183}  # and the merged PR whose detail was read
     assert 191 not in all_details  # a draft has no row, so no detail
 
 
@@ -75,6 +75,14 @@ def test_links_name_the_issue_a_pr_closes_the_prs_that_mention_an_issue_and_the_
 
 
 # H2.5
+def test_a_pr_merged_this_week_has_a_detail_with_its_checks_size_and_conversation(all_details):
+    d = all_details[183]
+    assert (d["kind"], d["state"], d["since"]) == ("pr", "merged", "2026-12-03T14:20:00Z")
+    assert [c["name"] for c in d["checks"]] == ["test · android", "lint"] and d["size"]["files"] == 9
+    assert d["comments"][0]["body"] == "Rebased on main; the chart test is green again." and "reach" not in d
+    assert d["text"].splitlines()[1] == "merged 12-03 14:20 · closes #160"
+
+
 def test_an_epic_detail_lists_its_sub_issues_with_their_state(all_details):
     subs = {x["number"]: x["state"] for x in all_details[58]["subs"]}
     assert subs == {100: "done", 101: "done", 102: "done", 142: "to do", 169: "in progress", 171: "in progress", 176: "to do", 150: "to do"}
@@ -120,7 +128,7 @@ def test_an_event_rewrites_only_the_details_it_changed_and_removes_closed_ones(c
     status = derive.derive(facts, s)
     first = cloudflare.publish(cf, site, REPO, status, "t", detail.details(facts, status, s))
     kv = FakeCloudflare.state["kv"]
-    assert len(first) == 15 and json.loads(kv[f"detail:{REPO}#188"])["size"]["files"] == 6
+    assert len(first) == 16 and json.loads(kv[f"detail:{REPO}#188"])["size"]["files"] == 6
 
     assert cloudflare.publish(cf, site, REPO, status, "t", detail.details(facts, status, s)) == []  # nothing changed
 

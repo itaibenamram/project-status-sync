@@ -97,4 +97,40 @@ def test_after_the_owners_answer_the_ask_leaves_needs_you_and_the_answer_is_in_t
     row = next(r for r in status["work"]["items"] if r["number"] == 184)
     assert (row["waiting_on"], row["note"], row["title"]) == ("claude", "You replied", "Sort movements, part 1b")
     d = detail.details(facts, status, s)[184]
-    assert "ask" not in d and d["comments"][0] == {"who": "you", "at": "2026-12-03T14:12:00Z", "body": "> Should the export include closed accounts?\n\n**No**"}
+    assert "ask" not in d and d["comments"][0] == {"who": "you", "at": "2026-12-03T14:12:00Z", "body": "> Should the export include closed accounts?\n\n**No**", "to": "claude"}
+
+
+# Flow 3: a line the owner sends one agent from the page.
+SUNNY = "For Sunny:\nUse the bank's date. Claude is changing the matcher in PR 188.\n<!-- status:page -->"
+
+
+# H3.5
+def test_a_line_for_another_agent_answers_no_ask_and_makes_it_that_agents_turn(facts, s):
+    say(facts, 184, "itaibenamram", ASK + FOOTER, "2026-12-03T14:00:00Z")
+    say(facts, 184, "itaibenamram", SUNNY, "2026-12-03T14:12:00Z")
+    status = derive.derive(facts, s)
+    assert 184 in [r["number"] for r in status["needs_you"]]  # Claude's ask is still open
+    say(facts, 176, "itaibenamram", SUNNY, "2026-12-03T14:12:00Z")
+    row = next(r for r in derive.derive(facts, s)["work"]["items"] if r["number"] == 176)
+    assert (row["waiting_on"], row["note"]) == ("sunny", "asked")
+
+
+# H3.7
+def test_a_line_from_the_page_says_who_it_was_for_without_the_for_line(facts, s):
+    say(facts, 176, "itaibenamram", SUNNY, "2026-12-03T14:12:00Z")
+    say(facts, 188, "itaibenamram", "On #176: Match the weekend payments too.\n<!-- status:page -->", "2026-12-03T14:13:00Z")
+    say(facts, 188, "itaibenamram", "A reply typed on GitHub.", "2026-12-03T14:14:00Z")
+    dt = detail.details(facts, derive.derive(facts, s), s)
+    assert dt[176]["comments"][0] == {"who": "you", "at": "2026-12-03T14:12:00Z", "to": "sunny",
+                                      "body": "Use the bank's date. Claude is changing the matcher in PR 188."}
+    assert [c.get("to") for c in dt[188]["comments"][:2]] == [None, "claude"]
+
+
+# H3.2
+def test_reach_is_claude_through_a_pr_and_agents_with_a_webhook_whoever_has_the_item_first(facts, s):
+    dt = detail.details(facts, derive.derive(facts, s), s)
+    assert dt[188]["reach"] == ["claude", "grok", "sunny"] and "claude_pr" not in dt[188]
+    assert dt[176]["waiting_on"] == "sunny" and dt[176]["reach"] == ["sunny", "claude", "grok"] and dt[176]["claude_pr"] == 188
+    assert dt[123]["waiting_on"] == "grok" and dt[123]["reach"] == ["grok", "sunny"]  # no open PR mentions it, so no Claude
+    plain = settings.load(DATA / "settings.yml")  # only Sunny has a webhook here
+    assert detail.details(facts, derive.derive(facts, plain), plain)[123]["reach"] == ["sunny"]

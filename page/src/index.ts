@@ -2,8 +2,8 @@
 // and one detail per open item at /<owner>/<repo>/<number> (flow 2), all behind Cloudflare Access. "/" lists the projects, or opens the only one.
 
 import { teamKeys, verifyAccess, type Jwk } from "./access";
-import { MAX_TEXT, deliver, secretName, type Answer, type Fetcher } from "./deliver";
-import { renderEmpty, renderIndex, renderStatus, type Answered, type Detail, type Status } from "./render";
+import { MAX_TEXT, deliver, hookFor, mention, secretName, tell, type Answer, type Fetcher } from "./deliver";
+import { renderEmpty, renderIndex, renderStatus, type Answered, type Detail, type Status, type Told } from "./render";
 
 export interface Env {
   STATUS: KVNamespace;
@@ -28,7 +28,8 @@ const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
   const answering = req.method === "POST" && /\/\d+\/answer$/.test(url.pathname);
-  if (req.method !== "GET" && req.method !== "HEAD" && !answering) return new Response("Method not allowed", { status: 405, headers: HEADERS });
+  const telling = req.method === "POST" && /\/\d+\/tell$/.test(url.pathname);
+  if (req.method !== "GET" && req.method !== "HEAD" && !answering && !telling) return new Response("Method not allowed", { status: 405, headers: HEADERS });
 
   const team = env.ACCESS_TEAM_DOMAIN.replace(/\/+$/, "");
   if (!team || !env.ACCESS_AUD) return new Response("Access is not set up for this page", { status: 503, headers: HEADERS });
@@ -45,6 +46,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     return html(renderIndex(repos));
   }
   if (answering) return answer(req, url, env, deps, who, now);
+  if (telling) return told(req, url, env, deps, who, now);
   const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)(?:\/(\d+))?(\.json|\.txt)?$/);
   if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
   const [, repo, num, ext] = m;
@@ -84,7 +86,55 @@ async function opened(env: Env, repo: string, number: number, detail: Detail | n
     owner: isOwner(s, who),
     token: !!secrets(env)[secretName("REPLY", repo)],
     answered: sent ? (JSON.parse(sent) as Answered) : null,
+    reach: reachOf(env, repo, detail),
   };
+}
+
+/** Who a line from this item can go to: the Detail's reach, less the agents whose webhook the page doesn't hold. */
+function reachOf(env: Env, repo: string, detail: Detail | null): string[] {
+  const hooks = secrets(env)[secretName("HOOKS", repo)];
+  return (detail?.reach ?? []).filter((w) => w === "claude" || !!hookFor(hooks, w));
+}
+
+/** POST /<owner>/<repo>/<number>/tell: one line to one agent (flow 3, H3.3, H3.4). Owner only, same origin only. */
+async function told(req: Request, url: URL, env: Env, deps: Deps, who: string, now: number): Promise<Response> {
+  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)\/(\d+)\/tell$/);
+  if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
+  const [, repo, num] = m;
+  const refuse = (why: string, status = 403) => new Response(why, { status, headers: HEADERS });
+  if (req.headers.get("Origin") !== url.origin) return refuse("Messages come from the page itself");
+  const raw = await env.STATUS.get(`status:${repo}`);
+  if (!raw) return refuse("Not found", 404);
+  const s = JSON.parse(raw) as Status;
+  if (!isOwner(s, who)) return refuse("Only the owner tells agents here");
+  const token = secrets(env)[secretName("REPLY", repo)];
+  if (!token) return refuse("The page has no reply token for this project", 409);
+  const stored = await env.STATUS.get(`detail:${repo}#${num}`);
+  const detail = stored ? (JSON.parse(stored) as Detail) : null;
+  const reach = reachOf(env, repo, detail);
+  if (!detail || !reach.length) return refuse("This item reaches no agent", 409);
+
+  const form = await req.formData();
+  const typed = String(form.get("text") ?? "").trim();
+  if (typed.length > MAX_TEXT) return refuse(`A message is at most ${MAX_TEXT} characters`, 400);
+  const names = Object.fromEntries(Object.keys(s.people).filter((k) => k !== "you").map((k) => [k, s.people[k]]));
+  const at = mention(typed, names);
+  const to = at.to ?? String(form.get("to") ?? "");
+  if (!at.text) return refuse("Write a line", 400);
+  const name = s.people[to] ?? to;
+  const back = async (t: Told, status: number) =>
+    html(renderStatus(s, new Date(now), { ...(await opened(env, repo, Number(num), detail, s, who)), told: t }), status);
+  if (at.unknown) return back({ to: reach[0], text: typed, why: `No agent is called ${at.unknown}. Nothing was sent.` }, 400);
+  if (!reach.includes(to)) return back({ to: reach[0], text: typed, why: `${name} can't be reached from this item. Nothing was sent.` }, 400);
+
+  const r = await tell(deps.fetch ?? ((u, init) => fetch(u, init)), {
+    repo, number: Number(num), url: detail.url, to, name, text: at.text, token,
+    hooks: secrets(env)[secretName("HOOKS", repo)], from: "owner", // never the sign-in's email: the body leaves for another service
+    claudePr: detail.claude_pr,
+  });
+  if (!r.sent) return back({ to, text: at.text, why: `${name} wasn't reached, so nothing was sent. Your line is kept.` }, 502);
+  if (!r.recorded) return back({ to, text: "", why: `Sent to ${name}, but GitHub said ${r.status}, so it isn't in the conversation.` }, 200);
+  return Response.redirect(new URL(`/${repo}/${num}`, url).toString(), 303);
 }
 
 /** POST /<owner>/<repo>/<number>/answer: the page's one write (H2.8, H2.10, H2.11). Owner only, same origin only. */
@@ -116,6 +166,7 @@ async function answer(req: Request, url: URL, env: Env, deps: Deps, who: string,
   const sent = await deliver(deps.fetch ?? ((u, init) => fetch(u, init)), {
     repo, number: Number(num), url: detail.url, ask: detail.ask, answer: a, token,
     hooks: secrets(env)[secretName("HOOKS", repo)], from: "owner", // never the sign-in's email: the body leaves for another service
+    askerName: s.people[detail.ask.who],
   });
   if (!sent.ok) {
     // GitHub refused: nothing was sent anywhere. Say so and keep what was typed.

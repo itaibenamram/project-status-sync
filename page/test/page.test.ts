@@ -164,6 +164,60 @@ describe("the detail panel", () => {
   });
 });
 
+// Flow 3: the Tell row, and merged PRs in the panel.
+const D3 = details as unknown as Record<string, Detail>;
+const panelOf3 = (html: string) => html.slice(html.indexOf('<div class="ps-panel">'));
+describe("telling one agent", () => {
+  const owner = (n: number, reach: string[], extra: object = {}) =>
+    panelOf3(renderStatus(status, NOW, { number: n, detail: D3[n], owner: true, token: true, reach, ...extra }));
+
+  it("ends the owner's panel with a Tell row: one mark that opens a menu, a line and a send icon (H3.1)", () => {
+    const p = owner(188, ["claude", "sunny", "grok"]);
+    expect(p).toContain('<form class="tell" method="post" action="/itaibenamram/Personal-finance/188/tell">');
+    expect(p).toMatch(/<details class="to"><summary aria-label="Who it is for"/);
+    expect(p).toContain('name="text" maxlength="2000" required');
+    expect(p).toMatch(/<button class="act" type="submit" aria-label="Send"/);
+    expect(p.indexOf('class="tell"')).toBeGreaterThan(p.indexOf("Links"));
+  });
+
+  it("lists everyone the item reaches as a one-of choice, whoever has it picked and first, with no script (H3.2)", () => {
+    const p = owner(176, ["sunny", "claude", "grok"]);
+    const rows = [...p.matchAll(/<label class="mi"><input type="radio" name="to" value="(\w+)"( checked)?>/g)].map((m) => `${m[1]}${m[2] ?? ""}`);
+    expect(rows).toEqual(["sunny checked", "claude", "grok"]);
+    expect(text(p)).toContain("Sunny has it Claude Grok");
+    expect(p).not.toContain("<script");
+    const one = owner(123, ["grok"]);
+    expect(one).not.toContain("<details");
+    expect(one).toContain('<input type="hidden" name="to" value="grok">');
+    expect(one).toContain('placeholder="Tell Grok…"');
+  });
+
+  it("has no Tell row for an item that reaches no one, a viewer who isn't the owner, or a page with no token (H3.7)", () => {
+    expect(owner(188, [])).not.toContain('class="tell"');
+    expect(panelOf3(renderStatus(status, NOW, { number: 188, detail: D3[188], owner: false, token: true, reach: ["claude"] }))).not.toContain('class="tell"');
+    expect(panelOf3(renderStatus(status, NOW, { number: 188, detail: D3[188], owner: true, token: false, reach: ["claude"] }))).not.toContain('class="tell"');
+  });
+
+  it("shows who a sent line was for with an arrow and that agent's mark (H3.7)", () => {
+    const d = { ...D3[176], comments: [{ who: "you", at: "2026-12-03T14:20:00Z", body: "Use the bank's date.", to: "sunny" }] };
+    const p = panelOf3(renderStatus(status, NOW, { number: 176, detail: d }));
+    expect(p).toMatch(/<b>You<\/b><span class="to"><svg[^>]*><use href="#i-arrow-right"\/><\/svg><span class="who" aria-label="Sunny"/);
+  });
+});
+
+describe("a merged PR", () => {
+  it("opens in the panel from Merged lately, with its checks, size and conversation, and no Tell row", () => {
+    const home = renderStatus(status, NOW);
+    expect(home).toContain('<a href="/itaibenamram/Personal-finance/183" class="t">Spending categories compare months</a>');
+    const p = panelOf3(renderStatus(status, NOW, { number: 183, detail: D3[183], owner: true, token: true, reach: ["claude"] }));
+    expect(text(p)).toContain("PR 183 · Merged 4 min ago");
+    expect(text(p)).toContain("Checks all 2 green");
+    expect(text(p)).toContain("9 files +310 added −44 removed");
+    expect(text(p)).toContain("Rebased on main; the chart test is green again.");
+    expect(p).not.toContain('class="tell"');
+  });
+});
+
 // Flow 2: the ask on top of the panel.
 import type { Ask } from "../src/deliver";
 

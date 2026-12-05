@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
-from .asks import open_ask
+from .asks import addressed, open_ask
 from .settings import Settings
 
 STATUS_VERSION = 1
@@ -76,6 +76,8 @@ def waiting_on(item: dict, kind: str, s: Settings) -> tuple[str, str | None]:
     comments = _comments(item, s)
     spoken = [c for c in comments if c["who"] != "other"]
     last = spoken[-1] if spoken else None
+    if last and last["who"] == "you" and (to := addressed(last.get("body", ""), s)) not in (None, "claude"):
+        return to, "asked"  # the owner told that agent from the page (flow 3)
     if last and last["who"] != "claude":
         # The last word is the owner's or an agent's, with no Claude reply after it.
         return "claude", f"{_name(last['who'], s)} replied"
