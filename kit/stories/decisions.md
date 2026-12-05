@@ -16,3 +16,4 @@ The status-sync story was drawn in Sunup as flow 23 (decisions D-92 and D-94 to 
 | D-10 | Cost is counted in wakes per decision and reads after a wake, aiming for one and zero, because a wake re-reads the agent's whole context | 2026-12-05 | flow-status-detail |
 | D-11 | Grok and Sunny can ask through the page; their answer reaches them through a Grok Bot routine webhook each, as a later part, with no mention or reassign rules | 2026-12-05 | flow-status-detail |
 | D-12 | No MCP server and no GitHub App for the hub for now: MCP can't wake an agent, and an App saves no wakes | 2026-12-05 | flow-status-detail |
+| D-13 | A relayed issue reply goes to one PR, the newest open one that mentions the issue; this may be improved later | 2026-12-05 | flow-status-detail |

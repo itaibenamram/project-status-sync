@@ -18,7 +18,7 @@ depends_on: [status-sync]
 stores_data: yes
 epic: 1
 issues: [10, 12]
-status: for approval
+status: approved
 prs: []
 version: 3
 ---
@@ -102,12 +102,12 @@ Starts from: Status page › any row
 - D-10 Cost is counted in wakes per decision and reads after a wake, aiming for one and zero, because a wake re-reads the agent's whole context. (Itai, 2026-12-05)
 - D-11 Grok and Sunny can ask through the page; their answer reaches them through a Grok Bot routine webhook each, as a later part, with no mention or reassign rules. (Itai, 2026-12-05)
 - D-12 No MCP server and no GitHub App for the hub for now: MCP can't wake an agent, and an App saves no wakes. (Itai, 2026-12-05)
+- D-13 A relayed issue reply goes to one PR, the newest open one that mentions the issue; this may be improved later. (Itai, 2026-12-05)
 
 ## Open
 
 - Side panel or modal on desktop? Proposed: a side panel, so the list stays in view and rows can be stepped through.
 - Should the panel's merge and approve icons act in place (add `ready`, approve the story PR) instead of opening GitHub? Proposed: yes, as a later part, once the page holds a token.
-- Which PR gets a relayed issue reply when several mention the issue? Proposed: the newest open one.
 
 ## History
 

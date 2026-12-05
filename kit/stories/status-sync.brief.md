@@ -21,7 +21,7 @@ depends_on: []
 stores_data: yes
 epic: 1
 issues: [1]
-status: in development
+status: changed
 prs: [4, 5, 6, 7, 8]
 version: 3
 ---
@@ -42,7 +42,7 @@ Starts from: Phone home screen › Status
 5. **Nothing needs you, and when the page is behind.** With nothing waiting, the opening line says "Nothing needs you". If the last update is over an hour old while work is open, a quiet warning sits above the answer. (H1.7)
 6. **No one keeps it up to date.** Each GitHub event refreshes the page within about a minute, with no AI calls; a burst makes one refresh. `building` and `review` stop being labels, and `needs you` comes off by itself when Itai replies without the Claude Code footer. (H1.8, H1.9)
 7. **Green PRs merge themselves.** A thread adds `ready` to a PR that meets STANDARDS "Merging"; an off-the-shelf Action squash-merges it once every check is green and the branch is up to date, and the usual deploys still run. (H1.10)
-8. **Every reply reaches a thread.** The relay also carries Itai's own issue comments to open PRs that mention the issue; a reply with no open PR shows as Claude's turn in The work. (H1.11)
+8. **Every reply reaches a thread.** The relay also carries Itai's own issue comments to one open PR, the newest that mentions the issue; a reply with no open PR shows as Claude's turn in The work. (H1.11)
 
 ## Data model
 
@@ -102,3 +102,4 @@ In Sunup:
 |---|---|---|---|---|
 | v1 | 2026-12-03 | for approval | "Not clear at all. sections need to be clearer. what's the story we're telling here? where should the eyes go first? what's the visual hierarchy here?" (Itai, on step 1) | 185 |
 | v2 | 2026-12-03 | for approval | "we're a different product that claude project uses - so almost a full new look" and "I want us to use more icons as well" (Itai): redrawn in Project status's own kit | 1 |
+| v3 | 2026-12-05 | in development | "When several open PRs mention the same issue, I think it's fine if only the newest one is the one that posts to it." (Itai, #12) | 1 |
