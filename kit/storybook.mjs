@@ -10,7 +10,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The Kitflow release these assets ship with, shown at the far right of the storybook's top bar (at the foot of the
 // drawer on a phone) so an owner can tell which Kitflow a project's kit/ was built with. Bump it with the plugin manifests; a test holds them equal.
-export const KITFLOW_VERSION = "0.11.0";
+export const KITFLOW_VERSION = "0.12.0";
 
 // The Kitflow mark (brand/icon-minimal.svg, trimmed to its shapes), inlined so the storybook stays one offline file.
 // It is the browser tab's icon and sits before the version tag; the title stays the product's own.

@@ -51,6 +51,8 @@ Starts from: Status page › any row
 - CHANGED `src/status_sync/cloudflare.py`: writes `detail:<repo>#<number>` entries, removes closed ones, and hands the reply token to the page.
 - CHANGED `page/src/index.ts`: the `/<owner>/<repo>/<number>` route (`.txt` too) and `POST .../answer`, owner only, same origin only.
 - CHANGED `page/src/render.ts`: the panel, the phone sheet, the answer row.
+- CHANGED `page/src/access.ts`: returns the sign-in's email for the owner check.
+- CHANGED `src/status_sync/cli.py`: `--item <number> --text`.
 - CHANGED `kit/kit.css`, `kit/src/kit.html`: a side panel part and the answer icon.
 - CHANGED `skills/status-setup`: writes one CLAUDE.md line telling threads to ask on their PR, and opens the token link with issues write ticked.
 - CHANGED `docs/status.md`, `README.md`.

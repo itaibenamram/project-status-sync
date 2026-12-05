@@ -358,6 +358,47 @@ a:hover { text-decoration: underline; }
 .diagram svg .box.acc { stroke: var(--ink); }
 /* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
 .item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
+/* Detail panel (kit v3.1, flow 2): a row opens its detail beside the list on desktop, and as its own screen on the phone.
+   The open row is marked in ink; cobalt stays for the ask and its answer. */
+.ps-wrap.split { max-width: 1216px; }
+.ps-split { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 0 32px; align-items: start; }
+.ps-panel { border-left: 1px solid var(--line); padding: 0 0 24px 24px; min-width: 0; }
+.ps-panel.whole { border-left: 0; padding: 0; }
+.item.open { background: var(--sunk); box-shadow: inset 2px 0 0 var(--ink); padding-inline: 8px; }
+.pn-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.pn-head .t { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.pn-head .m { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.pn-head .m .i { width: 12px; height: 12px; }
+.pn-acts { display: flex; align-items: center; gap: 6px; }
+.pn-back { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); padding: 10px 0 0; }
+.ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.ck .i { width: 14px; height: 14px; flex: none; }
+.ck.pass .i { color: var(--ok); }
+.ck.fail { color: var(--bad); }
+.ck.run .i { color: var(--mute); }
+.ck .d { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.size { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: var(--fs-sm); color: var(--mute); font-variant-numeric: tabular-nums; }
+.size b { color: var(--ink); font-weight: 600; }
+.cmt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cmt .hd { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.cmt .hd b { color: var(--ink); font-weight: 600; }
+.cmt .bd { grid-column: 2; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.lnk { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.lnk .i { width: 14px; height: 14px; color: var(--mute); flex: none; }
+.lnk .ref { margin-left: auto; }
+.ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
+.ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; display: inline-flex; align-items: center; gap: 6px; height: var(--h-control); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
+.opt::before { content: ""; position: absolute; inset: min(0px, calc((var(--h-control) - var(--tap)) / 2)) 0; }
+.opt.sent { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.ask.done { border-color: var(--line2); }
+.opt.off { border-color: var(--line2); color: var(--faint); }
+.reply { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.reply .in { display: flex; align-items: center; height: var(--h-control); padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); }
+.pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
+.pn-note .i { width: 13px; height: 13px; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
    and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
 .ps-gap { height: 12px; }
@@ -365,6 +406,8 @@ a:hover { text-decoration: underline; }
 .item a.t:hover, .epic a.t:hover { text-decoration: underline; }
 a.act, a.more, a.brand { text-decoration: none; }
 @media (max-width: 720px) {
+  .ps-split { grid-template-columns: minmax(0, 1fr); }
+  .ps-panel { border-left: 0; padding-left: 0; }
   .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
   .ps-desk { grid-template-columns: minmax(0, 1fr); }
   .ps-wrap .ps-wide { display: none; }

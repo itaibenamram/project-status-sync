@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="3.0">
-<title>Project status design kit · v3.0</title>
+<meta name="kit:version" content="3.1">
+<title>Project status design kit · v3.1</title>
 <style>/*KIT_CSS*/</style>
 </head>
 <body>
 <!--KIT_ICONS-->
 <div class="kit-bar">
-  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.0 · responsive</span>
+  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.1 · responsive</span>
   <nav>
     <a href="#foundations">Foundations</a>
     <a href="#controls">Controls</a>
@@ -22,6 +22,7 @@
     <a href="#getting-there">Getting there</a>
     <a href="#tables">Tables</a>
     <a href="#charts">Charts</a>
+    <a href="#detail">Detail</a>
     <a href="#overlays">Overlays</a>
     <a href="#states">States</a>
     <a href="#frames">Frames</a>
@@ -30,7 +31,7 @@
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <h1>Project status design kit · v3.0</h1>
+  <h1>Project status design kit · v3.1</h1>
   <p class="lede">A quiet, dense instrument panel. The page is ink and greys, and the only colour that speaks is cobalt, which always means "this needs you". Red is for Fixing, amber for Quiet, and green only for checks that passed. Icons carry the actions and states, so a row reads at a glance. Inter at 13px on desktop and 15px on the phone, tabular numbers for every count and time, soft 12px corners and pill tags. One token set follows the system light or dark theme. Version 3.0 replaces the Sunup kit this repo started from; it keeps Sunup's layout rules (answer first, the page as the canvas, mark the exception).</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -68,9 +69,9 @@
     </figure>
     <figure class="surface pad">
       <div class="row wrap" style="gap:14px">
-        <svg class="i"><use href="#i-approve"/></svg><svg class="i"><use href="#i-merge"/></svg><svg class="i"><use href="#i-decide"/></svg><svg class="i"><use href="#i-refresh"/></svg><svg class="i"><use href="#i-reply"/></svg><svg class="i"><use href="#i-pr"/></svg><svg class="i"><use href="#i-issue"/></svg><svg class="i"><use href="#i-wrench"/></svg><svg class="i"><use href="#i-moon"/></svg><svg class="i"><use href="#i-running"/></svg><svg class="i"><use href="#i-flag"/></svg><svg class="i"><use href="#i-phone"/></svg><svg class="i"><use href="#i-claude"/></svg><svg class="i"><use href="#i-sparkles"/></svg><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-external"/></svg>
+        <svg class="i"><use href="#i-approve"/></svg><svg class="i"><use href="#i-merge"/></svg><svg class="i"><use href="#i-decide"/></svg><svg class="i"><use href="#i-refresh"/></svg><svg class="i"><use href="#i-reply"/></svg><svg class="i"><use href="#i-ask"/></svg><svg class="i"><use href="#i-pr"/></svg><svg class="i"><use href="#i-issue"/></svg><svg class="i"><use href="#i-wrench"/></svg><svg class="i"><use href="#i-moon"/></svg><svg class="i"><use href="#i-running"/></svg><svg class="i"><use href="#i-flag"/></svg><svg class="i"><use href="#i-phone"/></svg><svg class="i"><use href="#i-claude"/></svg><svg class="i"><use href="#i-sparkles"/></svg><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-external"/></svg>
       </div>
-      <figcaption><b>Never an action or a state without its icon</b>, and never an icon without an accessible name. Approve, merge, decide, retry, reply; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
+      <figcaption><b>Never an action or a state without its icon</b>, and never an icon without an accessible name. Approve, merge, decide, retry, reply, answer; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="row wrap" style="gap:12px">
@@ -197,6 +198,40 @@
       <div class="epic"><span class="t">Investments</span><span class="f">9 of 18</span><span class="bar" role="img" aria-label="9 of 18 done, 3 in progress"><span class="d" style="flex:9"></span><span class="p" style="flex:3"></span><span class="o" style="flex:6"></span></span></div>
       <div class="epic"><span class="t">Agent tools</span><span class="f">6 of 11</span><span class="bar" role="img" aria-label="6 of 11 done, 2 in progress"><span class="d" style="flex:6"></span><span class="p" style="flex:2"></span><span class="o" style="flex:3"></span></span></div>
       <figcaption>The page's only chart is <b>one bar per epic on the same scale of its own sub-issues</b>, with the figures written beside it and an aria-label carrying them. No history and no trend lines.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="detail">Detail panel <span class="new">new</span></h2>
+  <div class="spec">
+    <figure class="full">
+      <div class="frame desktop" style="height:560px"><div class="ps-wrap split">
+        <div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">Updated 2 min ago</span></div>
+        <div class="ps-split">
+          <div>
+            <div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>5</b>moving</span></span></div>
+            <div class="item open"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span></span></div>
+            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· checks running</span></span><span class="end"></span></div>
+          </div>
+          <div class="ps-panel">
+            <div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i"><use href="#i-claude"/></svg></span><span class="act ghost" role="button" aria-label="Close" title="Close"><svg class="i"><use href="#i-close"/></svg></span></span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min</span></div>
+            <div class="sh">Checks<span class="c">1 of 4 red</span></div>
+            <div class="ck fail"><svg class="i"><use href="#i-close"/></svg>test · android<span class="d">2 min ago</span></div>
+            <div class="ck pass"><svg class="i"><use href="#i-check"/></svg>lint<span class="d">4 min ago</span></div>
+            <div class="ck run"><svg class="i"><use href="#i-running"/></svg>deploy preview<span class="d">running</span></div>
+            <div class="size"><span><b>6</b> files</span><span><b>+214</b> added</span><span><b>−38</b> removed</span></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>A row opens its detail beside the list.</b> On desktop the page widens to 1216px and the panel takes the right 480px; the open row is marked in ink. On the phone the panel is the whole screen, with a back link. Checks are an icon and a name each, size is three numbers, and GitHub and the Claude thread are icon buttons in the head.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="cmt"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format; fixing it now.</span></div>
+      <div class="lnk"><svg class="i"><use href="#i-issue"/></svg>Closes: Payee history for one place<span class="ref">#172</span></div>
+      <figcaption><b>The conversation and links.</b> A comment is its speaker's mark, name, age and up to 6 lines. A link is an icon, its title and its number.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="ask"><span class="hd"><svg class="i"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="opts"><span class="opt" role="button">Yes, all of them</span><span class="opt" role="button">Only ones closed this year</span><span class="opt" role="button">No</span></span><span class="reply"><span class="in">Or write a line…</span><span class="act need" role="button" aria-label="Send" title="Send"><svg class="i"><use href="#i-send"/></svg></span></span></div>
+      <figcaption><b>An ask is outlined in cobalt because it needs you</b>, and its send is the one cobalt action. The options are ink chips, and a one-line answer sits below them. Once answered, the chip you tapped fills in ink, the others grey out, and the box loses its cobalt outline. The answer icon is a speech bubble with a question mark.</figcaption>
     </figure>
   </div>
 
