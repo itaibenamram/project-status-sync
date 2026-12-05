@@ -43,3 +43,15 @@ def test_cli_derives_from_saved_facts(tmp_path):
     assert cli.main(["--settings", str(DATA / "settings.yml"), "--facts", str(tmp_path / "facts.json"), "--out", str(out)]) == 0
     status = json.loads(out.read_text())
     assert status["version"] == 1 and len(status["needs_you"]) == 3
+
+
+def test_a_cancelled_run_is_not_a_red_check():
+    """This Action cancels its own older runs; GitHub's rollup calls that a failure, which left ready PRs unmerged."""
+    from status_sync.github import _check_runs, _verdict
+    run = lambda name, conclusion, status="COMPLETED": {"__typename": "CheckRun", "name": name, "status": status, "conclusion": conclusion, "completedAt": None}  # noqa: E731
+    rollup = {"state": "FAILURE", "contexts": {"nodes": [run("refresh", "CANCELLED"), run("test", "SUCCESS"), run("kit", "SKIPPED")]}}
+    runs = _check_runs(rollup)
+    assert [r["name"] for r in runs] == ["test", "kit"] and _verdict(runs, "FAILURE") == "success"
+    assert _verdict(_check_runs({"contexts": {"nodes": [run("test", "FAILURE"), run("lint", None, "IN_PROGRESS")]}}), "FAILURE") == "failure"
+    assert _verdict(_check_runs({"contexts": {"nodes": [run("lint", None, "IN_PROGRESS")]}}), "PENDING") == "pending"
+    assert _verdict([], "SUCCESS") == "success" and _verdict([], None) is None

@@ -66,11 +66,22 @@ def _check_runs(rollup: dict | None) -> list[dict]:
         if c.get("__typename") == "StatusContext":
             state = {"SUCCESS": "pass", "PENDING": "run", "EXPECTED": "run"}.get(c.get("state") or "", "fail")
             out.append({"name": c.get("context") or "status", "state": state, "at": c.get("createdAt")})
+        elif c.get("conclusion") == "CANCELLED":
+            continue  # a run a newer event replaced (this Action cancels its own older runs) says nothing about the code
         else:
             done = c.get("status") == "COMPLETED"
             state = "run" if not done else "pass" if c.get("conclusion") in _RUN_OK else "fail"
             out.append({"name": c.get("name") or "check", "state": state, "at": c.get("completedAt")})
     return out
+
+
+def _verdict(runs: list[dict], rollup: str | None) -> str | None:
+    """Red if a check failed, pending while one runs, else green. Without named checks, GitHub's own rollup,
+    which counts a cancelled run as a failure and would leave a PR Fixing with nothing to fix."""
+    if not runs:
+        return None if rollup is None else _CHECKS.get(rollup)
+    states = {r["state"] for r in runs}
+    return "failure" if "fail" in states else "pending" if "run" in states else "success"
 
 
 def _login(node: dict | None) -> str:
@@ -106,15 +117,16 @@ def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: s
     for n in r["pullRequests"]["nodes"]:
         commit = (n["commits"]["nodes"] or [{}])[-1].get("commit") or {}
         rollup = (commit.get("statusCheckRollup") or {}).get("state")
+        runs = _check_runs(commit.get("statusCheckRollup"))
         pulls.append({
             **_common(n),
             "draft": n.get("isDraft", False),
             "closes": [x["number"] for x in n["closingIssuesReferences"]["nodes"]],
             "last_commit_at": commit.get("committedDate"),
-            "checks": _CHECKS.get(rollup or ""),
+            "checks": _verdict(runs, rollup),
             "merge_state": (n.get("mergeStateStatus") or "").lower() or None,  # clean, behind, dirty, blocked...
             "head_sha": n.get("headRefOid"),
-            "check_runs": _check_runs(commit.get("statusCheckRollup")),
+            "check_runs": runs,
             "size": {"files": n.get("changedFiles") or 0, "added": n.get("additions") or 0, "removed": n.get("deletions") or 0},
         })
     epics = []
