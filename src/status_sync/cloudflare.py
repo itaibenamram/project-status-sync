@@ -171,6 +171,38 @@ def _put(cf: Cloudflare, path: str, body: bytes, ctype: str, tries: int = 4) -> 
             time.sleep(2 * (i + 1))
 
 
+def secret_name(prefix: str, repo: str) -> str:
+    """A repo's own secret on the one Worker that serves every project (page/src/deliver.ts reads the same name)."""
+    return f"{prefix}_" + "".join(c if c.isalnum() and c.isascii() else "_" for c in repo.upper())
+
+
+def hand_over(cf: Cloudflare, site: Site, repo: str, *, reply_token: str | None, webhooks: str | None) -> list[str]:
+    """Give the page what it needs to answer for this repo (H2.8, H2.13): the owner's token to comment with, and
+    the agents' webhook lines. They go in as Worker secrets, never into KV or the browser, and only when they
+    changed since the last hand-over. Returns what it did, for the log.
+    """
+    wanted = {secret_name("REPLY", repo): reply_token or "", secret_name("HOOKS", repo): (webhooks or "").strip()}
+    mark = hashlib.sha256(json.dumps(wanted, sort_keys=True).encode()).hexdigest()[:16]
+    key = _kv(site, f"meta:secrets:{repo}")
+    got = cf.call("GET", key, parse=False)
+    if (got.decode() if got else hashlib.sha256(json.dumps(dict.fromkeys(wanted, ""), sort_keys=True).encode()).hexdigest()[:16]) == mark:
+        return []
+    base = f"/accounts/{site.account}/workers/scripts/{WORKER}/secrets"
+    done = []
+    try:
+        for name, value in wanted.items():
+            if value:
+                cf.call("PUT", base, {"name": name, "text": value, "type": "secret_text"})
+                done.append(f"set {name}")
+            else:
+                cf.call("DELETE", f"{base}/{name}", parse=False)
+    except CloudflareError as e:
+        # The page isn't deployed yet on a first run; the next event hands them over.
+        return [f"waiting for the page ({str(e)[:80]})"]
+    _put(cf, key, mark.encode(), "text/plain")
+    return done or ["cleared"]
+
+
 def page_hash(page_dir: Path, kit_dir: Path) -> str:
     """Changes whenever the deployed page would change: its code, its lockfile, the kit's styles and icons."""
     h = hashlib.sha256()

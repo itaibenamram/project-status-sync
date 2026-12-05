@@ -124,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
         cf, site = _site(s)
         changed = cloudflare.publish(cf, site, status["repo"] or repo, status, text.render(status), detail.details(facts, status, s))
         print(f"cloudflare: details {', '.join(changed) if changed else 'unchanged'}", file=sys.stderr)
+        if site.aud:
+            for line in cloudflare.hand_over(cf, site, status["repo"] or repo, reply_token=os.environ.get("MERGE_TOKEN"),
+                                             webhooks=os.environ.get("AGENT_WEBHOOKS")):
+                print(f"cloudflare: secrets {line}", file=sys.stderr)
         for m in site.made:
             print(f"cloudflare: created {m}", file=sys.stderr)
         for n in site.notes:

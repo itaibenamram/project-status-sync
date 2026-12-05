@@ -396,7 +396,7 @@ function panel(s: Status, open: Open, now: Date): string {
     out += sh("Checks", count) + checks.map((c) =>
       `<div class="ck ${c.state}">${icon(mark[c.state])}${esc(c.name)}<span class="d">${c.state === "run" || !c.at ? "running" : esc(ago(c.at, now))}</span></div>`).join("");
   }
-  if (d.size) {
+  if (d.size?.files) {
     out += `<div class="size"><span><b>${d.size.files}</b> ${d.size.files === 1 ? "file" : "files"}</span><span><b>+${d.size.added}</b> added</span><span><b>−${d.size.removed}</b> removed</span></div>`;
   }
   const said = d.comments ?? [];

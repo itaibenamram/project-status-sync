@@ -73,7 +73,7 @@ Starts from: Status page › any row
 - **Contract (the ask):** `<!-- status:ask -->` on its own line, the question, then 0 to 4 lines `- [ ] label (recommended): what it means`, where the mark and the meaning are optional. Anything else in the comment is shown as is.
 - **Contract (the webhook):** `POST <routine url>` with `Authorization: Bearer <key>` and JSON `repo`, `item`, `url`, `question`, `answer`, `meaning`, `from`.
 - **Review (security):** the answer post checks the Access token's email is the owner's, the Origin header is the page's own, and the body is at most 2,000 characters. It writes only comments; never labels, merges or code. The webhook body holds only what the comment holds, and the keys stay in a Worker secret.
-- **Edges:** two open asks on one item → the newest wins. An ask on a closed item → no row. An answer post GitHub refuses → the panel says it wasn't sent and keeps the text. An agent's ask with no webhook → the answer lands on GitHub and shows as that agent's turn. A webhook that refuses → the comment stays, and the row's note says not delivered.
+- **Edges:** two open asks on one item → the newest wins. An ask on a closed item → no row. An answer post GitHub refuses → the panel says it wasn't sent and keeps the text. An agent's ask with no webhook → the answer lands on GitHub and shows as that agent's turn. A webhook that refuses → the comment stays, and the panel says the agent's webhook wasn't reached.
 
 ## Left out
 

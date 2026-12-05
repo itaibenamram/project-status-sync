@@ -51,6 +51,14 @@ class FakeCloudflare(BaseHTTPRequestHandler):
                 st["kv"].pop(key, None)
                 return self._send(200, None)
             return self._send(200, raw=st["kv"][key]) if key in st["kv"] else self._send(404)
+        if p == "/client/v4/accounts/acc1/workers/scripts/project-status/secrets":
+            if not st.get("deployed", True):
+                return self._send(404)
+            st.setdefault("secrets", {})[json.loads(body)["name"]] = json.loads(body)["text"]
+            return self._send(200, None)
+        if m := re.fullmatch(r"/client/v4/accounts/acc1/workers/scripts/project-status/secrets/(\w+)", p):
+            st.setdefault("secrets", {}).pop(m.group(1), None)
+            return self._send(200, None)
         if p == "/client/v4/accounts/acc1/workers/subdomain":
             return self._send(200, {"subdomain": "itai"})
         if p == "/client/v4/accounts/acc1/access/organizations":
@@ -166,3 +174,31 @@ def test_text_view_is_short_and_complete():
 def test_the_page_fixture_is_what_derive_writes_today():
     """page/test reads tests/data/status.json; this keeps it the engine's real output."""
     assert status()[2] == json.loads((DATA / "status.json").read_text())
+
+
+# H2.8, H2.13
+def test_the_reply_token_and_webhooks_reach_the_page_as_secrets_only_when_they_change(cf_api):
+    cf = cloudflare.Cloudflare("cf-token", api=cf_api)
+    site = cloudflare.ensure(cf, viewers=["owner@example.com"])
+    repo = "itaibenamram/Personal-finance"
+    assert cloudflare.hand_over(cf, site, repo, reply_token=None, webhooks=None) == []  # nothing to give, nothing called
+    hooks = "grok https://bots.example.com/r/grok k-grok\n"
+    assert cloudflare.hand_over(cf, site, repo, reply_token="gh-token", webhooks=hooks) == [
+        "set REPLY_ITAIBENAMRAM_PERSONAL_FINANCE", "set HOOKS_ITAIBENAMRAM_PERSONAL_FINANCE"]
+    st = FakeCloudflare.state
+    assert st["secrets"] == {"REPLY_ITAIBENAMRAM_PERSONAL_FINANCE": "gh-token", "HOOKS_ITAIBENAMRAM_PERSONAL_FINANCE": hooks.strip()}
+    assert not any(b"gh-token" in v or b"k-grok" in v for v in st["kv"].values())  # never in KV
+    before = len(st["calls"])
+    assert cloudflare.hand_over(cf, site, repo, reply_token="gh-token", webhooks=hooks) == []
+    assert len(st["calls"]) == before + 1  # one read of the mark, no writes
+    assert cloudflare.hand_over(cf, site, repo, reply_token="gh-token", webhooks=None) == ["set REPLY_ITAIBENAMRAM_PERSONAL_FINANCE"]
+    assert "HOOKS_ITAIBENAMRAM_PERSONAL_FINANCE" not in st["secrets"]
+
+
+def test_secrets_wait_for_the_first_deploy(cf_api):
+    cf = cloudflare.Cloudflare("cf-token", api=cf_api)
+    site = cloudflare.ensure(cf, viewers=["owner@example.com"])
+    FakeCloudflare.state["deployed"] = False
+    assert cloudflare.hand_over(cf, site, "o/r", reply_token="t", webhooks=None)[0].startswith("waiting for the page")
+    FakeCloudflare.state["deployed"] = True
+    assert cloudflare.hand_over(cf, site, "o/r", reply_token="t", webhooks=None) == ["set REPLY_O_R"]

@@ -146,7 +146,7 @@ Status row: action &quot;answer&quot;, note &quot;Claude asks&quot;</pre>
         <tr><td>An ask on an issue with no open PR</td><td>Your answer lands on the issue and shows as Claude&#x27;s turn; no thread wakes</td></tr>
         <tr><td>The thread that asked has ended</td><td>The answer lands; the page can&#x27;t tell, and the next thread on the PR reads it</td></tr>
         <tr><td>An agent asks and has no webhook in the settings</td><td>Your answer lands on GitHub and the item shows as that agent&#x27;s turn; nothing is sent</td></tr>
-        <tr><td>The agent&#x27;s webhook refuses</td><td>The comment stays, and the row&#x27;s note says not delivered</td></tr>
+        <tr><td>The agent&#x27;s webhook refuses</td><td>The comment stays, and the panel says the agent&#x27;s webhook wasn&#x27;t reached</td></tr>
         <tr><td>Several open PRs mention the issue that got a reply</td><td>The newest one gets the quote; the others get nothing</td></tr>
         <tr><td>GitHub refuses the post</td><td>The panel says it wasn&#x27;t sent and keeps the text</td></tr>
         <tr><td>An item opened before its Detail exists</td><td>The panel shows the row&#x27;s own facts and the GitHub icon</td></tr>
@@ -285,8 +285,8 @@ Relayed from an agent&#x27;s comment. An agent&#x27;s comment is never the owner
 <section class="step">
 <div class="step-frames"><div class="surface pad"><pre class="code">.github/status-sync.yml              secret AGENT_WEBHOOKS (one line per agent)
 agents:                              grok  https://…/routines/…/webhook  &lt;key&gt;
-  - key: grok                        sunny https://…/routines/…/webhook  &lt;key&gt;
-    login: sunup-finops-advisor
+  grok:                              sunny https://…/routines/…/webhook  &lt;key&gt;
+    logins: [sunup-finops-advisor]
     webhook: true
 
 Grok asks on issue #131, you tap an option

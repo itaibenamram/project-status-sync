@@ -5,7 +5,7 @@ Status: in development · version 3 · preset blueprint
 
 Epic: [#1](https://github.com/itaibenamram/project-status-sync/issues/1) · Issues: [#10](https://github.com/itaibenamram/project-status-sync/issues/10), [#12](https://github.com/itaibenamram/project-status-sync/issues/12)
 
-Proof: 0 of 13 proven · 6 partly · 7 not started
+Proof: 0 of 13 proven · 13 partly
 
 ## Story
 
@@ -122,8 +122,8 @@ Starts from: Status page › any row
    ```
    .github/status-sync.yml              secret AGENT_WEBHOOKS (one line per agent)
    agents:                              grok  https://…/routines/…/webhook  <key>
-     - key: grok                        sunny https://…/routines/…/webhook  <key>
-       login: sunup-finops-advisor
+     grok:                              sunny https://…/routines/…/webhook  <key>
+       logins: [sunup-finops-advisor]
        webhook: true
    
    Grok asks on issue #131, you tap an option
@@ -232,7 +232,7 @@ Status row: action "answer", note "Claude asks"
 | An ask on an issue with no open PR | Your answer lands on the issue and shows as Claude's turn; no thread wakes |
 | The thread that asked has ended | The answer lands; the page can't tell, and the next thread on the PR reads it |
 | An agent asks and has no webhook in the settings | Your answer lands on GitHub and the item shows as that agent's turn; nothing is sent |
-| The agent's webhook refuses | The comment stays, and the row's note says not delivered |
+| The agent's webhook refuses | The comment stays, and the panel says the agent's webhook wasn't reached |
 | Several open PRs mention the issue that got a reply | The newest one gets the quote; the others get nothing |
 | GitHub refuses the post | The panel says it wasn't sent and keeps the text |
 | An item opened before its Detail exists | The panel shows the row's own facts and the GitHub icon |
