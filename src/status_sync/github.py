@@ -59,8 +59,12 @@ _CHECKS = {"SUCCESS": "success", "FAILURE": "failure", "ERROR": "failure", "PEND
 _RUN_OK = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 
 
-def _check_runs(rollup: dict | None) -> list[dict]:
-    """Each check on the last commit: its name, pass, fail or run, and when it finished (H2.3)."""
+def _check_runs(rollup: dict | None, own_job: str | None = None) -> list[dict]:
+    """Each check on the last commit: its name, pass, fail or run, and when it finished (H2.3).
+
+    `own_job` is the job this very run is (GITHUB_JOB). While it runs it is a check on the PR whose event
+    started it, and counting it would keep that PR "running" for ever, so a ready PR would never merge itself.
+    """
     out = []
     for c in ((rollup or {}).get("contexts") or {}).get("nodes", []):
         if c.get("__typename") == "StatusContext":
@@ -68,6 +72,8 @@ def _check_runs(rollup: dict | None) -> list[dict]:
             out.append({"name": c.get("context") or "status", "state": state, "at": c.get("createdAt")})
         elif c.get("conclusion") == "CANCELLED":
             continue  # a run a newer event replaced (this Action cancels its own older runs) says nothing about the code
+        elif own_job and c.get("name") == own_job and c.get("status") != "COMPLETED":
+            continue
         else:
             done = c.get("status") == "COMPLETED"
             state = "run" if not done else "pass" if c.get("conclusion") in _RUN_OK else "fail"
@@ -110,14 +116,14 @@ def _common(n: dict) -> dict:
     }
 
 
-def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: str) -> dict:
+def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: str, own_job: str | None = None) -> dict:
     r = answer["data"]["repository"]
     issues = [{**_common(n), "parent": (n.get("parent") or {}).get("number")} for n in r["issues"]["nodes"]]
     pulls = []
     for n in r["pullRequests"]["nodes"]:
         commit = (n["commits"]["nodes"] or [{}])[-1].get("commit") or {}
         rollup = (commit.get("statusCheckRollup") or {}).get("state")
-        runs = _check_runs(commit.get("statusCheckRollup"))
+        runs = _check_runs(commit.get("statusCheckRollup"), own_job)
         pulls.append({
             **_common(n),
             "draft": n.get("isDraft", False),

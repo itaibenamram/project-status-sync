@@ -55,3 +55,12 @@ def test_a_cancelled_run_is_not_a_red_check():
     assert _verdict(_check_runs({"contexts": {"nodes": [run("test", "FAILURE"), run("lint", None, "IN_PROGRESS")]}}), "FAILURE") == "failure"
     assert _verdict(_check_runs({"contexts": {"nodes": [run("lint", None, "IN_PROGRESS")]}}), "PENDING") == "pending"
     assert _verdict([], "SUCCESS") == "success" and _verdict([], None) is None
+
+
+def test_this_runs_own_job_is_not_a_running_check():
+    """On a PR event this Action is itself a check on that PR; it must not make the PR wait for itself."""
+    from status_sync.github import _check_runs, _verdict
+    nodes = [{"__typename": "CheckRun", "name": "refresh", "status": "IN_PROGRESS", "conclusion": None, "completedAt": None},
+             {"__typename": "CheckRun", "name": "test", "status": "COMPLETED", "conclusion": "SUCCESS", "completedAt": None}]
+    assert _verdict(_check_runs({"contexts": {"nodes": nodes}}), None) == "pending"
+    assert _verdict(_check_runs({"contexts": {"nodes": nodes}}, own_job="refresh"), None) == "success"

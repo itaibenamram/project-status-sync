@@ -97,9 +97,9 @@ def main(argv: list[str] | None = None) -> int:
         now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         answer = github.fetch(s, repo=repo, token=token)
         event = describe_event(os.environ.get("GITHUB_EVENT_NAME"), payload)
-        facts = github.normalize(answer, s, now=now, event=event, repo=repo)
+        facts = github.normalize(answer, s, now=now, event=event, repo=repo, own_job=os.environ.get("GITHUB_JOB"))
         if a.merge and _merge(facts, s, repo):
-            facts = github.normalize(github.fetch(s, repo=repo, token=token), s, now=now, event=event, repo=repo)
+            facts = github.normalize(github.fetch(s, repo=repo, token=token), s, now=now, event=event, repo=repo, own_job=os.environ.get("GITHUB_JOB"))
     if a.save_facts:
         Path(a.save_facts).write_text(json.dumps(facts, indent=2))
 
