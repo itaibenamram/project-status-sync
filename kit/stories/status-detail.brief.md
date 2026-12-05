@@ -14,7 +14,7 @@ depends_on: [status-sync]
 stores_data: yes
 epic: 1
 issues: [10]
-status: for approval
+status: approved
 prs: []
 version: 2
 ---
