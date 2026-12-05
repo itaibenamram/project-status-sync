@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -123,13 +125,26 @@ def _access(cf: Cloudflare, site: Site, viewers: list[str]) -> None:
 
 
 def _kv(site: Site, key: str) -> str:
-    return f"/accounts/{site.account}/storage/kv/namespaces/{site.namespace}/values/{key}"
+    # Keys hold "/" (status:owner/repo), so they must be encoded as one path segment.
+    return f"/accounts/{site.account}/storage/kv/namespaces/{site.namespace}/values/{urllib.parse.quote(key, safe='')}"
 
 
 def publish(cf: Cloudflare, site: Site, repo: str, status: dict, text: str) -> None:
     """One project's Status and its text view, under status:<owner>/<repo> and text:<owner>/<repo>."""
-    cf.call("PUT", _kv(site, f"status:{repo}"), raw=json.dumps(status, separators=(",", ":")).encode())
-    cf.call("PUT", _kv(site, f"text:{repo}"), raw=text.encode(), ctype="text/plain; charset=utf-8")
+    _put(cf, _kv(site, f"status:{repo}"), json.dumps(status, separators=(",", ":")).encode(), "application/json")
+    _put(cf, _kv(site, f"text:{repo}"), text.encode(), "text/plain; charset=utf-8")
+
+
+def _put(cf: Cloudflare, path: str, body: bytes, ctype: str, tries: int = 4) -> None:
+    """A namespace made seconds ago can answer "not found" for a moment; wait it out briefly."""
+    for i in range(tries):
+        try:
+            cf.call("PUT", path, raw=body, ctype=ctype)
+            return
+        except CloudflareError as e:
+            if "10013" not in str(e) or i == tries - 1:
+                raise
+            time.sleep(2 * (i + 1))
 
 
 def page_hash(page_dir: Path, kit_dir: Path) -> str:
@@ -150,4 +165,4 @@ def deployed_hash(cf: Cloudflare, site: Site) -> str | None:
 
 
 def mark_deployed(cf: Cloudflare, site: Site, digest: str) -> None:
-    cf.call("PUT", _kv(site, PAGE_KEY), raw=digest.encode(), ctype="text/plain")
+    _put(cf, _kv(site, PAGE_KEY), digest.encode(), "text/plain")
