@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 
+from .asks import open_ask
 from .derive import _comments, _name
 from .settings import Settings
 
@@ -59,9 +60,11 @@ def details(facts: dict, status: dict, s: Settings) -> dict[int, dict]:
         kind = row["kind"]
         item = pulls[n] if kind == "pr" else issues[n]
         spoken = sorted(_comments(item, s), key=lambda c: c["created_at"], reverse=True)
+        ask = open_ask(_comments(item, s), s)
         d = {
             "v": DETAIL_VERSION,
-            **{k: row.get(k) for k in ("kind", "number", "title", "url", "waiting_on", "state", "since", "note")},
+            **{k: row.get(k) for k in ("kind", "number", "url", "waiting_on", "state", "since", "note")},
+            "title": item["title"],  # the item's own title; an ask's question is in `ask`
             "epic": ref(row["epic"]) if row.get("epic") else None,
             "body": _body(item, s),
             "comments": [{"who": c["who"], "at": c["created_at"], "body": _clean(c["body"], s)[:COMMENT_LIMIT]} for c in spoken[:COMMENTS]],
@@ -69,6 +72,8 @@ def details(facts: dict, status: dict, s: Settings) -> dict[int, dict]:
         }
         if row.get("action"):
             d["action"] = row["action"]
+        if ask:
+            d["ask"] = ask
         if kind == "pr":
             d["checks"] = item.get("check_runs", [])
             d["size"] = item.get("size")
@@ -121,6 +126,9 @@ def text(d: dict, s: Settings) -> str:
     if d.get("mentioned_by"):
         facts.append("PRs " + " ".join(str(x["number"]) for x in d["mentioned_by"]))
     lines = [head, " · ".join(facts)]
+    if d.get("ask"):
+        a = d["ask"]
+        lines.append(f"{_name(a['who'], s).lower()} asks: {a['question']}" + ("".join(f" | {o['label']}" for o in a["options"])))
     if d.get("thread"):
         lines.append(f"thread: {d['thread']}")
     if d.get("checks"):

@@ -232,5 +232,6 @@
     "grok": "sparkles",
     "sunny": "sun",
     "claude": "claude"
-  }
+  },
+  "owner_email": null
 }

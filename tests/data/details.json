@@ -3,12 +3,12 @@
     "v": 1,
     "kind": "issue",
     "number": 131,
-    "title": "Keep or drop the idea: US estate tax",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/131",
     "waiting_on": "you",
     "state": "quiet",
     "since": "2026-12-02T10:00:00Z",
     "note": null,
+    "title": "Keep or drop the idea: US estate tax",
     "epic": {
       "number": 32,
       "title": "Investments"
@@ -24,12 +24,12 @@
     "v": 1,
     "kind": "pr",
     "number": 189,
-    "title": "Share grants export",
     "url": "https://github.com/itaibenamram/Personal-finance/pull/189",
     "waiting_on": "you",
     "state": "moving",
     "since": "2026-12-03T12:20:00Z",
     "note": "checks passed",
+    "title": "Share grants export",
     "epic": {
       "number": 32,
       "title": "Investments"
@@ -57,12 +57,12 @@
     "v": 1,
     "kind": "pr",
     "number": 174,
-    "title": "Story: sort movements yourself",
     "url": "https://github.com/itaibenamram/Personal-finance/pull/174",
     "waiting_on": "you",
     "state": "moving",
     "since": "2026-12-03T13:42:00Z",
     "note": "checks passed",
+    "title": "Story: sort movements yourself",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -90,12 +90,12 @@
     "v": 1,
     "kind": "pr",
     "number": 188,
-    "title": "See what you spent at the same place before",
     "url": "https://github.com/itaibenamram/Personal-finance/pull/188",
     "waiting_on": "claude",
     "state": "fixing",
     "since": "2026-12-03T14:04:00Z",
     "note": "a check is red",
+    "title": "See what you spent at the same place before",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -164,12 +164,12 @@
     "v": 1,
     "kind": "issue",
     "number": 39,
-    "title": "Weekly review panel",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/39",
     "waiting_on": "claude",
     "state": "quiet",
     "since": "2026-12-01T10:00:00Z",
     "note": null,
+    "title": "Weekly review panel",
     "epic": {
       "number": 32,
       "title": "Investments"
@@ -190,12 +190,12 @@
     "v": 1,
     "kind": "issue",
     "number": 142,
-    "title": "Sunny's own sign-in, part 2",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/142",
     "waiting_on": "sunny",
     "state": "quiet",
     "since": "2026-12-02T12:00:00Z",
     "note": "asked",
+    "title": "Sunny's own sign-in, part 2",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -216,12 +216,12 @@
     "v": 1,
     "kind": "pr",
     "number": 184,
-    "title": "Sort movements, part 1b",
     "url": "https://github.com/itaibenamram/Personal-finance/pull/184",
     "waiting_on": "claude",
     "state": "running",
     "since": "2026-12-03T14:16:00Z",
     "note": "checks running",
+    "title": "Sort movements, part 1b",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -248,12 +248,12 @@
     "v": 1,
     "kind": "pr",
     "number": 190,
-    "title": "Share grants: the export's average price",
     "url": "https://github.com/itaibenamram/Personal-finance/pull/190",
     "waiting_on": "claude",
     "state": "ready",
     "since": "2026-12-03T14:02:00Z",
     "note": "checks passed",
+    "title": "Share grants: the export's average price",
     "epic": {
       "number": 32,
       "title": "Investments"
@@ -280,12 +280,12 @@
     "v": 1,
     "kind": "issue",
     "number": 150,
-    "title": "Phone purchases capture",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/150",
     "waiting_on": "claude",
     "state": "moving",
     "since": "2026-12-03T14:00:00Z",
     "note": "You replied",
+    "title": "Phone purchases capture",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -311,12 +311,12 @@
     "v": 1,
     "kind": "issue",
     "number": 168,
-    "title": "Transfer to your own Excellence account",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/168",
     "waiting_on": "claude",
     "state": "moving",
     "since": "2026-12-03T13:57:00Z",
     "note": "Sunny replied",
+    "title": "Transfer to your own Excellence account",
     "epic": {
       "number": 32,
       "title": "Investments"
@@ -342,12 +342,12 @@
     "v": 1,
     "kind": "issue",
     "number": 176,
-    "title": "27 Cal bank payments match no statement",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/176",
     "waiting_on": "sunny",
     "state": "moving",
     "since": "2026-12-03T13:20:00Z",
     "note": "asked",
+    "title": "27 Cal bank payments match no statement",
     "epic": {
       "number": 58,
       "title": "The everyday Sunup app"
@@ -367,12 +367,12 @@
     "v": 1,
     "kind": "issue",
     "number": 123,
-    "title": "Say when unsorted investments hide a suggestion",
     "url": "https://github.com/itaibenamram/Personal-finance/issues/123",
     "waiting_on": "grok",
     "state": "moving",
     "since": "2026-12-03T11:20:00Z",
     "note": "asked",
+    "title": "Say when unsorted investments hide a suggestion",
     "epic": {
       "number": 32,
       "title": "Investments"
