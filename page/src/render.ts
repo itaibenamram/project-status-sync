@@ -2,6 +2,7 @@
 // detail panel beside it (story flow 2, steps 1 to 3).
 // Pure: the same Status and clock always give the same HTML.
 
+import type { Ask } from "./deliver";
 import { ICONS, KIT_CSS } from "./kit.gen";
 
 export type Who = string; // "you", "claude", or an agent key from the settings
@@ -17,7 +18,7 @@ export interface Row {
   since: string;
   note: string | null;
   epic: number | null;
-  action?: "approve" | "merge" | "decide";
+  action?: "approve" | "merge" | "decide" | "answer";
 }
 
 export interface Epic {
@@ -49,6 +50,7 @@ export interface Status {
   open_work: boolean;
   people: Record<string, string>;
   marks?: Record<string, string>;
+  owner_email?: string | null;
 }
 
 /** One open item's panel, written by the Action (src/status_sync/detail.py). */
@@ -78,11 +80,24 @@ export interface Detail {
   mentioned_by?: Ref[];
   thread?: string | null;
   subs?: { number: number; title: string | null; state: "done" | "in progress" | "to do" }[];
+  ask?: Ask;
 }
 /** Which item is open, and its Detail when one is stored. */
 export interface Open {
   number: number;
   detail: Detail | null;
+  owner?: boolean; // the signed-in viewer is the owner
+  token?: boolean; // the page holds a reply token for this project
+  answered?: Answered | null;
+  notSent?: { status: number; text: string }; // GitHub refused the answer
+}
+/** An answer the page just posted, kept for an hour so the panel can say so before the next refresh. */
+export interface Answered {
+  ask_at: string;
+  choice: number; // 1-based option, 0 for a typed line
+  text: string;
+  at: string;
+  delivered: boolean | null; // the asker's webhook took it; null when it has none
 }
 
 const BEHIND_AFTER_MS = 60 * 60 * 1000; // H1.7: warn after an hour while work is open
@@ -116,6 +131,7 @@ const ACTION: Record<string, { icon: string; verb: string }> = {
   approve: { icon: "approve", verb: "Approve" },
   merge: { icon: "merge", verb: "Merge" },
   decide: { icon: "decide", verb: "Decide on" },
+  answer: { icon: "ask", verb: "Answer" },
 };
 
 /** Where a row's detail opens: /<owner>/<repo>/<number> (H2.1). */
@@ -128,8 +144,8 @@ function needRow(r: Row, s: Status, now: Date, open?: Open): string {
   return (
     `<div class="${itemCls(r.number, open)}"><span class="need-bar"></span>` +
     `<span>${link(at(s, r.number) ?? r.url, esc(r.title), ' class="t"')}<span class="m">${icon(r.kind === "pr" ? "pr" : "issue")}` +
-    `<span class="ref">${esc(ref(r))}</span>· ${esc(age(r.since, now))}</span></span>` +
-    `<span class="end">${link(r.url, icon(a.icon), ` class="act need" aria-label="${esc(label)}" title="${esc(label)}"`)}</span></div>`
+    `<span class="ref">${esc(ref(r))}</span>· ${r.action === "answer" && r.note ? `${esc(r.note)} · ` : ""}${esc(age(r.since, now))}</span></span>` +
+    `<span class="end">${link(r.action === "answer" ? at(s, r.number) ?? r.url : r.url, icon(a.icon), ` class="act need" aria-label="${esc(label)}" title="${esc(label)}"`)}</span></div>`
   );
 }
 
@@ -295,6 +311,47 @@ function refRow(s: Status, name: string, label: string, r: Ref, pr = false): str
   return `<div class="lnk">${icon(name)}${link(at(s, r.number), esc(text))}<span class="ref">${pr ? `PR ${r.number}` : `#${r.number}`}</span></div>`;
 }
 
+/** The ask on top of the panel, like Claude's own questions: a numbered row per option, then Something else (H2.7).
+ *  Each row is a button in a form that posts to the page; no script. */
+function askBox(s: Status, d: Detail, ask: Ask, open: Open, now: Date): string {
+  const asker = s.people[ask.who] ?? ask.who;
+  const head = `<span class="hd">${icon("ask")}${esc(asker)} asks · ${esc(ago(ask.at, now))}</span><span class="q">${esc(ask.question)}</span>`;
+  const row = (o: Ask["options"][number], k: string, cls = "", attrs = "") =>
+    `<${attrs ? "button" : "span"} class="choice${cls}"${attrs}><span class="k">${k}</span>` +
+    `<span class="l">${esc(o.label)}${o.recommended ? `<span class="rec">Recommended</span>` : ""}</span>` +
+    (o.meaning ? `<span class="c">${esc(o.meaning)}</span>` : "") + `</${attrs ? "button" : "span"}>`;
+  const done = open.answered && open.answered.ask_at === ask.at ? open.answered : null;
+  if (done) {
+    // H2.9: sent. The chosen row is marked in ink, the others grey out; the next refresh moves it to the conversation.
+    const rows = ask.options.map((o, i) => row(o, i + 1 === done.choice ? icon("check") : String(i + 1), i + 1 === done.choice ? " sent" : " off")).join("");
+    const typed = done.choice === 0 ? `<span class="choice sent"><span class="k">${icon("check")}</span><span class="l">${esc(done.text)}</span></span>` : "";
+    const also = done.delivered === true ? ` and to ${esc(asker)}` : "";
+    const missed = done.delivered === false ? `<span class="pn-note">${icon("warn")}${esc(asker)}'s webhook wasn't reached; the answer is on GitHub</span>` : "";
+    return (
+      `<div class="ask done">${head}<span class="choices">${rows}${typed}</span>` +
+      `<span class="pn-note">${icon("send")}Sent to ${esc(ref(d))} as you${also}, ${esc(ago(done.at, now))}</span>${missed}</div>`
+    );
+  }
+  if (!open.owner) return `<div class="ask done">${head}<span class="pn-note">${icon("lock")}Only the owner answers here</span></div>`;
+  if (!open.token) {
+    const tokens = "https://github.com/settings/personal-access-tokens";
+    return `<div class="ask">${head}<span class="pn-note">${icon("key")}<a href="${tokens}">To answer here, give MERGE_TOKEN issues write</a></span></div>`;
+  }
+  const post = s.repo ? `/${s.repo}/${d.number}/answer` : "";
+  const failed = open.notSent
+    ? `<span class="pn-note" role="alert">${icon("warn")}Not sent: GitHub said ${open.notSent.status}. Nothing was posted.</span>`
+    : "";
+  return (
+    `<div class="ask">${head}${failed}` +
+    `<form class="choices" method="post" action="${esc(post)}">` +
+    ask.options.map((o, i) => row(o, String(i + 1), "", ` type="submit" name="choice" value="${i + 1}"`)).join("") +
+    `</form>` +
+    `<form class="choice other" method="post" action="${esc(post)}"><span class="k">${icon("edit")}</span>` +
+    `<input class="l" name="text" maxlength="2000" required placeholder="Something else…" aria-label="Something else" value="${esc(open.notSent?.text ?? "")}">` +
+    `<button class="act" type="submit" aria-label="Send" title="Send">${icon("send")}</button></form></div>`
+  );
+}
+
 function panel(s: Status, open: Open, now: Date): string {
   const d = open.detail;
   const gh = (n: number) => (s.repo ? `https://github.com/${s.repo}/issues/${n}` : null);
@@ -323,12 +380,13 @@ function panel(s: Status, open: Open, now: Date): string {
       `</div>`
     );
   }
-  const a = d.action ? ACTION[d.action] : null;
+  const a = d.action && d.action !== "answer" ? ACTION[d.action] : null; // an ask is answered in its box below
   const acts =
     (a ? act(d.url, a.icon, `${a.verb} ${ref(d)}`, "act need") : "") +
     act(d.url, "external", `Open ${ref(d)} on GitHub`) +
     act(d.thread ?? null, "claude", "Open the Claude thread");
   let out = `<div class="ps-panel">` + panelHead(s, d.title, acts, itemMeta(d, s, now));
+  if (d.ask) out += askBox(s, d, d.ask, open, now);
   const checks = d.checks ?? [];
   if (checks.length) {
     const red = checks.filter((c) => c.state === "fail").length;

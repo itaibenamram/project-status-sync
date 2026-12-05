@@ -163,3 +163,76 @@ describe("the detail panel", () => {
     expect(panelOf(renderStatus(status, NOW, { number: 188, detail: d }))).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 });
+
+// Flow 2: the ask on top of the panel.
+import type { Ask } from "../src/deliver";
+
+describe("an ask", () => {
+  const D = details as unknown as Record<string, Detail>;
+  const ask: Ask = {
+    question: "Should the export include closed accounts?",
+    options: [
+      { label: "Only ones closed this year", meaning: "Adds the 4 accounts closed in 2025.", recommended: true },
+      { label: "Yes, all of them", meaning: null, recommended: false },
+    ],
+    who: "claude", at: "2026-12-03T14:12:00Z", webhook: false,
+  };
+  const d: Detail = { ...D[184], waiting_on: "you", action: "answer", ask };
+  const asked: Status = {
+    ...status,
+    needs_you: [{ ...status.work.items.find((r) => r.number === 184)!, title: ask.question, waiting_on: "you", action: "answer", note: "Claude asks", since: ask.at }],
+  };
+  const box = (o: object) => {
+    const html = renderStatus(asked, NOW, { number: 184, detail: d, owner: true, token: true, ...o });
+    return html.slice(html.indexOf('<div class="ask'), html.indexOf("</div>", html.indexOf('<div class="ask')));
+  };
+
+  it("is a needs-you row with the answer icon and the question as its title, opening its panel (H2.7)", () => {
+    const html = renderStatus(asked, NOW);
+    expect(html).toContain('<a href="/itaibenamram/Personal-finance/184" class="act need" aria-label="Answer PR 184"');
+    expect(html).toContain('<use href="#i-ask"/>');
+    expect(text(html)).toContain("Should the export include closed accounts? PR 184 · Claude asks · 12 min");
+  });
+
+  it("shows the question with a numbered row per option, the recommended one marked, and Something else (H2.7)", () => {
+    const b = box({});
+    expect(text(b)).toContain("Claude asks · 12 min ago Should the export include closed accounts?");
+    expect(b).toContain('<form class="choices" method="post" action="/itaibenamram/Personal-finance/184/answer">');
+    expect([...b.matchAll(/<button class="choice" type="submit" name="choice" value="(\d)"><span class="k">(\d)<\/span><span class="l">([^<]+)/g)].map((m) => m.slice(1))).toEqual([
+      ["1", "1", "Only ones closed this year"], ["2", "2", "Yes, all of them"]]);
+    expect(b).toContain('<span class="rec">Recommended</span>');
+    expect(b).toContain('<span class="c">Adds the 4 accounts closed in 2025.</span>');
+    expect(b).toContain('<input class="l" name="text" maxlength="2000" required placeholder="Something else…"');
+    expect(b).not.toContain("<script");
+  });
+
+  it("marks the sent answer in ink and greys the rest, until the next refresh (H2.9)", () => {
+    const b = box({ answered: { ask_at: ask.at, choice: 2, text: "Yes, all of them", at: "2026-12-03T14:23:00Z", delivered: null } });
+    expect(b).toContain('class="ask done"');
+    expect(b).toContain('<span class="choice off"><span class="k">1</span>');
+    expect(b).toMatch(/<span class="choice sent"><span class="k"><svg[^>]*><use href="#i-check"\/><\/svg><\/span><span class="l">Yes, all of them/);
+    expect(text(b)).toContain("Sent to PR 184 as you, 1 min ago");
+    expect(b).not.toContain("<form");
+    const typed = box({ answered: { ask_at: ask.at, choice: 0, text: "Ask me next week", at: "2026-12-03T14:23:00Z", delivered: true } });
+    expect(text(typed)).toContain("Ask me next week");
+    expect(text(typed)).toContain("Sent to PR 184 as you and to Claude");
+    expect(text(box({ answered: { ask_at: ask.at, choice: 1, text: "x", at: "2026-12-03T14:23:00Z", delivered: false } }))).toContain("webhook wasn't reached");
+    expect(box({ answered: { ask_at: "2026-12-01T00:00:00Z", choice: 1, text: "old", at: "2026-12-01T00:01:00Z", delivered: null } })).toContain("<form"); // an older ask's answer
+  });
+
+  it("has no answer box without a reply token or for someone who isn't the owner (H2.10)", () => {
+    const noToken = box({ token: false });
+    expect(text(noToken)).toContain("To answer here, give MERGE_TOKEN issues write");
+    expect(noToken).not.toContain("<form");
+    const other = box({ owner: false });
+    expect(other).toContain('class="ask done"');
+    expect(text(other)).toContain("Only the owner answers here");
+    expect(other).not.toContain("<form");
+  });
+
+  it("says when GitHub refused, and keeps what was typed", () => {
+    const b = box({ notSent: { status: 403, text: "Ask me next week" } });
+    expect(text(b)).toContain("Not sent: GitHub said 403. Nothing was posted.");
+    expect(b).toContain('value="Ask me next week"');
+  });
+});
