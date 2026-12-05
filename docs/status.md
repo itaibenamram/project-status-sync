@@ -18,3 +18,13 @@ One JSON object per project, made on every GitHub event by plain rules (no AI ca
 A row: `kind` (`issue` or `pr`), `number`, `title`, `url`, `waiting_on` (`you`, `claude`, or an agent key from the settings), `state` (`fixing`: a red check; `quiet`: nothing for `quiet_hours`; `ready`: labelled ready and green; `running`: checks running; `moving`), `since` (last commit, comment or CI run), `note` (`Sunny replied`, `asked`, `checks passed` and so on), `epic`.
 
 Who has it next: the `needs you` label, or a PR labelled `story`, is the owner. Otherwise the last person to speak, if it isn't Claude, is waiting on Claude (`<Name> replied`). Otherwise an agent assignee (`asked`). Otherwise Claude. A comment carrying the Claude Code footer is Claude's, whoever posted it.
+
+## Detail
+
+One JSON object per open item and per epic, stored under `detail:<owner>/<repo>#<number>` and shown as the page's panel at `/<owner>/<repo>/<number>` (`.json` and `.txt` too). An event rewrites only the Details it changed and removes those of closed items; `meta:details:<owner>/<repo>` keeps a digest of each one stored.
+
+An item: the row's own fields (`kind`, `number`, `title`, `url`, `waiting_on`, `state`, `since`, `note`, `action`), then `epic` (`number`, `title`), `body` (the first 600 characters, without the attribution line), `comments` (the last 5, newest first: `who`, `at`, `body`, with hidden markers and the Claude Code footer taken out) and `comments_total`. A PR adds `checks` (`name`, `state`: `pass`, `fail` or `run`, `at`), `size` (`files`, `added`, `removed`), `closes` and `thread` (the Claude thread link from the PR's attribution line). An issue adds `mentioned_by`: the open PRs that close or mention it.
+
+An epic: `kind: epic`, `number`, `title`, `url`, and `subs` (`number`, `title`, `state`: `done`, `in progress` or `to do`).
+
+Every Detail carries `text`: the same facts in at most 1,200 characters, which is what `status-sync --item <number> --text` prints.

@@ -47,6 +47,9 @@ class FakeCloudflare(BaseHTTPRequestHandler):
             if method == "PUT":
                 st["kv"][key] = body
                 return self._send(200, None)
+            if method == "DELETE":
+                st["kv"].pop(key, None)
+                return self._send(200, None)
             return self._send(200, raw=st["kv"][key]) if key in st["kv"] else self._send(404)
         if p == "/client/v4/accounts/acc1/workers/subdomain":
             return self._send(200, {"subdomain": "itai"})
@@ -68,6 +71,9 @@ class FakeCloudflare(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         self._route("PUT")
+
+    def do_DELETE(self):
+        self._route("DELETE")
 
     def log_message(self, *a):
         pass

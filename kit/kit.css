@@ -408,14 +408,24 @@ a:hover { text-decoration: underline; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
    and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
 .ps-gap { height: 12px; }
+/* The live panel: its back link is the phone's way out and its close icon the desktop's, so each shows on one screen only;
+   on the phone the open item takes the whole screen and the list waits behind the back link (H2.1). */
+.ps-split > .ps-panel .pn-back { display: none; text-decoration: none; }
+.ps-split > .ps-panel h1.t { margin: 0; }
+.lnk a { color: inherit; text-decoration: none; }
+.lnk a:hover { text-decoration: underline; }
+.cmt .bd { white-space: pre-line; }
 .item a.t, .epic a.t { text-decoration: none; }
 .item a.t:hover, .epic a.t:hover { text-decoration: underline; }
 a.act, a.more, a.brand { text-decoration: none; }
 @media (max-width: 720px) {
   .ps-split { grid-template-columns: minmax(0, 1fr); }
   .ps-panel { border-left: 0; padding-left: 0; }
+  .ps-split > .ps-list, .ps-split > .ps-panel .act.ghost { display: none; }
+  .ps-split > .ps-panel .pn-back { display: inline-flex; }
   .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
   .ps-desk { grid-template-columns: minmax(0, 1fr); }
   .ps-wrap .ps-wide { display: none; }
   .ps-wrap .state { padding: 0; width: 22px; justify-content: center; }
+  .ps-wrap .pn-head .state { padding: 0 8px; width: auto; }
 }

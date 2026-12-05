@@ -129,10 +129,34 @@ def _kv(site: Site, key: str) -> str:
     return f"/accounts/{site.account}/storage/kv/namespaces/{site.namespace}/values/{urllib.parse.quote(key, safe='')}"
 
 
-def publish(cf: Cloudflare, site: Site, repo: str, status: dict, text: str) -> None:
-    """One project's Status and its text view, under status:<owner>/<repo> and text:<owner>/<repo>."""
+def publish(cf: Cloudflare, site: Site, repo: str, status: dict, text: str, details: dict[int, dict] | None = None) -> list[str]:
+    """One project's Status and its text view, under status:<owner>/<repo> and text:<owner>/<repo>,
+    and one Detail per open item under detail:<owner>/<repo>#<number> (H2.6).
+
+    Only the Details this event changed are written, and those of closed items are removed. The digests of
+    what is stored are kept in meta:details:<owner>/<repo>. Returns what it did to the Details, for the log.
+    """
     _put(cf, _kv(site, f"status:{repo}"), json.dumps(status, separators=(",", ":")).encode(), "application/json")
     _put(cf, _kv(site, f"text:{repo}"), text.encode(), "text/plain; charset=utf-8")
+    if details is None:
+        return []
+    from .detail import digest  # pure; kept out of the module top so this file stays about Cloudflare
+
+    index_path = _kv(site, f"meta:details:{repo}")
+    got = cf.call("GET", index_path, parse=False)
+    before: dict[str, str] = json.loads(got) if got else {}
+    now = {str(n): digest(d) for n, d in details.items()}
+    done = []
+    for n, d in details.items():
+        if before.get(str(n)) != now[str(n)]:
+            _put(cf, _kv(site, f"detail:{repo}#{n}"), json.dumps(d, separators=(",", ":")).encode(), "application/json")
+            done.append(f"wrote {n}")
+    for n in before.keys() - now.keys():
+        cf.call("DELETE", _kv(site, f"detail:{repo}#{n}"), parse=False)
+        done.append(f"removed {n}")
+    if before != now:
+        _put(cf, index_path, json.dumps(now, separators=(",", ":")).encode(), "application/json")
+    return done
 
 
 def _put(cf: Cloudflare, path: str, body: bytes, ctype: str, tries: int = 4) -> None:

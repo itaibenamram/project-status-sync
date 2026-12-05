@@ -1,8 +1,8 @@
 // The Status Worker: one page per project at /<owner>/<repo> (.json for the Status, .txt for agents), from KV,
-// all behind Cloudflare Access. "/" lists the projects, or opens the only one.
+// and one detail per open item at /<owner>/<repo>/<number> (flow 2), all behind Cloudflare Access. "/" lists the projects, or opens the only one.
 
 import { teamKeys, verifyAccess, type Jwk } from "./access";
-import { renderEmpty, renderIndex, renderStatus, type Status } from "./render";
+import { renderEmpty, renderIndex, renderStatus, type Detail, type Status } from "./render";
 
 export interface Env {
   STATUS: KVNamespace;
@@ -41,9 +41,23 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     if (repos.length === 1) return Response.redirect(new URL(`/${repos[0]}`, url).toString(), 302);
     return html(renderIndex(repos));
   }
-  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)(\.json|\.txt)?$/);
+  const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)(?:\/(\d+))?(\.json|\.txt)?$/);
   if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
-  const [, repo, ext] = m;
+  const [, repo, num, ext] = m;
+  if (num) {
+    // One item's detail: the panel beside the list, or .txt (short text for agents) and .json.
+    const stored = await env.STATUS.get(`detail:${repo}#${num}`);
+    const detail = stored ? (JSON.parse(stored) as Detail) : null;
+    if (ext === ".txt") {
+      return new Response(detail?.text ?? "No detail yet.\n", { status: detail ? 200 : 404, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    if (ext === ".json") {
+      return new Response(stored ?? "null", { status: stored ? 200 : 404, headers: { ...HEADERS, "Content-Type": "application/json" } });
+    }
+    const status = await env.STATUS.get(`status:${repo}`);
+    if (!status) return html(renderEmpty(repo), 404);
+    return html(renderStatus(JSON.parse(status) as Status, new Date(now), { number: Number(num), detail }));
+  }
   if (ext === ".txt") {
     const body = await env.STATUS.get(`text:${repo}`);
     return new Response(body ?? "No status yet.\n", { status: body ? 200 : 404, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8" } });

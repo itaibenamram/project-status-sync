@@ -1,6 +1,7 @@
 // The Worker against local KV (Miniflare): Access first, then the page and the Status from KV.
 import { env } from "cloudflare:test";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import details from "../../tests/data/details.json";
 import fixture from "../../tests/data/status.json";
 import type { Jwk } from "../src/access";
 import { handle, type Env } from "../src/index";
@@ -96,9 +97,35 @@ describe("the page from KV", () => {
     expect(await r.text()).toContain("Nothing has been published for someone/else");
     expect((await get("/someone/else.json", jwt)).status).toBe(404);
   });
+  it("serves an item's detail as a panel, as short text for agents, and as JSON (H2.1, H2.6)", async () => {
+    const jwt = await token({});
+    await e().STATUS.put(`detail:${REPO}#188`, JSON.stringify((details as Record<string, unknown>)["188"]));
+    const page = await get(`/${REPO}/188`, jwt);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
+    const html = await page.text();
+    expect(html).toContain('class="item open"');
+    expect(html).toContain("Checks");
+    const t = await get(`/${REPO}/188.txt`, jwt);
+    expect(t.headers.get("Content-Type")).toContain("text/plain");
+    const body = await t.text();
+    expect(body).toMatch(/^PR 188 See what you spent/);
+    expect(body.length).toBeLessThanOrEqual(1200); // about 300 tokens
+    expect(((await (await get(`/${REPO}/188.json`, jwt)).json()) as { number: number }).number).toBe(188);
+    expect((await get(`/${REPO}/188`)).status).toBe(403); // Access first, as everywhere
+  });
+  it("opens an item with no stored detail from its row, and says so for agents", async () => {
+    const jwt = await token({});
+    const page = await get(`/${REPO}/184`, jwt);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("No detail is stored for this one yet");
+    expect((await get(`/${REPO}/184.txt`, jwt)).status).toBe(404);
+    expect((await get("/someone/else/5", jwt)).status).toBe(404);
+  });
   it("has no other routes and takes no writes", async () => {
     const jwt = await token({});
     expect((await get("/a/b/c", jwt)).status).toBe(404);
+    expect((await get("/a/b/5/6", jwt)).status).toBe(404);
     const put = await handle(new Request(`https://status.example.com/${REPO}.json`, { method: "PUT", body: "{}", headers: { "Cf-Access-Jwt-Assertion": jwt } }), e(), { now: () => NOW, keys: async () => keys });
     expect(put.status).toBe(405);
   });

@@ -72,6 +72,7 @@ Agents don't need the page. Each is a few hundred tokens:
 
 - `uvx --from git+https://github.com/itaibenamram/project-status-sync status-sync --repo owner/name --text` prints the Status as short text, straight from GitHub (uses `GITHUB_TOKEN` or `gh auth token`).
 - The page serves the same text at `/<owner>/<repo>.txt`, and the full Status at `.json`.
+- One item: add `--item <number>` for its detail (who has it, checks, size, the latest comments, links) in at most 300 tokens. The page serves the same at `/<owner>/<repo>/<number>.txt`, and opens it as a panel at `/<owner>/<repo>/<number>`.
 - [docs/status.md](docs/status.md) describes the Status in one screen.
 
 ## Claude Code

@@ -1,4 +1,5 @@
-// The Status page, drawn from one Status with kit v3.0's classes (story flow 1, steps 1 to 5).
+// The Status page, drawn from one Status with the kit's classes (story flow 1, steps 1 to 5), and an item's
+// detail panel beside it (story flow 2, steps 1 to 3).
 // Pure: the same Status and clock always give the same HTML.
 
 import { ICONS, KIT_CSS } from "./kit.gen";
@@ -50,6 +51,40 @@ export interface Status {
   marks?: Record<string, string>;
 }
 
+/** One open item's panel, written by the Action (src/status_sync/detail.py). */
+export interface Ref {
+  number: number;
+  title: string | null;
+}
+export interface Detail {
+  v: 1;
+  kind: "issue" | "pr" | "epic";
+  number: number;
+  title: string;
+  url: string | null;
+  text: string;
+  waiting_on?: Who;
+  state?: State;
+  since?: string;
+  note?: string | null;
+  action?: Row["action"];
+  epic?: Ref | null;
+  body?: string;
+  comments?: { who: Who; at: string; body: string }[];
+  comments_total?: number;
+  checks?: { name: string; state: "pass" | "fail" | "run"; at: string | null }[];
+  size?: { files: number; added: number; removed: number } | null;
+  closes?: Ref[];
+  mentioned_by?: Ref[];
+  thread?: string | null;
+  subs?: { number: number; title: string | null; state: "done" | "in progress" | "to do" }[];
+}
+/** Which item is open, and its Detail when one is stored. */
+export interface Open {
+  number: number;
+  detail: Detail | null;
+}
+
 const BEHIND_AFTER_MS = 60 * 60 * 1000; // H1.7: warn after an hour while work is open
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
@@ -83,12 +118,16 @@ const ACTION: Record<string, { icon: string; verb: string }> = {
   decide: { icon: "decide", verb: "Decide on" },
 };
 
-function needRow(r: Row, now: Date): string {
+/** Where a row's detail opens: /<owner>/<repo>/<number> (H2.1). */
+const at = (s: Status, n: number) => (s.repo ? `/${s.repo}/${n}` : null);
+const itemCls = (n: number, open?: Open) => (open?.number === n ? "item open" : "item");
+
+function needRow(r: Row, s: Status, now: Date, open?: Open): string {
   const a = ACTION[r.action ?? (r.kind === "pr" ? "merge" : "decide")];
   const label = `${a.verb} ${ref(r)}`;
   return (
-    `<div class="item"><span class="need-bar"></span>` +
-    `<span>${link(r.url, esc(r.title), ' class="t"')}<span class="m">${icon(r.kind === "pr" ? "pr" : "issue")}` +
+    `<div class="${itemCls(r.number, open)}"><span class="need-bar"></span>` +
+    `<span>${link(at(s, r.number) ?? r.url, esc(r.title), ' class="t"')}<span class="m">${icon(r.kind === "pr" ? "pr" : "issue")}` +
     `<span class="ref">${esc(ref(r))}</span>· ${esc(age(r.since, now))}</span></span>` +
     `<span class="end">${link(r.url, icon(a.icon), ` class="act need" aria-label="${esc(label)}" title="${esc(label)}"`)}</span></div>`
   );
@@ -116,7 +155,7 @@ function workMeta(r: Row, now: Date): string {
   return esc(r.note ?? `${ago(r.since, now)}`);
 }
 
-function workRow(r: Row, s: Status, now: Date): string {
+function workRow(r: Row, s: Status, now: Date, open?: Open): string {
   const st = STATE[r.state];
   let end = "";
   if (st) {
@@ -127,20 +166,26 @@ function workRow(r: Row, s: Status, now: Date): string {
     }
   }
   return (
-    `<div class="item">${whoMark(r.waiting_on, s)}` +
-    `<span>${link(r.url, esc(r.title), ' class="t"')}<span class="m">${icon(r.kind === "pr" ? "pr" : "issue")}` +
+    `<div class="${itemCls(r.number, open)}">${whoMark(r.waiting_on, s)}` +
+    `<span>${link(at(s, r.number) ?? r.url, esc(r.title), ' class="t"')}<span class="m">${icon(r.kind === "pr" ? "pr" : "issue")}` +
     `<span class="ref">${esc(ref(r))}</span>· ${workMeta(r, now)}</span></span><span class="end">${end}</span></div>`
   );
 }
 
-function epicRow(e: Epic): string {
-  const total = e.done + e.in_progress + e.to_do;
-  const said = `${e.done} of ${total} done, ${e.in_progress} in progress, ${e.to_do} to do`;
+function epicBar(done: number, prog: number, todo: number): string {
+  const said = `${done} of ${done + prog + todo} done, ${prog} in progress, ${todo} to do`;
   return (
-    `<div class="epic">${link(e.url, esc(e.title), ' class="t"')}` +
+    `<span class="bar" role="img" aria-label="${said}"><span class="d" style="flex:${done}"></span>` +
+    `<span class="p" style="flex:${prog}"></span><span class="o" style="flex:${todo}"></span></span>`
+  );
+}
+
+function epicRow(e: Epic, s: Status): string {
+  const total = e.done + e.in_progress + e.to_do;
+  return (
+    `<div class="epic">${link(at(s, e.number) ?? e.url, esc(e.title), ' class="t"')}` +
     `<span class="f"><span class="ref">#${e.number}</span> · ${e.done} of ${total} done · ${e.in_progress} in progress</span>` +
-    `<span class="bar" role="img" aria-label="${said}"><span class="d" style="flex:${e.done}"></span>` +
-    `<span class="p" style="flex:${e.in_progress}"></span><span class="o" style="flex:${e.to_do}"></span></span></div>`
+    `${epicBar(e.done, e.in_progress, e.to_do)}</div>`
   );
 }
 
@@ -162,7 +207,7 @@ export function isBehind(s: Status, now: Date): boolean {
   return s.open_work && now.getTime() - Date.parse(s.generated_at) > BEHIND_AFTER_MS;
 }
 
-export function renderStatus(s: Status, now: Date): string {
+export function renderStatus(s: Status, now: Date, open?: Open): string {
   const n = s.needs_you.length;
   const calm = n === 0;
   const updated = `Updated ${ago(s.generated_at, now)}`;
@@ -180,11 +225,11 @@ export function renderStatus(s: Status, now: Date): string {
       `<p class="sub">${esc(updated)}${s.event ? `, after ${esc(s.event)}` : ""}</p></div>`
     : `<h1 class="answer"><span class="n">${n === 1 ? "1 thing" : `${n} things`}</span> ${n === 1 ? "needs" : "need"} you</h1>` +
       `<p class="sub">${s.work.items.length ? "The rest is moving." : "Nothing else is open."}</p>` +
-      s.needs_you.map((r) => needRow(r, now)).join("");
+      s.needs_you.map((r) => needRow(r, s, now, open)).join("");
 
   const work =
     `<h2 class="sh">The work<span class="counts"><span><b>${s.work.stuck}</b>stuck</span><span><b>${s.work.moving}</b>moving</span></span></h2>` +
-    s.work.items.map((r) => workRow(r, s, now)).join("");
+    s.work.items.map((r) => workRow(r, s, now, open)).join("");
 
   const week = s.merged.week.length;
   const more = week > s.merged.latest.length
@@ -194,16 +239,122 @@ export function renderStatus(s: Status, now: Date): string {
   const getting =
     (s.epics.length
       ? `<h2 class="sh">Getting there<span class="c">${s.epics.length} ${s.epics.length === 1 ? "epic" : "epics"}</span></h2>` +
-        s.epics.map(epicRow).join("")
+        s.epics.map((e) => epicRow(e, s)).join("")
       : "") +
     `<h2 class="sh">Merged lately</h2>` +
     (week ? s.merged.latest.map((m) => mergedRow(m, now)).join("") : `<p class="sub">Nothing merged this week.</p>`) +
     (more || ver ? `<div class="row">${more}<span class="grow"></span>${ver}</div>` : "");
 
+  if (open) {
+    // H2.1: the list keeps the left, the panel takes the right 480 px; on a phone the panel is the whole screen.
+    return page(
+      panelTitle(s, open),
+      `<div class="ps-wrap split">${head}${behind}<div class="ps-split"><div class="ps-list"><div class="top">${top}</div>${work}${getting}</div>` +
+        `${panel(s, open, now)}</div></div>`,
+    );
+  }
   return page(
     calm ? "Nothing needs you" : `${n} ${n === 1 ? "needs" : "need"} you`,
     `<div class="ps-wrap">${head}${behind}<div class="ps-desk"><div class="top">${top}</div><div>${work}</div><div>${getting}</div></div></div>`,
   );
+}
+
+// ---- The detail panel (flow 2)
+
+const rowOf = (s: Status, n: number) => [...s.needs_you, ...s.work.items].find((r) => r.number === n);
+const act = (href: string | null, name: string, label: string, cls = "act") =>
+  href ? `<a class="${cls}" href="${esc(href)}" aria-label="${esc(label)}" title="${esc(label)}">${icon(name)}</a>` : "";
+const sh = (title: string, count = "") => `<h2 class="sh">${esc(title)}${count ? `<span class="c">${esc(count)}</span>` : ""}</h2>`;
+
+function panelTitle(s: Status, open: Open): string {
+  return open.detail?.title ?? rowOf(s, open.number)?.title ?? `#${open.number}`;
+}
+
+function panelHead(s: Status, title: string, acts: string, meta: string): string {
+  const home = s.repo ? `/${s.repo}` : "/";
+  return (
+    `<a class="pn-back" href="${esc(home)}">${icon("arrow-left")}Project status</a>` +
+    `<div class="pn-head"><h1 class="t">${esc(title)}</h1><span class="pn-acts">${acts}${act(home, "close", "Close", "act ghost")}</span>` +
+    `<span class="m">${meta}</span></div>`
+  );
+}
+
+function itemMeta(d: { kind: string; number: number; waiting_on?: Who; state?: State; since?: string }, s: Status, now: Date): string {
+  const who = d.waiting_on ?? "claude";
+  const name = s.people[who] ?? who;
+  const st = d.state ? STATE[d.state] : undefined;
+  return (
+    `${whoMark(who, s)}${icon(d.kind === "pr" ? "pr" : "issue")}<span class="ref">${esc(ref(d))}</span>` +
+    `· ${who === "you" ? "Needs you" : `${esc(name)} has it`}${d.since ? ` · ${esc(age(d.since, now))}` : ""}` +
+    (st ? ` <span class="state ${d.state}">${icon(st.icon)}${st.label}</span>` : "")
+  );
+}
+
+function refRow(s: Status, name: string, label: string, r: Ref, pr = false): string {
+  const text = [label, r.title].filter(Boolean).join(": ") || `#${r.number}`;
+  return `<div class="lnk">${icon(name)}${link(at(s, r.number), esc(text))}<span class="ref">${pr ? `PR ${r.number}` : `#${r.number}`}</span></div>`;
+}
+
+function panel(s: Status, open: Open, now: Date): string {
+  const d = open.detail;
+  const gh = (n: number) => (s.repo ? `https://github.com/${s.repo}/issues/${n}` : null);
+  if (!d) {
+    // Opened before its Detail exists (or already closed): the row's own facts, and GitHub one icon away.
+    const r = rowOf(s, open.number);
+    const url = r?.url ?? gh(open.number);
+    return (
+      `<div class="ps-panel">` +
+      panelHead(s, r?.title ?? `#${open.number}`, act(url, "external", `Open ${r ? ref(r) : `#${open.number}`} on GitHub`), r ? itemMeta(r, s, now) : `<span class="ref">#${open.number}</span>`) +
+      `<p class="pn-note">${icon("info")}No detail is stored for this one${r ? " yet; the next event on it writes one" : ". It may be closed"}.</p></div>`
+    );
+  }
+  if (d.kind === "epic") {
+    const subs = d.subs ?? [];
+    const by = (k: string) => subs.filter((x) => x.state === k);
+    const [prog, todo, done] = [by("in progress"), by("to do"), by("done")];
+    const list = (title: string, xs: typeof subs) =>
+      xs.length ? sh(title, String(xs.length)) + xs.map((x) => refRow(s, x.state === "done" ? "check" : "issue", "", x)).join("") : "";
+    return (
+      `<div class="ps-panel">` +
+      panelHead(s, d.title, act(d.url, "external", `Open #${d.number} on GitHub`),
+        `${icon("flag")}<span class="ref">#${d.number}</span>· ${done.length} of ${subs.length} done · ${prog.length} in progress`) +
+      `<div class="epic">${epicBar(done.length, prog.length, todo.length)}</div>` +
+      list("In progress", prog) + list("To do", todo) + list("Done", done) +
+      `</div>`
+    );
+  }
+  const a = d.action ? ACTION[d.action] : null;
+  const acts =
+    (a ? act(d.url, a.icon, `${a.verb} ${ref(d)}`, "act need") : "") +
+    act(d.url, "external", `Open ${ref(d)} on GitHub`) +
+    act(d.thread ?? null, "claude", "Open the Claude thread");
+  let out = `<div class="ps-panel">` + panelHead(s, d.title, acts, itemMeta(d, s, now));
+  const checks = d.checks ?? [];
+  if (checks.length) {
+    const red = checks.filter((c) => c.state === "fail").length;
+    const running = checks.filter((c) => c.state === "run").length;
+    const count = red ? `${red} of ${checks.length} red` : running ? `${running} of ${checks.length} running` : `all ${checks.length} green`;
+    const mark = { pass: "check", fail: "close", run: "running" } as const;
+    out += sh("Checks", count) + checks.map((c) =>
+      `<div class="ck ${c.state}">${icon(mark[c.state])}${esc(c.name)}<span class="d">${c.state === "run" || !c.at ? "running" : esc(ago(c.at, now))}</span></div>`).join("");
+  }
+  if (d.size) {
+    out += `<div class="size"><span><b>${d.size.files}</b> ${d.size.files === 1 ? "file" : "files"}</span><span><b>+${d.size.added}</b> added</span><span><b>−${d.size.removed}</b> removed</span></div>`;
+  }
+  const said = d.comments ?? [];
+  if (said.length) {
+    out += sh("Latest", `${said.length} of ${d.comments_total ?? said.length}`) + said.map((c) =>
+      `<div class="cmt">${whoMark(c.who, s)}<span class="hd"><b>${esc(s.people[c.who] ?? c.who)}</b>· ${esc(ago(c.at, now))}</span>` +
+      `<span class="bd">${esc(c.body)}</span></div>`).join("");
+  } else if (d.body) {
+    out += `<p class="sub">${esc(d.body)}</p>`;
+  }
+  const links =
+    (d.closes ?? []).map((r) => refRow(s, "issue", "Closes", r)).join("") +
+    (d.mentioned_by ?? []).map((r) => refRow(s, "pr", "Mentioned by", r, true)).join("") +
+    (d.epic ? refRow(s, "flag", "Epic", d.epic) : "");
+  if (links) out += sh("Links") + links;
+  return out + `</div>`;
 }
 
 export function renderEmpty(repo?: string): string {
