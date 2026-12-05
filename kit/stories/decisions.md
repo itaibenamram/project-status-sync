@@ -10,3 +10,5 @@ The status-sync story was drawn in Sunup as flow 23 (decisions D-92 and D-94 to 
 | D-4 | Itai creates a fine-grained `MERGE_TOKEN` when auto-merge is built | 2026-12-03 | flow-status-sync |
 | D-5 | Work is quiet after 24 hours with no commit, comment or CI run | 2026-12-03 | flow-status-sync |
 | D-6 | Refreshes run on the home runners and fall back to GitHub's | 2026-12-03 | flow-status-sync |
+| D-7 | One story covers the detail panel, Claude's asks and the owner's answers | 2026-12-05 | flow-status-detail |
+| D-8 | v2 stays event driven and agent native, and must be more token efficient for an agent than running git or gh commands | 2026-12-05 | flow-status-detail |

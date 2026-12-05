@@ -20,7 +20,7 @@ version: 1
 ---
 ## Story
 
-As an owner, I want to tap any row and see what it is about right on the page: its checks, its size, the latest comments and where it links, with GitHub one icon away instead of the default. When a Claude thread needs me, I want its question on the page as a row I can answer with one tap, and my answer to reach that thread without me finding the PR.
+As an owner, I want to tap any row and see what it is about right on the page: its checks, its size, the latest comments and where it links, with GitHub one icon away instead of the default. When a Claude thread needs me, I want its question on the page as a row I can answer with one tap, and my answer to reach that thread without me finding the PR. It stays event driven, and an agent gets the same detail for fewer tokens than running git or gh itself.
 
 ## Screens
 
@@ -31,8 +31,8 @@ Starts from: Status page › any row
 1. **A row opens its detail.** Desktop: a 480 px panel on the right, the list still in view and the open row marked in ink. Phone: a full-screen sheet with a back arrow. The address is `/<owner>/<repo>/<number>`, so back closes it and the link can be shared. No JavaScript. (H2.1)
 2. **A PR's detail.** The head: title, number, who has it next (their mark), its state icon, its one cobalt action, and icons to open it on GitHub and to open its Claude thread. Then its checks, one row each with a pass, fail or running icon, and its size: files changed and lines added and removed. (H2.2, H2.3)
 3. **The conversation and links.** The last 5 comments, each with the speaker's mark and age; long ones fold to 6 lines; the status relay and CI bots are left out. Then the issue it closes, the open PRs that mention an issue, and its epic. An epic's detail lists its sub-issues with their state. (H2.4, H2.5)
-4. **Agents read the same.** `/<owner>/<repo>/<number>.txt` gives the detail as about 200 tokens of text. (H2.6)
-5. **Claude asks.** A thread posts a comment with the `status:ask` marker and up to 4 `- [ ]` options on its PR. It shows as a needs-you row with the answer icon and the question as its title; its panel shows the question, the options as chips and a one-line text box. (H2.7)
+4. **Agents read the same, for less.** `status-sync --repo o/r --item <number> --text` (one GraphQL call, straight from GitHub) and the page's `/<owner>/<repo>/<number>.txt` give the detail in at most 300 tokens. The same facts through `gh` (the PR, its comments, its check runs) cost about 9,500 tokens raw, or about 700 filtered with `--jq` over three calls (measured on PR 8). Nothing here polls: every Detail is rewritten by the GitHub event that changed it. (H2.6)
+5. **Claude asks.** A thread posts a comment with the `status:ask` marker and up to 4 `- [ ]` options on its PR. It shows as a needs-you row with the answer icon and the question as its title; its panel shows the question, the options as chips and a one-line text box. Asking costs the thread one comment and no reads; it then ends its turn and waits for the PR event, never polling. (H2.7)
 6. **You answer.** A tap on an option, or a typed line and send, posts a comment as you on the same PR (or issue), quoting the question and carrying a hidden `status:page` marker. The thread watching that PR wakes with it. The row leaves Needs you, and the answer shows in the conversation. (H2.8, H2.9)
 7. **When the page can't post.** With no reply token, or for a viewer who isn't the owner, the panel has no answer box: the owner sees one line linking the token; anyone else sees nothing to tap, and a post from them is refused. (H2.10)
 
@@ -75,8 +75,12 @@ Starts from: Status page › any row
 - Claude threads keep subscribing to their own PRs, so a PR comment wakes them within seconds.
 - `MERGE_TOKEN` is a fine-grained token of the owner's; with issues write added it can comment as the owner.
 - The 10 comments the read already fetches per item are enough for the panel's 5.
+- 300 tokens is counted as characters divided by 4 on the test fixture's largest item.
 
 ## Decided
+
+- D-7 One story covers the detail panel, Claude's asks and the owner's answers. (Itai, 2026-12-05)
+- D-8 v2 stays event driven and agent native, and must be more token efficient for an agent than running git or gh commands. (Itai, 2026-12-05)
 
 ## Open
 
