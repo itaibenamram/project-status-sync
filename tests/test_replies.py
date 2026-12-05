@@ -117,6 +117,12 @@ def test_an_ask_and_a_page_answer_are_relayed_to_no_one():
     assert replies.plan("issue_comment", event("itaibenamram", body=answer, labels=()), S) is None
 
 
+# H3.5
+def test_a_line_for_one_agent_is_relayed_to_no_pr():
+    line = "For Sunny:\nUse the bank's date.\n<!-- status:page -->"
+    assert replies.plan("issue_comment", event("itaibenamram", body=line, labels=()), S) is None
+
+
 def test_with_no_open_pr_nothing_is_posted_and_the_page_shows_it(gh):
     FakeGitHub.state["timeline"] = [{"event": "labeled"}]
     done = replies.carry_out(replies.plan("issue_comment", event("sunny-sunup-finance"), S), gh)

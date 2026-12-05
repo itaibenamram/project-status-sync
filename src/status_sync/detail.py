@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 
-from .asks import open_ask
+from .asks import addressed, open_ask, without_for
 from .derive import _comments, _name
 from .settings import Settings
 
@@ -36,6 +36,23 @@ def _body(item: dict, s: Settings) -> str:
     lines = [ln for ln in _clean(item.get("body", ""), s).splitlines() if not ln.startswith("_Requested by ")]
     text = "\n".join(lines).strip()
     return text if len(text) <= BODY_LIMIT else text[: BODY_LIMIT - 1].rstrip() + "…"
+
+
+def _comment(c: dict, s: Settings) -> dict:
+    """A comment for the panel. One the owner sent from the page says who it was for (flow 3, H3.7)."""
+    to = addressed(c["body"], s) if c["who"] == "you" else None
+    body = _clean(without_for(c["body"]) if to and to != "claude" else c["body"], s)[:COMMENT_LIMIT]
+    out = {"who": c["who"], "at": c["created_at"], "body": body}
+    if to:
+        out["to"] = to
+    return out
+
+
+def _reach(d: dict, s: Settings) -> list[str]:
+    """The agents a line from the page can go to, whoever has the item first (flow 3, H3.2): Claude through
+    the PR (an issue's newest open PR that mentions it), an agent through its webhook."""
+    keys = (["claude"] if d["kind"] == "pr" or d.get("mentioned_by") else []) + [a.key for a in s.agents if a.webhook]
+    return sorted(keys, key=lambda k: k != d.get("waiting_on"))
 
 
 def _mentions(pull: dict) -> set[int]:
@@ -67,7 +84,7 @@ def details(facts: dict, status: dict, s: Settings) -> dict[int, dict]:
             "title": item["title"],  # the item's own title; an ask's question is in `ask`
             "epic": ref(row["epic"]) if row.get("epic") else None,
             "body": _body(item, s),
-            "comments": [{"who": c["who"], "at": c["created_at"], "body": _clean(c["body"], s)[:COMMENT_LIMIT]} for c in spoken[:COMMENTS]],
+            "comments": [_comment(c, s) for c in spoken[:COMMENTS]],
             "comments_total": len(spoken),
         }
         if row.get("action"):
@@ -82,8 +99,29 @@ def details(facts: dict, status: dict, s: Settings) -> dict[int, dict]:
             d["thread"] = m.group(1) if m else None
         else:
             d["mentioned_by"] = [ref(p["number"]) for p in pulls.values() if n in _mentions(p)]
+        d["reach"] = _reach(d, s)
+        if kind != "pr" and d["mentioned_by"]:
+            d["claude_pr"] = max(x["number"] for x in d["mentioned_by"])
         d["text"] = text(d, s)
         out[n] = d
+
+    # A PR merged this week opens in the panel too: what it was, its checks, its size and what was said.
+    done = {p["number"]: p for p in facts.get("merged_pulls", [])}
+    for m in status["merged"]["week"]:
+        item = done.get(m["number"])
+        if not item or m["number"] in out:
+            continue
+        spoken = sorted(_comments(item, s), key=lambda c: c["created_at"], reverse=True)
+        thread = _THREAD.search(item.get("body", ""))
+        d = {
+            "v": DETAIL_VERSION, "kind": "pr", "number": m["number"], "url": m.get("url"), "title": item["title"],
+            "state": "merged", "since": m["merged_at"], "epic": None, "body": _body(item, s),
+            "comments": [_comment(c, s) for c in spoken[:COMMENTS]], "comments_total": len(spoken),
+            "checks": item.get("check_runs", []), "size": item.get("size"),
+            "closes": [ref(x) for x in item.get("closes", [])], "thread": thread.group(1) if thread else None,
+        }
+        d["text"] = text(d, s)
+        out[m["number"]] = d
 
     in_pr = {x for p in pulls.values() for x in p.get("closes", [])}
     for n, e in epics.items():
@@ -116,7 +154,10 @@ def text(d: dict, s: Settings) -> str:
         return _fit(lines, [])
     name = "PR" if d["kind"] == "pr" else "issue"
     head = f"{name} {'' if d['kind'] == 'pr' else '#'}{d['number']} {d['title']}"
-    facts = [f"next: {_name(d['waiting_on'], s).lower()}", d["state"], f"since {_t(d['since'])}"]
+    if d.get("state") == "merged":
+        facts = [f"merged {_t(d['since'])}"]
+    else:
+        facts = [f"next: {_name(d['waiting_on'], s).lower()}", d["state"], f"since {_t(d['since'])}"]
     if d.get("action"):
         facts.insert(1, f"needs you to {d['action']}")
     if d.get("epic"):

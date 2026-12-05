@@ -19,3 +19,4 @@ The status-sync story was drawn in Sunup as flow 23 (decisions D-92 and D-94 to 
 | D-13 | A relayed issue reply goes to one PR, the newest open one that mentions the issue; this may be improved later | 2026-12-05 | flow-status-detail |
 | D-14 | A message for Grok or Sunny keeps a record comment that opens with For <agent>:, also on a PR a Claude thread watches; that thread stops at the first line | 2026-12-05 | flow-tell-agent |
 | D-15 | From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue | 2026-12-05 | flow-tell-agent |
+| D-16 | The Tell row shows one mark, whoever has the item; it opens a menu of every agent the item can reach, and a line that starts with @name picks that agent too | 2026-12-05 | flow-tell-agent |

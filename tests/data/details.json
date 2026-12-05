@@ -18,7 +18,10 @@
     "comments_total": 0,
     "action": "decide",
     "mentioned_by": [],
-    "text": "issue #131 Keep or drop the idea: US estate tax\nnext: you \u00b7 needs you to decide \u00b7 quiet \u00b7 since 12-02 10:00 \u00b7 epic #32\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #131 Keep or drop the idea: US estate tax\nnext: you · needs you to decide · quiet · since 12-02 10:00 · epic #32\n"
   },
   "189": {
     "v": 1,
@@ -51,7 +54,11 @@
       }
     ],
     "thread": null,
-    "text": "PR 189 Share grants export\nnext: you \u00b7 needs you to merge \u00b7 moving \u00b7 since 12-03 12:20 \u00b7 epic #32 \u00b7 closes #170\nsize: 0 files +0 -0\n"
+    "reach": [
+      "claude",
+      "sunny"
+    ],
+    "text": "PR 189 Share grants export\nnext: you · needs you to merge · moving · since 12-03 12:20 · epic #32 · closes #170\nsize: 0 files +0 -0\n"
   },
   "174": {
     "v": 1,
@@ -84,7 +91,11 @@
       }
     ],
     "thread": null,
-    "text": "PR 174 Story: sort movements yourself\nnext: you \u00b7 needs you to approve \u00b7 moving \u00b7 since 12-03 13:42 \u00b7 epic #58 \u00b7 closes #169\nsize: 0 files +0 -0\n"
+    "reach": [
+      "claude",
+      "sunny"
+    ],
+    "text": "PR 174 Story: sort movements yourself\nnext: you · needs you to approve · moving · since 12-03 13:42 · epic #58 · closes #169\nsize: 0 files +0 -0\n"
   },
   "188": {
     "v": 1,
@@ -126,7 +137,7 @@
     "comments_total": 4,
     "checks": [
       {
-        "name": "test \u00b7 android",
+        "name": "test · android",
         "state": "fail",
         "at": "2026-12-03T14:20:00Z"
       },
@@ -158,7 +169,11 @@
       }
     ],
     "thread": "https://claude.ai/code/project/chan_01?thread=cmsg_02",
-    "text": "PR 188 See what you spent at the same place before\nnext: claude \u00b7 fixing \u00b7 since 12-03 14:04 \u00b7 epic #58 \u00b7 closes #169\nthread: https://claude.ai/code/project/chan_01?thread=cmsg_02\nchecks: FAIL test \u00b7 android | ok lint | ok kit | running deploy preview\nsize: 6 files +214 -38\nclaude 12-03 14:04: Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.\nsunny 12-03 13:20: Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sun\u2026\nyou 12-03 11:20: Use the bank's own date, not the posting date.\n"
+    "reach": [
+      "claude",
+      "sunny"
+    ],
+    "text": "PR 188 See what you spent at the same place before\nnext: claude · fixing · since 12-03 14:04 · epic #58 · closes #169\nthread: https://claude.ai/code/project/chan_01?thread=cmsg_02\nchecks: FAIL test · android | ok lint | ok kit | running deploy preview\nsize: 6 files +214 -38\nclaude 12-03 14:04: Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.\nsunny 12-03 13:20: Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sun…\nyou 12-03 11:20: Use the bank's own date, not the posting date.\n"
   },
   "39": {
     "v": 1,
@@ -184,7 +199,10 @@
     ],
     "comments_total": 1,
     "mentioned_by": [],
-    "text": "issue #39 Weekly review panel\nnext: claude \u00b7 quiet \u00b7 since 12-01 10:00 \u00b7 epic #32\nclaude 12-01 10:00: Started on the panel.\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #39 Weekly review panel\nnext: claude · quiet · since 12-01 10:00 · epic #32\nclaude 12-01 10:00: Started on the panel.\n"
   },
   "142": {
     "v": 1,
@@ -210,7 +228,10 @@
     ],
     "comments_total": 1,
     "mentioned_by": [],
-    "text": "issue #142 Sunny's own sign-in, part 2\nnext: sunny \u00b7 quiet \u00b7 since 12-02 12:00 \u00b7 epic #58\nclaude 12-02 12:00: Asked Sunny to try the new sign-in.\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #142 Sunny's own sign-in, part 2\nnext: sunny · quiet · since 12-02 12:00 · epic #58\nclaude 12-02 12:00: Asked Sunny to try the new sign-in.\n"
   },
   "184": {
     "v": 1,
@@ -242,7 +263,11 @@
       }
     ],
     "thread": null,
-    "text": "PR 184 Sort movements, part 1b\nnext: claude \u00b7 running \u00b7 since 12-03 14:16 \u00b7 epic #58 \u00b7 closes #171\nsize: 0 files +0 -0\n"
+    "reach": [
+      "claude",
+      "sunny"
+    ],
+    "text": "PR 184 Sort movements, part 1b\nnext: claude · running · since 12-03 14:16 · epic #58 · closes #171\nsize: 0 files +0 -0\n"
   },
   "190": {
     "v": 1,
@@ -274,7 +299,11 @@
       }
     ],
     "thread": null,
-    "text": "PR 190 Share grants: the export's average price\nnext: claude \u00b7 ready \u00b7 since 12-03 14:02 \u00b7 epic #32 \u00b7 closes #172\nsize: 0 files +0 -0\n"
+    "reach": [
+      "claude",
+      "sunny"
+    ],
+    "text": "PR 190 Share grants: the export's average price\nnext: claude · ready · since 12-03 14:02 · epic #32 · closes #172\nsize: 0 files +0 -0\n"
   },
   "150": {
     "v": 1,
@@ -305,7 +334,10 @@
     ],
     "comments_total": 2,
     "mentioned_by": [],
-    "text": "issue #150 Phone purchases capture\nnext: claude \u00b7 moving \u00b7 since 12-03 14:00 \u00b7 epic #58\nyou 12-03 14:00: Go with the second option.\nclaude 12-03 09:30: Plan posted.\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #150 Phone purchases capture\nnext: claude · moving · since 12-03 14:00 · epic #58\nyou 12-03 14:00: Go with the second option.\nclaude 12-03 09:30: Plan posted.\n"
   },
   "168": {
     "v": 1,
@@ -336,7 +368,10 @@
     ],
     "comments_total": 2,
     "mentioned_by": [],
-    "text": "issue #168 Transfer to your own Excellence account\nnext: claude \u00b7 moving \u00b7 since 12-03 13:57 \u00b7 epic #32\nsunny 12-03 13:57: Looks right to me.\nclaude 12-03 10:00: Drafted the transfer screen.\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #168 Transfer to your own Excellence account\nnext: claude · moving · since 12-03 13:57 · epic #32\nsunny 12-03 13:57: Looks right to me.\nclaude 12-03 10:00: Drafted the transfer screen.\n"
   },
   "176": {
     "v": 1,
@@ -361,7 +396,12 @@
         "title": "See what you spent at the same place before"
       }
     ],
-    "text": "issue #176 27 Cal bank payments match no statement\nnext: sunny \u00b7 moving \u00b7 since 12-03 13:20 \u00b7 epic #58 \u00b7 PRs 188\n"
+    "reach": [
+      "sunny",
+      "claude"
+    ],
+    "claude_pr": 188,
+    "text": "issue #176 27 Cal bank payments match no statement\nnext: sunny · moving · since 12-03 13:20 · epic #58 · PRs 188\n"
   },
   "123": {
     "v": 1,
@@ -387,7 +427,54 @@
     ],
     "comments_total": 1,
     "mentioned_by": [],
-    "text": "issue #123 Say when unsorted investments hide a suggestion\nnext: grok \u00b7 moving \u00b7 since 12-03 11:20 \u00b7 epic #32\nclaude 12-03 11:20: Grok, which suggestions does this hide?\n"
+    "reach": [
+      "sunny"
+    ],
+    "text": "issue #123 Say when unsorted investments hide a suggestion\nnext: grok · moving · since 12-03 11:20 · epic #32\nclaude 12-03 11:20: Grok, which suggestions does this hide?\n"
+  },
+  "183": {
+    "v": 1,
+    "kind": "pr",
+    "number": 183,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/183",
+    "title": "Spending categories compare months",
+    "state": "merged",
+    "since": "2026-12-03T14:20:00Z",
+    "epic": null,
+    "body": "Compares each spending category with the month before.\n\nCloses #160",
+    "comments": [
+      {
+        "who": "claude",
+        "at": "2026-12-03T13:50:00Z",
+        "body": "Rebased on main; the chart test is green again."
+      }
+    ],
+    "comments_total": 1,
+    "checks": [
+      {
+        "name": "test · android",
+        "state": "pass",
+        "at": "2026-12-03T14:05:00Z"
+      },
+      {
+        "name": "lint",
+        "state": "pass",
+        "at": "2026-12-03T14:01:00Z"
+      }
+    ],
+    "size": {
+      "files": 9,
+      "added": 310,
+      "removed": 44
+    },
+    "closes": [
+      {
+        "number": 160,
+        "title": null
+      }
+    ],
+    "thread": null,
+    "text": "PR 183 Spending categories compare months\nmerged 12-03 14:20 · closes #160\nchecks: ok test · android | ok lint\nsize: 9 files +310 -44\nclaude 12-03 13:50: Rebased on main; the chart test is green again.\n"
   },
   "58": {
     "v": 1,

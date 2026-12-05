@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="3.2">
-<title>Project status design kit · v3.2</title>
+<meta name="kit:version" content="3.3">
+<title>Project status design kit · v3.3</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -414,14 +414,52 @@ a:hover { text-decoration: underline; }
 .choice.sent .k { background: var(--ink); color: var(--bg); }
 .choice.off { opacity: .45; }
 .ask.done { border-color: var(--line2); }
-/* Tell row (kit v3.2, flow 3): one line to one agent. The marks are a one-of choice; the picked one is in ink. */
+/* Tell row (kit v3.3, flow 3): one line to one agent. The marks are a one-of choice; the picked one is in ink. */
 .tell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 16px; padding: 6px 6px 6px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); }
 .tell:focus-within { border-color: var(--ink); }
-.tell .to { display: inline-flex; gap: 4px; }
-.tell .to .who { opacity: .45; cursor: pointer; }
-.tell .to .who.on { opacity: 1; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.tell .to { position: relative; display: inline-flex; align-items: center; }
+.tell .to summary, .tell .to .pick { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; list-style: none; color: var(--mute); border-radius: 14px; }
+.tell .to summary::-webkit-details-marker { display: none; }
+.tell .to summary .who { display: none; }
+.tell .to .who { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.tell .menu { position: absolute; bottom: calc(100% + 12px); left: -6px; z-index: 5; min-width: 200px; max-height: 264px; overflow: auto; }
+.tell .menu .mi { cursor: pointer; font-size: var(--fs-sm); }
+.tell .menu .mi input { position: absolute; opacity: 0; pointer-events: none; }
+.tell .menu .mi .who { border-color: var(--line); box-shadow: none; color: var(--ink2); }
+.tell .menu .mi.hi { font-weight: 600; }
+.tell .menu .mi:has(input:checked) { background: var(--sunk); color: var(--ink); font-weight: 600; }
+.tell .menu .mi:has(input:focus-visible) { outline: 2px solid var(--ink); }
+.tell .menu .mi .hint { margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--mute); }
+/* The one mark shown is the picked agent's: the nth mark for the nth menu row, with no script (up to 24 agents). */
+.tell .to:has(.mi:nth-child(1) input:checked) summary .who:nth-child(1) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(2) input:checked) summary .who:nth-child(2) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(3) input:checked) summary .who:nth-child(3) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(4) input:checked) summary .who:nth-child(4) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(5) input:checked) summary .who:nth-child(5) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(6) input:checked) summary .who:nth-child(6) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(7) input:checked) summary .who:nth-child(7) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(8) input:checked) summary .who:nth-child(8) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(9) input:checked) summary .who:nth-child(9) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(10) input:checked) summary .who:nth-child(10) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(11) input:checked) summary .who:nth-child(11) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(12) input:checked) summary .who:nth-child(12) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(13) input:checked) summary .who:nth-child(13) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(14) input:checked) summary .who:nth-child(14) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(15) input:checked) summary .who:nth-child(15) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(16) input:checked) summary .who:nth-child(16) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(17) input:checked) summary .who:nth-child(17) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(18) input:checked) summary .who:nth-child(18) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(19) input:checked) summary .who:nth-child(19) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(20) input:checked) summary .who:nth-child(20) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(21) input:checked) summary .who:nth-child(21) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(22) input:checked) summary .who:nth-child(22) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(23) input:checked) summary .who:nth-child(23) { display: inline-grid; }
+.tell .to:has(.mi:nth-child(24) input:checked) summary .who:nth-child(24) { display: inline-grid; }
 .tell .l { font-size: var(--fs-sm); color: var(--mute); min-width: 0; }
 .tell .l.typed { color: var(--ink); }
+.tell input.l { font: inherit; font-size: var(--fs-sm); color: var(--ink); background: none; border: 0; outline: 0; padding: 4px 0; }
+form.tell { margin-bottom: 0; }
+figure > .tell { margin-top: 150px; } /* the kit's figure: room for the open menu above the row */
 .cmt .hd .to { display: inline-flex; align-items: center; gap: 4px; }
 .cmt .hd .to .i { width: 12px; height: 12px; }
 .cmt .hd .to .who { width: 18px; height: 18px; }
@@ -526,7 +564,7 @@ a.act, a.more, a.brand { text-decoration: none; }
 </svg>
 
 <div class="kit-bar">
-  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.2 · responsive</span>
+  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.3 · responsive</span>
   <nav>
     <a href="#foundations">Foundations</a>
     <a href="#controls">Controls</a>
@@ -546,7 +584,7 @@ a.act, a.more, a.brand { text-decoration: none; }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#needs-you">Needs you</a><a class="chip line" href="#who">Who has it</a><a class="chip line" href="#work">The work</a><a class="chip line" href="#getting-there">Getting there</a><a class="chip line" href="#tables">Tables</a><a class="chip line" href="#charts">Charts</a><a class="chip line" href="#detail">Detail</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#frames">Frames</a></nav>
-  <h1>Project status design kit · v3.2</h1>
+  <h1>Project status design kit · v3.3</h1>
   <p class="lede">A quiet, dense instrument panel. The page is ink and greys, and the only colour that speaks is cobalt, which always means "this needs you". Red is for Fixing, amber for Quiet, and green only for checks that passed. Icons carry the actions and states, so a row reads at a glance. Inter at 13px on desktop and 15px on the phone, tabular numbers for every count and time, soft 12px corners and pill tags. One token set follows the system light or dark theme. Version 3.0 replaces the Sunup kit this repo started from; it keeps Sunup's layout rules (answer first, the page as the canvas, mark the exception).</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -750,9 +788,9 @@ a.act, a.more, a.brand { text-decoration: none; }
       <figcaption><b>An ask reads like Claude&#x27;s own questions and is outlined in cobalt because it needs you.</b> One numbered row per option: its label in bold, what it means underneath, the recommended one marked and first, and a last row, Something else, to type an answer. A tap on a row sends it. Once answered, the chosen row takes an ink outline and a check, the others grey out, and the outline goes grey.</figcaption>
     </figure>
     <figure class="surface pad">
-      <div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Claude…</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i"><use href="#i-send"/></svg></span></div>
+      <div class="tell"><span class="to"><span class="pick" role="button" aria-label="For Sunny" title="For Sunny"><span class="who" aria-label="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><svg class="i sm"><use href="#i-down"/></svg></span><div class="menu" role="menu"><span class="mi hi" role="menuitemradio" aria-checked="true"><span class="who"><svg class="i"><use href="#i-sun"/></svg></span><span>Sunny</span><span class="hint">has it</span></span><span class="mi" role="menuitemradio" aria-checked="false"><span class="who"><svg class="i"><use href="#i-claude"/></svg></span><span>Claude</span></span><span class="mi" role="menuitemradio" aria-checked="false"><span class="who"><svg class="i"><use href="#i-sparkles"/></svg></span><span>Grok</span></span></div></span><span class="l">Write a line, or @name…</span><span class="act" role="button" aria-label="Send" title="Send"><svg class="i"><use href="#i-send"/></svg></span></div>
       <div class="cmt"><span class="who you" aria-label="You">I</span><span class="hd"><b>You</b><span class="to"><svg class="i"><use href="#i-arrow-right"/></svg><span class="who" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span></span>· 1 min ago</span><span class="bd">Use the bank's date. Claude is changing the matcher in PR 188.</span></div>
-      <figcaption><b>The Tell row sends one line to one agent.</b> <span class="new">new</span> The marks are a one-of choice: the picked one is in ink, the others are dimmed, and the hint names who is picked. The send icon is plain, because cobalt is only for what needs you. A sent message shows who it was for with an arrow and that agent's mark.</figcaption>
+      <figcaption><b>The Tell row sends one line to one agent.</b> <span class="new">new</span> One mark says who it is for, whoever has the item, so the row stays one mark wide with 3 agents or 20. A tap opens a menu above the row: every agent the item can reach, the one who has it first, the picked one filled. The send icon is plain, because cobalt is only for what needs you. A sent message shows who it was for with an arrow and that agent's mark.</figcaption>
     </figure>
   </div>
 

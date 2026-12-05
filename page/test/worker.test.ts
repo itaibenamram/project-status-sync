@@ -209,6 +209,86 @@ describe("answering an ask", () => {
     expect(await (await get(`/${REPO}/184`, await token({ email: OWNER }))).text()).toContain("webhook wasn't reached");
   });
 
+  // Flow 3: one line to one agent.
+  const HOOK_LINES = "sunny https://bots.example.com/r/sunny k-sunny\ngrok https://bots.example.com/r/grok k-grok";
+  const tellPath = (n: number) => ({ path: `/${REPO}/${n}/tell`, env: { [HOOKS]: HOOK_LINES } });
+  const reachable = async (n: number, extra: Record<string, unknown>) =>
+    e().STATUS.put(`detail:${REPO}#${n}`, JSON.stringify({ ...(details as Record<string, Record<string, unknown>>)[String(n)], ...extra }));
+
+  it("tells Claude with one comment on the PR, and nothing else (H3.3)", async () => {
+    await reachable(184, { reach: ["claude", "sunny", "grok"] });
+    const r = await post({ to: "claude", text: " Match the weekend payments too. " }, tellPath(184));
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`https://status.example.com/${REPO}/184`);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`https://api.github.com/repos/${REPO}/issues/184/comments`);
+    expect(calls[0].body.body).toBe("Match the weekend payments too.\n<!-- status:page -->");
+  });
+
+  it("tells Claude from an issue on the newest PR that mentions it, naming the issue (H3.3)", async () => {
+    await reachable(176, { reach: ["sunny", "claude"], claude_pr: 188 });
+    expect((await post({ to: "claude", text: "Match the weekend payments too." }, tellPath(176))).status).toBe(303);
+    expect(calls.map((c) => [c.url, c.body.body])).toEqual([
+      [`https://api.github.com/repos/${REPO}/issues/188/comments`, "On #176: Match the weekend payments too.\n<!-- status:page -->"]]);
+  });
+
+  it("tells an agent with one POST to its webhook, then one For comment on the item (H3.4)", async () => {
+    await reachable(176, { reach: ["sunny", "claude"], claude_pr: 188 });
+    expect((await post({ to: "sunny", text: "Use the bank's date." }, tellPath(176))).status).toBe(303);
+    expect(calls.map((c) => c.url)).toEqual(["https://bots.example.com/r/sunny", `https://api.github.com/repos/${REPO}/issues/176/comments`]);
+    expect(calls[0].auth).toBe("Bearer k-sunny");
+    expect(calls[0].body).toEqual({ repo: REPO, item: 176, url: "https://github.com/itaibenamram/Personal-finance/issues/176", message: "Use the bank's date.", from: "owner" });
+    expect(calls[1].body.body).toBe("For Sunny:\nUse the bank's date.\n<!-- status:page -->");
+  });
+
+  it("sends a line that starts with @name to that agent, whatever the menu says (D-16)", async () => {
+    await reachable(176, { reach: ["sunny", "claude", "grok"], claude_pr: 188 });
+    expect((await post({ to: "sunny", text: "@Grok is this one yours?" }, tellPath(176))).status).toBe(303);
+    expect(calls[0].url).toBe("https://bots.example.com/r/grok");
+    expect(calls[0].body.message).toBe("is this one yours?");
+    expect(calls[1].body.body).toBe("For Grok:\nis this one yours?\n<!-- status:page -->");
+    calls = [];
+    const r = await post({ to: "sunny", text: "@nobody hello" }, tellPath(176));
+    expect(r.status).toBe(400);
+    expect(calls).toHaveLength(0);
+    const page = await r.text();
+    expect(page).toContain("No agent is called nobody. Nothing was sent.");
+    expect(page).toContain('value="@nobody hello"');
+  });
+
+  it("posts nothing when the webhook refuses, says so and keeps the line (H3.7)", async () => {
+    await reachable(176, { reach: ["sunny", "claude"], claude_pr: 188 });
+    hook = 500;
+    const r = await post({ to: "sunny", text: "Use the bank's date." }, tellPath(176));
+    expect(r.status).toBe(502);
+    expect(calls.map((c) => c.url)).toEqual(["https://bots.example.com/r/sunny"]);
+    const page = await r.text();
+    expect(page).toContain("Sunny wasn&#x27;t reached, so nothing was sent. Your line is kept.");
+    expect(page).toContain('value="Use the bank&#x27;s date."');
+    expect(page).toMatch(/value="sunny" checked/);
+  });
+
+  it("offers only agents whose webhook the page holds, and refuses the rest (H3.2, H3.7)", async () => {
+    await reachable(176, { reach: ["sunny", "claude", "grok"], claude_pr: 188 });
+    const only = { path: `/${REPO}/176/tell`, env: { [HOOKS]: "sunny https://bots.example.com/r/sunny k-sunny" } };
+    expect((await post({ to: "grok", text: "hello" }, only)).status).toBe(400);
+    expect(calls).toHaveLength(0);
+    expect((await post({ to: "sunny", text: "hello" }, { ...only, email: "viewer@example.com" })).status).toBe(403);
+    expect((await post({ to: "sunny", text: "hello" }, { ...only, origin: "https://evil.example.com" })).status).toBe(403);
+    expect((await post({ to: "sunny", text: "hello" }, { ...only, env: { ...only.env, [SECRET]: "" } })).status).toBe(409);
+    expect((await post({ to: "sunny", text: "  " }, only)).status).toBe(400);
+    expect((await post({ to: "sunny", text: "x".repeat(2001) }, only)).status).toBe(400);
+    await reachable(176, { reach: [] });
+    expect((await post({ to: "sunny", text: "hello" }, only)).status).toBe(409);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("opens an answer to an agent's ask with For <agent>: (H3.6)", async () => {
+    await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify({ ...base, ask: askOf("grok", true) }));
+    await post({ choice: "2" }, { env: { [HOOKS]: HOOK_LINES } });
+    expect(calls[0].body.body).toBe("For Grok:\n> Should the export include closed accounts?\n\n**No**\n<!-- status:page -->");
+  });
+
   it("refuses anyone but the owner, another origin, a missing token and an empty or long answer (H2.10)", async () => {
     expect((await post({ choice: "1" }, { email: "viewer@example.com" })).status).toBe(403);
     expect((await post({ choice: "1" }, { origin: "https://evil.example.com" })).status).toBe(403);

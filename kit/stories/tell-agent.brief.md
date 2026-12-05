@@ -14,20 +14,20 @@ depends_on: [status-detail]
 stores_data: yes
 epic: 1
 issues: [14]
-status: for approval
-prs: []
-version: 1
+status: in development
+prs: [16]
+version: 2
 ---
 ## Story
 
-As an owner, I want to write one line on an item's panel and pick who it is for: Claude, Grok or Sunny. Only that one wakes, with the whole message, and nobody else is disturbed. I don't want mentions or rules to remember: I pick a face and send.
+As an owner, I want to write one line on an item's panel and pick who it is for: Claude, Grok or Sunny. Only that one wakes, with the whole message, and nobody else is disturbed. The row shows one face however many agents there are: I tap it to pick another, or start the line with @ and a name.
 
 ## Screens
 
 Starts from: Status page › any row › its panel
 
-1. **A Tell row closes the panel.** Under the conversation: one line to type in, the marks of the agents this item can reach, and a send icon. No labels beyond the marks. It is there for the owner on every open PR and issue, also when nobody asked anything. (H3.1)
-2. **You pick one.** The marks are a one-of choice, never several. The one who has the item is picked already, so most messages are type and send. An agent this item can't reach isn't shown: Claude needs a PR with a thread on it (on an issue, the newest open PR that mentions it), and Grok or Sunny need a webhook. No JavaScript. (H3.2)
+1. **A Tell row closes the panel.** Under the conversation: one mark that says who the line is for, one line to type in, and a send icon. The mark is whoever has the item. It is there for the owner on every open PR and issue, also when nobody asked anything. (H3.1)
+2. **You pick one, from a menu or with @name.** A tap on the mark opens a menu of every agent the item can reach, whoever has it first; it is a one-of choice and holds 3 agents or 20. A line that starts with @ and a name goes to that agent whatever the menu says. An agent this item can't reach isn't offered: Claude needs a PR with a thread on it (on an issue, the newest open PR that mentions it), and any other agent needs a webhook. No JavaScript. (H3.2)
 3. **Telling Claude.** Send posts one comment as you on the PR, with your line and the hidden `status:page` marker. The thread watching that PR wakes with it. Nothing else is written. From an issue, the comment goes on the PR and names the issue. (H3.3)
 4. **Telling Grok or Sunny.** Send makes one POST to that agent's webhook: repo, item, link and your line. A run starts for that agent only, and it reads nothing else to understand it. The page also leaves one comment on the item so the conversation stays whole, and its first line is `For Grok:` (or Sunny). (H3.4)
 5. **Everyone else stays asleep, or stops at once.** A comment that opens with `For <agent>:` is relayed to no PR. A Claude thread that wakes on one, because it sits on its own PR, stops after the first line: one line in CLAUDE.md, written by setup, tells it to. An answer to Grok's or Sunny's ask gets the same first line. (H3.5, H3.6)
@@ -40,7 +40,7 @@ Starts from: Status page › any row › its panel
 
 ## Code hygiene
 
-- CHANGED `page/src/render.ts`: the Tell row, the picker, the "to" mark in the conversation.
+- CHANGED `page/src/render.ts`: the Tell row, the one mark and its menu, the "to" mark in the conversation.
 - CHANGED `page/src/index.ts`: `POST /<owner>/<repo>/<number>/tell`, with the same owner, origin and length checks as the answer post.
 - CHANGED `page/src/deliver.ts`: a Message to Claude is one comment; to an agent, one webhook POST and one `For <agent>:` comment. An answer to an agent's ask gains the same first line.
 - CHANGED `src/status_sync/detail.py`: a Detail gains `reach`, and a comment gains `to` when it opens with `For <agent>:`.
@@ -59,7 +59,7 @@ Starts from: Status page › any row › its panel
 
 ## Left out
 
-- @mentions typed in the text: the picker is the only way to address someone.
+- @name anywhere but the start of the line, and a list that follows as you type: the page has no script.
 - One message to several agents: send it twice.
 - Telling a person, or anyone not in the settings.
 - Attachments and formatting.
@@ -74,13 +74,15 @@ Starts from: Status page › any row › its panel
 ## Decided
 
 - D-14 A message for Grok or Sunny keeps a record comment that opens with `For <agent>:`, also on a PR a Claude thread watches; that thread stops at the first line. (Itai, 2026-12-05)
+- D-16 The Tell row shows one mark, whoever has the item; it opens a menu of every agent the item can reach, and a line that starts with @name picks that agent too. Still one message to one agent. (Itai, 2026-12-05)
 - D-15 From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue. (Itai, 2026-12-05)
 
 ## Open
 
-- Approve this flow, or mark changes on it.
+- Approved.
 
 ## History
 
 | Version | Date | Status | Why it changed | Issues |
 |---|---|---|---|---|
+| v1 | 2026-12-05 | for approval | "for scale we can't have all 3 icons in the text box, it needs to be one icon, you press it - it opens a menu and the others are selectable (what if there are 10 bots? 20 bots?... ) maybe a "@mention" feature will be useful here.." (Itai) | 14 |

@@ -95,6 +95,15 @@ The page writes only after the owner's tap. To answer, it uses the `merge-token`
 
 An agent that doesn't watch GitHub comments, such as a Grok Bot routine, can get the owner's answer pushed to it. Give it `webhook: true` in the settings, and save the repo secret `AGENT_WEBHOOKS` with one line per agent, `<agent key> <url> <key>`, passed to the Action as `agent-webhooks`. When that agent asked, the page also sends one `POST <url>` with `Authorization: Bearer <key>` and JSON `repo`, `item`, `url`, `question`, `answer`, `meaning`, `from`. A run starts only for an answer meant for that agent, and it needs no read to understand it.
 
+### Telling one agent
+
+For the owner, every open item's panel ends with a Tell row: one mark that says who the line is for (whoever has the item), a line to type in, and a send icon. The mark opens a menu of every agent the item can reach, and a line that starts with `@name` goes to that agent whatever the menu says. One line goes to one agent:
+
+- **Claude**: one comment as the owner on the PR. From an issue, it goes on the newest open PR that mentions the issue and opens with `On #<issue>:`.
+- **An agent with a webhook**: one `POST <url>` with `Authorization: Bearer <key>` and JSON `repo`, `item`, `url`, `message`, `from`, then one comment on the item whose first line is `For <Agent>:`, so the conversation stays whole. If the webhook refuses, nothing is posted.
+
+A comment that opens with `For <Agent>:` is relayed to no PR, and an answer to an agent's ask opens the same way. A Claude thread that wakes on one on its own PR should stop at that first line; `/status-setup` writes that rule into `CLAUDE.md`.
+
 ## Claude Code
 
 This repo is also a Claude Code plugin with one skill, `/status-setup`: it reads a project, writes its settings and workflow, and gives you the token link. Add it with `/plugin marketplace add itaibenamram/project-status-sync`, then `/plugin install project-status@project-status`.

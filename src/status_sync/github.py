@@ -19,6 +19,13 @@ _ITEM = """number title url body createdAt author { login }
       comments(last: 10) { nodes { author { login } body createdAt } }"""
 
 
+_ROLLUP = """statusCheckRollup { state
+          contexts(first: 30) { nodes { __typename
+            ... on CheckRun { name status conclusion completedAt }
+            ... on StatusContext { context state createdAt } } } }"""
+MERGED_DETAILS = 10  # the newest merged PRs open in the panel too, with their checks and conversation
+
+
 def query(s: Settings) -> str:
     epics = "\n".join(
         f"    e{n}: issue(number: {n}) {{ number title url subIssues(first: 100) {{ nodes {{ number state title }} }} }}"
@@ -39,13 +46,16 @@ def query(s: Settings) -> str:
         isDraft mergeStateStatus headRefOid changedFiles additions deletions
         closingIssuesReferences(first: 10) {{ nodes {{ number }} }}
         reviews(last: 10) {{ nodes {{ author {{ login }} body submittedAt }} }}
-        commits(last: 1) {{ nodes {{ commit {{ committedDate statusCheckRollup {{ state
-          contexts(first: 30) {{ nodes {{ __typename
-            ... on CheckRun {{ name status conclusion completedAt }}
-            ... on StatusContext {{ context state createdAt }} }} }} }} }} }} }} }}
+        commits(last: 1) {{ nodes {{ commit {{ committedDate {_ROLLUP} }} }} }} }}
     }}
     merged: pullRequests(states: MERGED, first: 50, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
       nodes {{ number title url mergedAt }}
+    }}
+    mergedLately: pullRequests(states: MERGED, first: {MERGED_DETAILS}, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
+      nodes {{ {_ITEM}
+        mergedAt changedFiles additions deletions
+        closingIssuesReferences(first: 10) {{ nodes {{ number }} }}
+        commits(last: 1) {{ nodes {{ commit {{ committedDate {_ROLLUP} }} }} }} }}
     }}
 {epics}
 {app}
@@ -145,6 +155,18 @@ def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: s
         {"number": m["number"], "title": m["title"], "url": m.get("url"), "merged_at": m["mergedAt"]}
         for m in r["merged"]["nodes"] if m.get("mergedAt")
     ]
+    merged_pulls = []
+    for n in (r.get("mergedLately") or {}).get("nodes", []):
+        if not n.get("mergedAt"):
+            continue
+        commit = (n["commits"]["nodes"] or [{}])[-1].get("commit") or {}
+        merged_pulls.append({
+            **_common(n),
+            "merged_at": n["mergedAt"],
+            "closes": [x["number"] for x in n["closingIssuesReferences"]["nodes"]],
+            "check_runs": _check_runs(commit.get("statusCheckRollup")),
+            "size": {"files": n.get("changedFiles") or 0, "added": n.get("additions") or 0, "removed": n.get("deletions") or 0},
+        })
     return {
         "now": now,
         "event": event,
@@ -152,6 +174,7 @@ def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: s
         "issues": issues,
         "pulls": pulls,
         "merged": merged,
+        "merged_pulls": merged_pulls,
         "epics": epics,
         "app_version_text": (r.get("appVersion") or {}).get("text"),
     }

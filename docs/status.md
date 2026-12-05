@@ -32,3 +32,7 @@ An epic: `kind: epic`, `number`, `title`, `url`, and `subs` (`number`, `title`, 
 Every Detail carries `text`: the same facts in at most 1,200 characters, which is what `status-sync --item <number> --text` prints.
 
 An item with an open ask also carries `ask`: `question`, `options` (`label`, `meaning`, `recommended`; the recommended one first), `who`, `at`, and `webhook` (the asker takes answers by webhook). After the owner answers, `ask` is gone and the answer is the newest comment. The page keeps `answered:<owner>/<repo>#<number>` for an hour so the panel can say Sent before the next refresh.
+
+A Detail also carries `reach`: the agents a line from the page can go to, whoever has the item first (`claude` when the item is a PR or an open PR mentions the issue, then each agent with `webhook: true`). An issue's `claude_pr` is the PR a line for Claude goes to. A comment the owner sent from the page has `to`: the agent its first line names (`For <Agent>:`), else `claude`.
+
+A PR merged in the last week that is among the 10 newest merged also has a Detail, with `state: merged`, `since` (when it merged), its checks, size and conversation, so Merged lately opens in the panel.

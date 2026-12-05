@@ -32,7 +32,7 @@ app_version: { file: <path>, key: <KEY> }
 A line in the repo's `CLAUDE.md` (make the file if there is none), so threads ask through the page instead of guessing or polling:
 
 ```
-To ask the owner something, post one comment on your PR with `<!-- status:ask -->` on its own line, the question on the next line, then up to 4 `- [ ] label (recommended): what it means` options. Then end your turn; the answer arrives as a comment on that PR.
+To ask the owner something, post one comment on your PR with `<!-- status:ask -->` on its own line, the question on the next line, then up to 4 `- [ ] label (recommended): what it means` options. Then end your turn; the answer arrives as a comment on that PR. A PR comment that opens with `For <name>:` and another agent's name isn't for you: end your turn without replying.
 ```
 
 `.github/workflows/status-sync.yml`: copy it from the README's "Use it" step 2, with the CI workflow's name filled in. If there is no CI workflow, drop `workflow_run`.

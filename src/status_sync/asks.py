@@ -23,6 +23,25 @@ PAGE_MARK = "<!-- status:page -->"
 MAX_OPTIONS = 4
 _OPTION = re.compile(r"^\s*[-*]\s*\[[ xX]?\]\s*(.+?)\s*$")
 _REC = re.compile(r"\s*\(recommended\)\s*", re.I)
+_FOR = re.compile(r"\A\s*For ([^:\n]{1,40}):[ \t]*(?:\n|\Z)")
+
+
+def addressed(body: str, s: Settings) -> str | None:
+    """Who a comment the page posted is for (flow 3, H3.4): the agent its first line names, "For <Agent>:",
+    else Claude. None for a comment the page didn't post."""
+    if PAGE_MARK not in (body or ""):
+        return None
+    m = _FOR.match(body)
+    if not m:
+        return "claude"
+    name = m.group(1).strip().lower()
+    agent = next((a for a in s.agents if name in (a.name.lower(), a.key.lower())), None)
+    return agent.key if agent else "claude" if name == "claude" else None
+
+
+def without_for(body: str) -> str:
+    """The message under the "For <Agent>:" line."""
+    return _FOR.sub("", body or "", count=1)
 
 
 def parse(body: str) -> dict | None:
@@ -51,6 +70,9 @@ def open_ask(comments: list[dict], s: Settings) -> dict | None:
     found = None
     for c in comments:
         if c["who"] == "you":
+            to = addressed(c.get("body", ""), s)
+            if found and to and to != found["who"]:
+                continue  # a line the owner sent someone else from the page (flow 3) answers nothing
             found = None  # the owner spoke after it: answered
         elif c["who"] != "other" and (ask := parse(c.get("body", ""))):
             agent = next((a for a in s.agents if a.key == c["who"]), None)
