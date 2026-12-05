@@ -430,6 +430,12 @@ a:hover { text-decoration: underline; }
 .lnk a { color: inherit; text-decoration: none; }
 .lnk a:hover { text-decoration: underline; }
 .cmt .bd { white-space: pre-line; }
+.md { white-space: pre-line; overflow-wrap: anywhere; }
+.md b { font-weight: 600; color: var(--ink); }
+.md code { font-family: var(--mono); font-size: .92em; background: var(--sunk); border-radius: 4px; padding: 1px 4px; }
+.md a { color: inherit; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 2px; }
+.md a:hover { text-decoration-color: currentColor; }
+.md q { quotes: none; color: var(--mute); border-left: 2px solid var(--line2); padding-left: 8px; }
 /* The live ask: each option is a button in a form, and Something else is a one-line form of its own; no script. */
 button.choice { font: inherit; text-align: left; width: 100%; color: inherit; }
 form.choices { margin: 0; }

@@ -8,13 +8,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="brief">
 <meta name="kit:preset" content="blueprint">
-<meta name="kit:status" content="for approval">
+<meta name="kit:status" content="approved">
 <meta name="kit:version" content="1">
 <meta name="kit:epic" content="1">
 <meta name="kit:issues" content="14">
 <meta name="kit:screens" content="6">
 <meta name="kit:checks" content="7">
-<meta name="kit:open" content="2">
+<meta name="kit:open" content="0">
 <title>Brief · Tell one agent something from the page</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
@@ -433,6 +433,12 @@ a:hover { text-decoration: underline; }
 .lnk a { color: inherit; text-decoration: none; }
 .lnk a:hover { text-decoration: underline; }
 .cmt .bd { white-space: pre-line; }
+.md { white-space: pre-line; overflow-wrap: anywhere; }
+.md b { font-weight: 600; color: var(--ink); }
+.md code { font-family: var(--mono); font-size: .92em; background: var(--sunk); border-radius: 4px; padding: 1px 4px; }
+.md a { color: inherit; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 2px; }
+.md a:hover { text-decoration-color: currentColor; }
+.md q { quotes: none; color: var(--mute); border-left: 2px solid var(--line2); padding-left: 8px; }
 /* The live ask: each option is a button in a form, and Something else is a one-line form of its own; no script. */
 button.choice { font: inherit; text-align: left; width: 100%; color: inherit; }
 form.choices { margin: 0; }
@@ -520,8 +526,8 @@ a.act, a.more, a.brand { text-decoration: none; }
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <div class="flow-head"><h1>Tell one agent something from the page</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip warn">for approval · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/14" target="_blank" rel="noopener">#14</a></span></div>
-  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. Approve it, or say what to change, and the screens are drawn next. Preset blueprint · for owner (Itai), Claude threads, Grok, Sunny · stores data: yes.</p>
+  <div class="flow-head"><h1>Tell one agent something from the page</h1><span class="grow"></span><span class="chip line">brief, no screens yet</span><span class="chip ok">approved · v1</span><span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/14" target="_blank" rel="noopener">#14</a></span></div>
+  <p class="lede xs mute">This story is a brief so far: no screens are drawn yet. The screens are drawn once it is approved. Preset blueprint · for owner (Itai), Claude threads, Grok, Sunny · stores data: yes.</p>
 <h2 class="sec-hd">Story</h2>
 <p class="story">As an owner, I want to write one line on an item's panel and pick who it is for: Claude, Grok or Sunny. Only that one wakes, with the whole message, and nobody else is disturbed. I don't want mentions or rules to remember: I pick a face and send.</p>
 <h2 class="sec-hd">Screens</h2>
@@ -538,8 +544,9 @@ a.act, a.more, a.brand { text-decoration: none; }
 <h2 class="sec-hd">Assumed</h2>
 <ul><li>The one who has the item (<span class="mono">waiting_on</span>) is the right first pick; when that is you, Claude is picked on a PR and the assigned agent on an issue.</li><li>A Message doesn't change whose turn it is by itself: the normal rules read the new comment.</li><li>Itai's bots no longer watch every comment (the prompt sent to Sunny on 2026-12-05 drops that watch), so the record comment starts no run.</li></ul>
 <h2 class="sec-hd">Decided</h2>
+<ul><li>D-14 A message for Grok or Sunny keeps a record comment that opens with <span class="mono">For &lt;agent&gt;:</span>, also on a PR a Claude thread watches; that thread stops at the first line. (Itai, 2026-12-05)</li><li>D-15 From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue. (Itai, 2026-12-05)</li></ul>
 <h2 class="sec-hd">Open</h2>
-<ul><li>A message for Grok or Sunny on a PR that a Claude thread watches wakes that thread once, because of the record comment. Keep the comment? Proposed: yes. The thread stops at the first line, which is a short wake, and the conversation on the page and on GitHub stays whole. The other way is no comment on such PRs, so the message shows nowhere after it is sent.</li><li>From an issue, should a message for Claude go straight to the newest PR that mentions it? Proposed: yes, one comment on that PR naming the issue, and none on the issue.</li><li>Approve the story.</li></ul>
+<ul><li>Approved.</li></ul>
 <h2 class="sec-hd">History</h2>
 <table class="tbl"><thead><tr><th>Version</th><th>Date</th><th>Status</th><th>Why it changed</th><th>Issues</th></tr></thead><tbody></tbody></table>
 </div>

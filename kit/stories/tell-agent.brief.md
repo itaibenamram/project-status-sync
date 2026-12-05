@@ -14,7 +14,7 @@ depends_on: [status-detail]
 stores_data: yes
 epic: 1
 issues: [14]
-status: for approval
+status: approved
 prs: []
 version: 1
 ---
@@ -73,11 +73,12 @@ Starts from: Status page › any row › its panel
 
 ## Decided
 
+- D-14 A message for Grok or Sunny keeps a record comment that opens with `For <agent>:`, also on a PR a Claude thread watches; that thread stops at the first line. (Itai, 2026-12-05)
+- D-15 From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue. (Itai, 2026-12-05)
+
 ## Open
 
-- A message for Grok or Sunny on a PR that a Claude thread watches wakes that thread once, because of the record comment. Keep the comment? Proposed: yes. The thread stops at the first line, which is a short wake, and the conversation on the page and on GitHub stays whole. The other way is no comment on such PRs, so the message shows nowhere after it is sent.
-- From an issue, should a message for Claude go straight to the newest PR that mentions it? Proposed: yes, one comment on that PR naming the issue, and none on the issue.
-- Approve the story.
+- Approved.
 
 ## History
 

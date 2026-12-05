@@ -17,3 +17,5 @@ The status-sync story was drawn in Sunup as flow 23 (decisions D-92 and D-94 to 
 | D-11 | Grok and Sunny can ask through the page; their answer reaches them through a Grok Bot routine webhook each, as a later part, with no mention or reassign rules | 2026-12-05 | flow-status-detail |
 | D-12 | No MCP server and no GitHub App for the hub for now: MCP can't wake an agent, and an App saves no wakes | 2026-12-05 | flow-status-detail |
 | D-13 | A relayed issue reply goes to one PR, the newest open one that mentions the issue; this may be improved later | 2026-12-05 | flow-status-detail |
+| D-14 | A message for Grok or Sunny keeps a record comment that opens with For <agent>:, also on a PR a Claude thread watches; that thread stops at the first line | 2026-12-05 | flow-tell-agent |
+| D-15 | From an issue, a message for Claude goes as one comment on the newest open PR that mentions it, naming the issue, and none on the issue | 2026-12-05 | flow-tell-agent |

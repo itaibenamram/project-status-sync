@@ -3,6 +3,7 @@
 // Pure: the same Status and clock always give the same HTML.
 
 import type { Ask } from "./deliver";
+import { md } from "./md";
 import { ICONS, KIT_CSS } from "./kit.gen";
 
 export type Who = string; // "you", "claude", or an agent key from the settings
@@ -403,14 +404,14 @@ function panel(s: Status, open: Open, now: Date): string {
   if (said.length) {
     out += sh("Latest", `${said.length} of ${d.comments_total ?? said.length}`) + said.map((c) =>
       `<div class="cmt">${whoMark(c.who, s)}<span class="hd"><b>${esc(s.people[c.who] ?? c.who)}</b>· ${esc(ago(c.at, now))}</span>` +
-      `<span class="bd">${esc(c.body)}</span></div>`).join("");
+      `<span class="bd md">${md(c.body)}</span></div>`).join("");
   } else if (d.body) {
-    out += `<p class="sub">${esc(d.body)}</p>`;
+    out += `<p class="sub md">${md(d.body)}</p>`;
   }
   const links =
     (d.closes ?? []).map((r) => refRow(s, "issue", "Closes", r)).join("") +
     (d.mentioned_by ?? []).map((r) => refRow(s, "pr", "Mentioned by", r, true)).join("") +
-    (d.epic ? refRow(s, "flag", "Epic", d.epic) : "");
+    (d.epic ? refRow(s, "flag", "Epic", { ...d.epic, title: d.epic.title?.replace(/^Epic:\s*/i, "") ?? null }) : "");
   if (links) out += sh("Links") + links;
   return out + `</div>`;
 }
