@@ -23,8 +23,8 @@ Starts from: Status page › any row › its panel
 
 1. **A Tell row closes the panel.** Under the conversation and the links: the marks of the agents this item can reach, one line to type in, and a send icon. No labels beyond the marks (icons over words). It is there on every open PR and issue, also when nobody asked anything. The send icon is plain, not cobalt: cobalt stays for what needs you.
    - [ ] `H3.1` For the owner, every open PR's and issue's panel ends with a Tell row: one line to type in, the marks of the agents the item can reach, and a send icon
-2. **You pick one.** One mark is always picked, in ink; a tap on another moves the pick, and the line's hint follows (Tell Sunny…). Whoever has the item is picked already and comes first, so most messages are type and send. Left: a PR that Claude has. Middle: an issue Sunny has; Claude is offered because an open PR mentions it. Right: an issue no PR mentions, in a project where only Grok has a webhook, so Grok is the only mark. The marks are radio buttons in a plain form, so nothing needs JavaScript.
-   - [ ] `H3.2` The marks are a one-of choice with whoever has the item picked already, an agent the item can't reach isn't shown, an item that reaches no one has no Tell row, and it works with no JavaScript
+2. **You pick one.** One mark is always picked, in ink; a tap on another moves the pick, and the line's hint follows (Tell Sunny…). Whoever has the item is picked already and comes first, so most messages are type and send. Left: a PR that Claude has. Middle: an issue Sunny has; Claude is offered because an open PR mentions it. Right: an issue no PR mentions, so Claude isn't offered. When the item is yours, Claude is picked on a PR and the assigned agent on an issue. The marks are radio buttons in a plain form, so nothing needs JavaScript.
+   - [ ] `H3.2` The marks are a one-of choice with whoever has the item picked already, an agent the item can't reach isn't shown, and it works with no JavaScript
 3. **Telling Claude.** Send posts one comment as you on the PR, holding your line. The thread watching that PR wakes with the whole message and reads nothing else. From an issue the comment goes straight to the newest open PR that mentions it and names the issue, with none on the issue itself (D-15). One wake, no reads (D-10).
    - [ ] `H3.3` Telling Claude posts one comment as the owner on the PR (from an issue, on the newest open PR that mentions it, naming the issue) with the line and the status:page marker, and writes nothing else
 
@@ -90,8 +90,8 @@ Starts from: Status page › any row › its panel
      <!-- status:page -->
    ```
 
-6. **You see where it went.** Left: the sent message is in the conversation with your mark, an arrow and the mark of who it was for, and the Tell row is empty again. Middle: the webhook refused, so the panel says Sunny wasn't reached and keeps your line to send again. Right: a viewer who isn't the owner, or a page with no reply token, has no Tell row, and a post from them is refused.
-   - [ ] `H3.7` A sent message shows in the conversation with the owner's mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token or for a viewer who isn't the owner there is no Tell row and a post is refused
+6. **You see where it went.** Left: the sent message is in the conversation with your mark, an arrow and the mark of who it was for, and the Tell row is empty again. Middle: the webhook refused, so the panel says Sunny wasn't reached and keeps your line to send again. Right: a viewer who isn't the owner, a page with no reply token, or an item that reaches no one has no Tell row, and a post from them is refused.
+   - [ ] `H3.7` A sent message shows in the conversation with the owner's mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token, for a viewer who isn't the owner, or on an item that reaches no one there is no Tell row and a post is refused
 
 ## How it fits
 
@@ -176,12 +176,12 @@ README.md, docs/status.md      telling an agent, the first line
 | Check | What the screen shows | Today |
 | --- | --- | --- |
 | H3.1 | For the owner, every open PR's and issue's panel ends with a Tell row: one line to type in, the marks of the agents the item can reach, and a send icon | not started |
-| H3.2 | The marks are a one-of choice with whoever has the item picked already, an agent the item can't reach isn't shown, an item that reaches no one has no Tell row, and it works with no JavaScript | not started |
+| H3.2 | The marks are a one-of choice with whoever has the item picked already, an agent the item can't reach isn't shown, and it works with no JavaScript | not started |
 | H3.3 | Telling Claude posts one comment as the owner on the PR (from an issue, on the newest open PR that mentions it, naming the issue) with the line and the status:page marker, and writes nothing else | not started |
 | H3.4 | Telling Grok or Sunny makes one POST to that agent's webhook with the repo, item, link and line, and leaves one comment on the item whose first line is For <agent>: | not started |
 | H3.5 | A comment that opens with For <agent>: is relayed to no PR, and setup writes one CLAUDE.md line telling a thread to stop on a comment that is for another agent | not started |
 | H3.6 | An answer to Grok's or Sunny's ask opens with the same For <agent>: line | not started |
-| H3.7 | A sent message shows in the conversation with the owner's mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token or for a viewer who isn't the owner there is no Tell row and a post is refused | not started |
+| H3.7 | A sent message shows in the conversation with the owner's mark, an arrow and the mark of who it was for; a webhook that refuses shows a not-reached line and keeps the text; with no reply token, for a viewer who isn't the owner, or on an item that reaches no one there is no Tell row and a post is refused | not started |
 
 ## Decided
 
@@ -190,4 +190,4 @@ README.md, docs/status.md      telling an agent, the first line
 
 ## Open questions
 
-1. Approve the drawn screens.
+1. Approve this flow, or mark changes on it.

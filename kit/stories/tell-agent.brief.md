@@ -78,7 +78,7 @@ Starts from: Status page › any row › its panel
 
 ## Open
 
-- Approve the drawn screens.
+- Approve this flow, or mark changes on it.
 
 ## History
 
