@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="3.1">
-<title>Project status design kit · v3.1</title>
+<meta name="kit:version" content="3.2">
+<title>Project status design kit · v3.2</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -396,7 +396,7 @@ a:hover { text-decoration: underline; }
 .cmt .bd { grid-column: 2; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .lnk { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
 .lnk .i { width: 14px; height: 14px; color: var(--mute); flex: none; }
-.lnk .ref { margin-left: auto; }
+.lnk .ref { margin-left: auto; white-space: nowrap; flex: none; }
 .ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
 .ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 .ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
@@ -414,6 +414,18 @@ a:hover { text-decoration: underline; }
 .choice.sent .k { background: var(--ink); color: var(--bg); }
 .choice.off { opacity: .45; }
 .ask.done { border-color: var(--line2); }
+/* Tell row (kit v3.2, flow 3): one line to one agent. The marks are a one-of choice; the picked one is in ink. */
+.tell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 16px; padding: 6px 6px 6px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); }
+.tell:focus-within { border-color: var(--ink); }
+.tell .to { display: inline-flex; gap: 4px; }
+.tell .to .who { opacity: .45; cursor: pointer; }
+.tell .to .who.on { opacity: 1; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.tell .l { font-size: var(--fs-sm); color: var(--mute); min-width: 0; }
+.tell .l.typed { color: var(--ink); }
+.cmt .hd .to { display: inline-flex; align-items: center; gap: 4px; }
+.cmt .hd .to .i { width: 12px; height: 12px; }
+.cmt .hd .to .who { width: 18px; height: 18px; }
+.cmt .hd .to .who .i { width: 10px; height: 10px; }
 .pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
 .pn-note .i { width: 13px; height: 13px; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
@@ -426,6 +438,12 @@ a:hover { text-decoration: underline; }
 .lnk a { color: inherit; text-decoration: none; }
 .lnk a:hover { text-decoration: underline; }
 .cmt .bd { white-space: pre-line; }
+.md { white-space: pre-line; overflow-wrap: anywhere; }
+.md b { font-weight: 600; color: var(--ink); }
+.md code { font-family: var(--mono); font-size: .92em; background: var(--sunk); border-radius: 4px; padding: 1px 4px; }
+.md a { color: inherit; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 2px; }
+.md a:hover { text-decoration-color: currentColor; }
+.md q { quotes: none; color: var(--mute); border-left: 2px solid var(--line2); padding-left: 8px; }
 /* The live ask: each option is a button in a form, and Something else is a one-line form of its own; no script. */
 button.choice { font: inherit; text-align: left; width: 100%; color: inherit; }
 form.choices { margin: 0; }
@@ -508,7 +526,7 @@ a.act, a.more, a.brand { text-decoration: none; }
 </svg>
 
 <div class="kit-bar">
-  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.1 · responsive</span>
+  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.2 · responsive</span>
   <nav>
     <a href="#foundations">Foundations</a>
     <a href="#controls">Controls</a>
@@ -528,7 +546,7 @@ a.act, a.more, a.brand { text-decoration: none; }
 </div>
 <div class="page">
   <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#needs-you">Needs you</a><a class="chip line" href="#who">Who has it</a><a class="chip line" href="#work">The work</a><a class="chip line" href="#getting-there">Getting there</a><a class="chip line" href="#tables">Tables</a><a class="chip line" href="#charts">Charts</a><a class="chip line" href="#detail">Detail</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#frames">Frames</a></nav>
-  <h1>Project status design kit · v3.1</h1>
+  <h1>Project status design kit · v3.2</h1>
   <p class="lede">A quiet, dense instrument panel. The page is ink and greys, and the only colour that speaks is cobalt, which always means "this needs you". Red is for Fixing, amber for Quiet, and green only for checks that passed. Icons carry the actions and states, so a row reads at a glance. Inter at 13px on desktop and 15px on the phone, tabular numbers for every count and time, soft 12px corners and pill tags. One token set follows the system light or dark theme. Version 3.0 replaces the Sunup kit this repo started from; it keeps Sunup's layout rules (answer first, the page as the canvas, mark the exception).</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -730,6 +748,11 @@ a.act, a.more, a.brand { text-decoration: none; }
       <div class="ask"><span class="hd"><svg class="i" ><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice" role="button"><span class="k">1</span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span><span class="choice other" role="button"><span class="k"><svg class="i" ><use href="#i-edit"/></svg></span><span class="l">Something else…</span></span></span></div>
       <div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice sent" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice off" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice off" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span></span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Sent to PR 191 as you, 1 min ago</span></div>
       <figcaption><b>An ask reads like Claude&#x27;s own questions and is outlined in cobalt because it needs you.</b> One numbered row per option: its label in bold, what it means underneath, the recommended one marked and first, and a last row, Something else, to type an answer. A tap on a row sends it. Once answered, the chosen row takes an ink outline and a check, the others grey out, and the outline goes grey.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="tell"><span class="to" role="radiogroup" aria-label="Who it is for"><span class="who on" role="radio" aria-checked="true" aria-label="Claude" title="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span><span class="who" role="radio" aria-checked="false" aria-label="Grok" title="Grok"><svg class="i"><use href="#i-sparkles"/></svg></span></span><span class="l">Tell Claude…</span><span class="act" role="button" aria-label="Send to Claude" title="Send to Claude"><svg class="i"><use href="#i-send"/></svg></span></div>
+      <div class="cmt"><span class="who you" aria-label="You">I</span><span class="hd"><b>You</b><span class="to"><svg class="i"><use href="#i-arrow-right"/></svg><span class="who" aria-label="Sunny" title="Sunny"><svg class="i"><use href="#i-sun"/></svg></span></span>· 1 min ago</span><span class="bd">Use the bank's date. Claude is changing the matcher in PR 188.</span></div>
+      <figcaption><b>The Tell row sends one line to one agent.</b> <span class="new">new</span> The marks are a one-of choice: the picked one is in ink, the others are dimmed, and the hint names who is picked. The send icon is plain, because cobalt is only for what needs you. A sent message shows who it was for with an arrow and that agent's mark.</figcaption>
     </figure>
   </div>
 
