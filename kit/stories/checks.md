@@ -19,7 +19,7 @@
 | H2.4 | The detail shows the last 5 comments with each speaker's mark and age, folds long ones to 6 lines, leaves out the status relay and CI bots, and lists the issue a PR closes, the open PRs that mention an issue, and the epic | not started | flow-status-detail |  |  |
 | H2.5 | An epic's detail lists its sub-issues with their state | not started | flow-status-detail |  |  |
 | H2.6 | An agent gets an item's detail in one call of at most 300 tokens, from status-sync --item or the page's .txt, and every detail is rewritten by the event that changed it, never by polling | not started | flow-status-detail |  |  |
-| H2.7 | A Claude or agent comment with the status:ask marker and up to 4 options shows as a needs-you row with the answer icon, and its panel shows the question, the options and a one-line answer box | not started | flow-status-detail |  |  |
-| H2.8 | Tapping an option or sending a line posts a comment as the owner on the same item, quoting the question and carrying the status:page marker | not started | flow-status-detail |  |  |
+| H2.7 | A Claude or agent comment with the status:ask marker and up to 4 options shows as a needs-you row with the answer icon, and its panel shows the question with one numbered row per option (label, what it means, the recommended one marked) and a Something else row to type an answer | not started | flow-status-detail |  |  |
+| H2.8 | Tapping an option row, or sending a typed line, posts a comment as the owner on the same item, quoting the question and carrying the status:page marker | not started | flow-status-detail |  |  |
 | H2.9 | After the owner's answer the ask leaves Needs you, and the answer shows in the conversation | not started | flow-status-detail |  |  |
 | H2.10 | With no reply token, or for a viewer who isn't the owner, the panel has no answer box, the owner sees one line linking the token, and a post from anyone else is refused | not started | flow-status-detail |  |  |

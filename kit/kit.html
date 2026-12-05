@@ -400,14 +400,20 @@ a:hover { text-decoration: underline; }
 .ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
 .ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
 .ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
-.opts { display: flex; flex-wrap: wrap; gap: 8px; }
-.opt { position: relative; display: inline-flex; align-items: center; gap: 6px; height: var(--h-control); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; cursor: pointer; }
-.opt::before { content: ""; position: absolute; inset: min(0px, calc((var(--h-control) - var(--tap)) / 2)) 0; }
-.opt.sent { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.choices { display: grid; gap: 8px; }
+.choice { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); cursor: pointer; }
+.choice:hover { background: var(--sunk); }
+.choice .k { grid-row: 1 / span 2; align-self: start; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--sunk); color: var(--ink2); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.choice .k .i { width: 13px; height: 13px; }
+.choice .l { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.choice .rec { margin-left: 6px; vertical-align: 1px; font-size: 10.5px; font-weight: 500; height: 18px; padding: 0 7px; border-radius: 9px; display: inline-flex; align-items: center; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.choice .c { grid-column: 2; font-size: var(--fs-xs); line-height: 1.4; color: var(--mute); }
+.choice.other .l { font-weight: 400; color: var(--mute); }
+.choice.other .k { grid-row: 1; align-self: center; }
+.choice.sent { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.choice.sent .k { background: var(--ink); color: var(--bg); }
+.choice.off { opacity: .45; }
 .ask.done { border-color: var(--line2); }
-.opt.off { border-color: var(--line2); color: var(--faint); }
-.reply { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.reply .in { display: flex; align-items: center; height: var(--h-control); padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--faint); font-size: var(--fs-sm); }
 .pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
 .pn-note .i { width: 13px; height: 13px; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
@@ -704,8 +710,9 @@ a.act, a.more, a.brand { text-decoration: none; }
       <figcaption><b>The conversation and links.</b> A comment is its speaker's mark, name, age and up to 6 lines. A link is an icon, its title and its number.</figcaption>
     </figure>
     <figure class="surface pad">
-      <div class="ask"><span class="hd"><svg class="i"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="opts"><span class="opt" role="button">Yes, all of them</span><span class="opt" role="button">Only ones closed this year</span><span class="opt" role="button">No</span></span><span class="reply"><span class="in">Or write a line…</span><span class="act need" role="button" aria-label="Send" title="Send"><svg class="i"><use href="#i-send"/></svg></span></span></div>
-      <figcaption><b>An ask is outlined in cobalt because it needs you</b>, and its send is the one cobalt action. The options are ink chips, and a one-line answer sits below them. Once answered, the chip you tapped fills in ink, the others grey out, and the box loses its cobalt outline. The answer icon is a speech bubble with a question mark.</figcaption>
+      <div class="ask"><span class="hd"><svg class="i" ><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice" role="button"><span class="k">1</span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span><span class="choice other" role="button"><span class="k"><svg class="i" ><use href="#i-edit"/></svg></span><span class="l">Something else…</span></span></span></div>
+      <div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice sent" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice off" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice off" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span></span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Sent to PR 191 as you, 1 min ago</span></div>
+      <figcaption><b>An ask reads like Claude&#x27;s own questions and is outlined in cobalt because it needs you.</b> One numbered row per option: its label in bold, what it means underneath, the recommended one marked and first, and a last row, Something else, to type an answer. A tap on a row sends it. Once answered, the chosen row takes an ink outline and a check, the others grey out, and the outline goes grey.</figcaption>
     </figure>
   </div>
 
