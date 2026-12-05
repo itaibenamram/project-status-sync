@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* kitflow-embed */(()=>{const P=new URLSearchParams(location.search),s=P.get('scheme');if(!P.has('sb'))return;const r=document.documentElement;r.classList.add('in-storybook');if(['light dark','light','dark'].includes(s))r.style.colorScheme=s})();</script>
+<style>html.in-storybook .kit-bar{display:none}.kit-chips{display:none}html.in-storybook .kit-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.kit-chips a{text-decoration:none}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="kit:type" content="flow">
+  <meta name="kit:preset" content="blueprint">
+  <meta name="kit:status" content="approved">
+  <meta name="kit:version" content="2">
+  <meta name="kit:epic" content="1">
+  <meta name="kit:issues" content="10">
+  <title>Flow · See an item&#x27;s detail, and answer Claude, without leaving the page</title>
+  <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
+   and appends the product's own components under "Product components" at the end. */
+
+/* ===== Tokens ===== */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fafafb, #0e1012);
+  --panel: light-dark(#ffffff, #16181b);
+  --sunk: light-dark(#f2f3f5, #1c1f23);
+  --line: light-dark(#e6e8eb, #26292e);
+  --line2: light-dark(#d4d7dc, #353940);
+  --ink: light-dark(#15171a, #eceef1);
+  --ink2: light-dark(#3a3f46, #c5cad1);
+  --mute: light-dark(#5d636b, #9aa0a8);
+  --faint: light-dark(#9aa0a8, #5e646c);
+  --acc: light-dark(#1f4fd8, #7c9dff);       /* cobalt: means "something needs you", nothing else */
+  --acc-ink: light-dark(#ffffff, #0e1012);
+  --accb: light-dark(#e8eefd, #18223f);
+  --sel: var(--ink);    /* the accent means something narrower than selection */
+  --selb: var(--sunk);
+  --ok: light-dark(#17803d, #4cc38a);        /* only: checks passed, merges itself */
+  --okb: light-dark(#e6f4ea, #11261a);
+  --warn: light-dark(#a15c00, #f2b04a);      /* only: Quiet, and a page that is behind */
+  --warnb: light-dark(#fdf1e0, #2a2110);
+  --bad: light-dark(#c62828, #ff6b6b);       /* only: Fixing (a red check) and errors */
+  --badb: light-dark(#fdecec, #2c1515);
+  --brand: var(--acc);
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs: 13px;
+  --fs-sm: 12px;
+  --fs-xs: 11.5px;
+  --fs-h1: 26px;
+  --fs-title: 19px;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --h-control: 32px;
+  --h-icon: 28px;
+  --tap: 0px;
+  --switch-h: 18px;
+  --sh: 0 1px 2px rgb(0 0 0 / .06), 0 10px 28px -12px rgb(0 0 0 / .22);
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+p { margin: 0; }
+a { color: var(--acc); text-decoration: none; }
+.mono { font-family: var(--mono); font-size: .92em; }
+.tnum { font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); } .faint { color: var(--faint); }
+.sm { font-size: var(--fs-sm); } .xs { font-size: var(--fs-xs); }
+.row { display: flex; align-items: center; gap: 8px; }
+.col { display: grid; gap: 8px; }
+.grow { flex: 1; }
+.wrap { flex-wrap: wrap; }
+.sep { height: 1px; background: var(--line); margin: 10px 0; }
+
+/* ===== Page chrome (kit and flow pages) ===== */
+.kit-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.kit-bar nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.kit-bar nav a { color: var(--mute); padding: 4px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); }
+.kit-bar nav a:hover { background: var(--sunk); color: var(--ink); }
+html.in-storybook .kit-bar { display: none; } /* inside the storybook, its bar is the only one */
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
+.page > h1, .flow-head h1 { font-size: var(--fs-h1); }
+.brand-bar { height: 3px; border-radius: 3px; background: var(--brand); max-width: 220px; margin: 10px 0 14px; }
+.lede { max-width: 820px; color: var(--ink2); }
+.page > h2, .sec-hd { font-size: var(--fs-title); margin: 44px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.spec { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.spec > .full { grid-column: 1 / -1; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; color: var(--mute); font-size: var(--fs-sm); }
+figcaption b { color: var(--ink2); }
+.surface { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pad { padding: 14px 16px; }
+.src { font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.new { display: inline-flex; height: 17px; align-items: center; padding: 0 6px; border-radius: 9px; font-size: 10.5px; background: var(--accb); color: var(--acc); vertical-align: middle; }
+
+/* ===== Foundations ===== */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.sw { font-size: var(--fs-xs); color: var(--mute); }
+.sw i { display: block; height: 34px; border-radius: var(--r); border: 1px solid var(--line); margin-bottom: 4px; }
+.sw b { display: block; color: var(--ink); font-weight: 500; }
+.logo { display: block; height: 28px; width: auto; color: var(--ink); }
+.logo svg { height: 100%; width: auto; display: block; }
+.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.i.sm { width: 13px; height: 13px; }
+.kbd { font-family: var(--mono); font-size: 10.5px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--mute); }
+
+/* ===== Controls ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--h-control); padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--sunk); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.btn.strong { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.btn.ghost { background: none; border-color: transparent; color: var(--mute); }
+.btn.danger { color: var(--bad); }
+.btn.dis, .btn:disabled { opacity: .45; pointer-events: none; }
+.btn.block { width: 100%; }
+.ib { display: inline-grid; place-items: center; width: var(--h-icon); height: var(--h-icon); min-width: var(--tap); min-height: var(--tap); border-radius: var(--r-sm); color: var(--mute); cursor: pointer; }
+.ib:hover { background: var(--sunk); color: var(--ink); }
+.ib.bad:hover { color: var(--bad); }
+.ib.dis { opacity: .35; pointer-events: none; }
+.field { display: grid; gap: 5px; }
+.field > label, .field > .lbl { font-size: var(--fs-sm); color: var(--ink2); font-weight: 500; }
+.field .hint { font-size: var(--fs-xs); color: var(--mute); }
+.field .err { font-size: var(--fs-xs); color: var(--bad); }
+.input { display: flex; align-items: center; gap: 8px; height: var(--h-control); padding: 0 10px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); color: var(--ink); font: inherit; width: 100%; }
+.input.focus { border-color: var(--sel); box-shadow: 0 0 0 3px var(--selb); }
+.input.bad { border-color: var(--bad); }
+.input .ph { color: var(--faint); }
+textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+.check-box { width: 16px; height: 16px; border: 1.5px solid var(--line2); border-radius: 4px; display: inline-grid; place-items: center; }
+.check-box.on { background: var(--sel); border-color: var(--sel); color: var(--panel); }
+.switch { width: calc(var(--switch-h) * 5 / 3); height: var(--switch-h); border-radius: var(--switch-h); background: var(--line2); position: relative; display: inline-block; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(var(--switch-h) - 4px); height: calc(var(--switch-h) - 4px); border-radius: 50%; background: var(--panel); transition: left .15s; }
+.switch.on { background: var(--sel); }
+.switch.on::after { left: calc(var(--switch-h) * 2 / 3 + 2px); }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { min-height: var(--tap); padding: 8px 11px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tab.on { color: var(--ink); border-bottom-color: var(--sel); font-weight: 500; }
+.tab .n { font-size: 10.5px; padding: 0 5px; border-radius: 8px; background: var(--sunk); color: var(--mute); }
+.tab .n.hot { background: var(--accb); color: var(--acc); }
+.seg { display: inline-flex; background: var(--sunk); border-radius: var(--r); padding: 2px; }
+.seg > * { border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--mute); padding: 3px 10px; min-height: var(--tap); border-radius: var(--r-sm); cursor: pointer; }
+.seg > .on, .seg > [aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+
+/* ===== Status ===== */
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.chip.acc { background: var(--accb); color: var(--acc); }
+.chip.ok { background: var(--okb); color: var(--ok); }
+.chip.warn { background: var(--warnb); color: var(--warn); }
+.chip.bad { background: var(--badb); color: var(--bad); }
+.chip.line { background: none; border: 1px solid var(--line2); color: var(--mute); }
+button.chip, a.chip { min-height: var(--tap); border: 0; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.acc { background: var(--acc); }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--sunk); color: var(--ink2); }
+.alert.warn { background: var(--warnb); } .alert.bad { background: var(--badb); } .alert.ok { background: var(--okb); }
+.progress { height: 4px; border-radius: 2px; background: var(--sunk); overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--acc); border-radius: 2px; }
+
+/* ===== Data ===== */
+.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.tbl th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl .num, .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tr.hover td, .tbl tbody tr:hover td { background: var(--sunk); }
+.list-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r); }
+.list-row:hover, .list-row.hover { background: var(--sunk); }
+.metric .k { font-size: var(--fs-xs); color: var(--mute); }
+.metric .v { font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* ===== Overlays and feedback ===== */
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh); max-width: 480px; overflow: hidden; }
+.sheet .hd { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.sheet .bd { padding: 14px; display: grid; gap: 12px; }
+.sheet .ft { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--sunk); }
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .32); display: grid; place-items: center; padding: 16px; }
+.menu { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh); padding: 4px; min-width: 180px; }
+.menu .mi { display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 6px 8px; border-radius: var(--r-sm); color: var(--ink2); }
+.menu .mi:hover, .menu .mi.hi { background: var(--sunk); color: var(--ink); }
+.menu .mi .kbd { margin-left: auto; }
+.menu .mi.bad { color: var(--bad); }
+.menu .ms { height: 1px; background: var(--line); margin: 4px 0; }
+.toast { display: inline-flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); background: var(--ink); color: var(--bg); box-shadow: var(--sh); font-size: var(--fs-sm); }
+.toast .act { color: var(--accb); font-weight: 500; }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 28px 16px; color: var(--mute); }
+.empty b { color: var(--ink); font-size: 14px; }
+
+/* ===== Skeletons ===== */
+.sk { display: block; background: var(--sunk); border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--panel) 60%, transparent), transparent); transform: translateX(-100%); animation: sk 1.4s infinite; }
+.sk.l { height: 9px; } .sk.t { height: 12px; } .sk.o { border-radius: 50%; width: 24px; height: 24px; } .sk.b { height: 30px; border-radius: var(--r); }
+@keyframes sk { to { transform: translateX(100%); } }
+
+/* ===== Flow pages ===== */
+.flow-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.story { max-width: 860px; margin: 12px 0 6px; color: var(--ink2); font-size: 14px; }
+.story b { color: var(--ink); }
+.roles { margin: 6px 0 0; padding-left: 18px; color: var(--ink2); max-width: 860px; display: grid; gap: 4px; }
+.steps { display: grid; gap: 34px; margin-top: 14px; }
+.steps.row { display: flex; gap: 22px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.step { display: grid; gap: 10px; }
+.steps.row .step { flex: none; width: max-content; max-width: 420px; }
+.cap { display: grid; grid-template-columns: 26px 1fr; gap: 10px; max-width: 860px; }
+.cap .num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.cap h3 { font-size: 14px; margin-bottom: 3px; }
+.cap p { color: var(--ink2); }
+.checks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.check { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: var(--fs-xs); border: 1px solid var(--line2); color: var(--mute); white-space: nowrap; }
+.needs { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.needs th { text-align: left; font-weight: 500; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.needs td { padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.needs tr:last-child td { border-bottom: 0; }
+.open-q { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: q; max-width: 860px; }
+.open-q li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); color: var(--ink2); }
+.open-q li::before { counter-increment: q; content: counter(q); width: 20px; height: 20px; border-radius: 6px; background: var(--accb); color: var(--acc); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+.decided { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 860px; }
+.decided li { padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: var(--r); color: var(--ink2); }
+.decided li b:first-child { color: var(--ink); margin-right: 6px; }
+
+/* Frames: screens are drawn 1:1 inside these */
+.frame { background: var(--bg); border: 1px solid var(--line2); border-radius: var(--r-lg); overflow: hidden; position: relative; box-shadow: var(--sh); }
+.frame.desktop { width: 100%; height: 640px; }
+.steps[data-width] { overflow-x: auto; }
+.steps[data-width] .frame.desktop { width: var(--frame-w, 100%); max-width: none; flex: none; }  /* width toggle: exact px (scrolls sideways when wider than the page) or "full" */
+.frame.phone { width: 406px; height: 860px; border-radius: 34px; border-width: 8px; border-color: var(--ink); }  /* 390x844 inside */
+.frame.phone .status { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: var(--fs-xs); font-weight: 600; }
+.frame.window .titlebar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.frame.window .lights { display: flex; gap: 6px; }
+.frame.window .lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--line2); }
+.app { display: grid; grid-template-columns: 220px 1fr; height: 100%; }
+.app.three { grid-template-columns: 220px 1fr 300px; }
+.app > .side { background: var(--sunk); border-right: 1px solid var(--line); padding: 12px 8px; display: grid; align-content: start; gap: 2px; }
+.app > .side .nav { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--mute); }
+.app > .side .nav.on { background: var(--panel); color: var(--ink); font-weight: 500; }
+.app > .main { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.app > .main > .top { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.app > .main > .body { padding: 18px 20px; overflow: hidden; display: grid; align-content: start; gap: 14px; }
+.app > .panel { border-left: 1px solid var(--line); padding: 14px; overflow: hidden; }
+.phone-body { padding: 8px 16px; display: grid; align-content: start; gap: 12px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 10px; border-top: 1px solid var(--line); background: var(--panel); font-size: var(--fs-xs); color: var(--mute); }
+.tabbar > * { display: grid; justify-items: center; gap: 3px; }
+.tabbar .on { color: var(--sel); }
+
+/* Blueprint modules */
+.ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.ops-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+.ops-tile .k { font-size: var(--fs-xs); color: var(--mute); display: flex; align-items: center; gap: 6px; }
+.ops-tile .v { font-weight: 500; margin-top: 3px; }
+.module .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.code { margin: 0; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; background: var(--sunk); border-radius: var(--r); padding: 12px 14px; overflow: auto; color: var(--ink2); white-space: pre; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+.diagram svg { width: 100%; height: auto; }
+.diagram svg text { fill: var(--ink2); font: 12px var(--font); }
+.diagram svg .box { fill: var(--panel); stroke: var(--line2); }
+.diagram svg .box.acc { stroke: var(--acc); }
+/* Data model diagram (the build draws it from a model block): boxes are things, arrows read "A … B"; the accent marks the thing the screens are built on. Drawn at 1:1 so its text matches the page; scrolls sideways on a phone instead of shrinking. */
+.erd-wrap { overflow-x: auto; margin: 12px 0; }
+.erd { display: block; max-inline-size: none; }
+.erd rect { fill: var(--panel); stroke: var(--line2); }
+.erd .key rect { stroke: var(--acc); stroke-width: 1.5; }
+.erd text { font-family: var(--font); }
+.erd text.t { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.erd text.s { fill: var(--mute); font-size: 11px; }
+.erd text.e { fill: var(--mute); font-size: 11px; }
+.erd path { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.erd marker path { fill: var(--line2); stroke: none; }
+.diagram svg .ln { stroke: var(--mute); fill: none; }
+
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Product components ===== */
+
+/* Phone frame: the brief's phone sizes (15px text, 36px buttons with a 44px tap area). Set here because the page is responsive: desktop keeps the :root sizes. */
+.frame.phone { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; --switch-h: 28px; font-size: var(--fs); }
+
+/* Mark: the logo. A cobalt dot inside a thin ring, like a status light. */
+.mark { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--ink); display: inline-grid; place-items: center; flex: none; }
+.mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+.mark.lg { width: 40px; height: 40px; border-width: 2.5px; }
+.mark.lg::after { width: 18px; height: 18px; }
+.mark.calm::after { background: var(--line2); }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+/* Screen header and freshness */
+.ps-head { display: flex; align-items: center; gap: 8px; padding: 12px 0 10px; }
+.ps-head .fresh { margin-left: auto; }
+.fresh { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.behind { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r); background: var(--warnb); color: var(--warn); font-size: var(--fs-sm); }
+
+/* The answer: the page's first line */
+.answer { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.answer .n { color: var(--acc); font-variant-numeric: tabular-nums; }
+.answer.calm .n { color: var(--ink); }
+.sub { color: var(--mute); font-size: var(--fs-sm); margin-top: 3px; }
+
+/* Section heading on a screen: the page is the canvas, no cards */
+.sh { display: flex; align-items: center; min-height: 34px; gap: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); margin-top: 20px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.sh .c { font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
+.sh .counts { margin-left: auto; }
+
+/* Item: one open issue or PR, one row */
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.item .t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.item .m { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.item .m .i { width: 12px; height: 12px; }
+.item .end { display: flex; align-items: center; gap: 6px; }
+.item.hi { background: var(--sunk); border-radius: var(--r); padding-inline: 6px; }
+.need-bar { width: 3px; align-self: stretch; min-height: 30px; border-radius: 2px; background: var(--acc); }
+.lead { width: 24px; height: 24px; display: inline-grid; place-items: center; color: var(--mute); flex: none; }
+.ref { color: var(--ink2); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Who has it next: one mark per actor */
+.who { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--sunk); color: var(--ink2); border: 1px solid var(--line); flex: none; font-size: 10.5px; font-weight: 600; }
+.who .i { width: 13px; height: 13px; }
+.who.you { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+
+/* State: only stuck or finishing work gets one */
+.state { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
+.state .i { width: 12px; height: 12px; }
+.state.fixing { background: var(--badb); color: var(--bad); }
+.state.quiet { background: var(--warnb); color: var(--warn); }
+.state.ready { background: var(--okb); color: var(--ok); }
+.state.only { padding: 0; width: 22px; justify-content: center; }
+
+/* Action: an icon button. Cobalt (.need) only for the one action on an item that needs you. */
+.act { position: relative; display: inline-grid; place-items: center; width: var(--h-control); height: var(--h-control); border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); cursor: pointer; flex: none; }
+.act::before { content: ""; position: absolute; inset: min(0px, calc((var(--h-control) - var(--tap)) / 2)); }
+.act:hover { background: var(--sunk); color: var(--ink); }
+.act.need { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.act.ghost { background: none; border-color: transparent; color: var(--mute); }
+.act.focus { outline: 2px solid var(--sel); outline-offset: 2px; }
+.act:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+.act.dis { opacity: .4; pointer-events: none; }
+.tipbox { display: inline-block; padding: 4px 8px; border-radius: var(--r-sm); background: var(--ink); color: var(--bg); font-size: var(--fs-xs); white-space: nowrap; }
+
+/* Counts: stuck and moving */
+.counts { display: inline-flex; gap: 14px; font-size: var(--fs-sm); font-weight: 400; color: var(--mute); }
+.counts > span { display: inline-flex; align-items: baseline; gap: 4px; }
+.counts b { color: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Epic progress: numbers lead, the bar is light */
+.epic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.epic .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.epic .f { font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { grid-column: 1 / -1; display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
+.bar > .d { background: var(--ink2); }
+.bar > .p { background: var(--faint); }
+.bar > .o { background: var(--sunk); }
+
+/* Small facts at the foot of a section */
+.more { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); padding: 8px 0; font-weight: 500; }
+.ver { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-sm); color: var(--mute); padding: 8px 0; font-variant-numeric: tabular-nums; }
+.ver b { color: var(--ink); font-weight: 500; }
+
+/* Screens: desktop is one page, answer across the top, the work and Getting there side by side */
+.ps-wrap { max-width: 1040px; margin: 0 auto; padding: 4px 32px 24px; }
+.ps-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+.ps-desk > .top { grid-column: 1 / -1; }
+.ps-phone { padding: 0 16px 24px; }
+.calm-box { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 36px 16px 28px; }
+/* A story step's frames: the phone row, then the desktop frame below it */
+.step-frames { display: grid; gap: 18px; }
+/* Cobalt only means "needs you": base parts that used the accent for other jobs take ink or grey here. */
+a { color: var(--ink); }
+a:hover { text-decoration: underline; }
+.progress > i { background: var(--ink2); }
+.new { background: var(--sunk); color: var(--ink2); }
+.tab .n.hot { background: var(--ink); color: var(--bg); }
+.toast .act { color: var(--bg); text-decoration: underline; }
+.erd .key rect { stroke: var(--ink); }
+.diagram svg .box.acc { stroke: var(--ink); }
+/* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
+.item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
+/* Detail panel (kit v3.1, flow 2): a row opens its detail beside the list on desktop, and as its own screen on the phone.
+   The open row is marked in ink; cobalt stays for the ask and its answer. */
+.ps-wrap.split { max-width: 1216px; }
+.ps-split { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 0 32px; align-items: start; }
+.ps-panel { border-left: 1px solid var(--line); padding: 0 0 24px 24px; min-width: 0; }
+.ps-panel.whole { border-left: 0; padding: 0; }
+.item.open { background: var(--sunk); box-shadow: inset 2px 0 0 var(--ink); padding-inline: 8px; }
+.pn-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.pn-head .t { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.pn-head .m { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.pn-head .m .i { width: 12px; height: 12px; }
+.pn-acts { display: flex; align-items: center; gap: 6px; }
+.pn-back { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); padding: 10px 0 0; }
+.ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.ck .i { width: 14px; height: 14px; flex: none; }
+.ck.pass .i { color: var(--ok); }
+.ck.fail { color: var(--bad); }
+.ck.run .i { color: var(--mute); }
+.ck .d { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.size { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: var(--fs-sm); color: var(--mute); font-variant-numeric: tabular-nums; }
+.size b { color: var(--ink); font-weight: 600; }
+.cmt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cmt .hd { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.cmt .hd b { color: var(--ink); font-weight: 600; }
+.cmt .bd { grid-column: 2; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.lnk { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.lnk .i { width: 14px; height: 14px; color: var(--mute); flex: none; }
+.lnk .ref { margin-left: auto; }
+.ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
+.ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.choices { display: grid; gap: 8px; }
+.choice { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); cursor: pointer; }
+.choice:hover { background: var(--sunk); }
+.choice .k { grid-row: 1 / span 2; align-self: start; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--sunk); color: var(--ink2); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.choice .k .i { width: 13px; height: 13px; }
+.choice .l { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.choice .rec { margin-left: 6px; vertical-align: 1px; font-size: 10.5px; font-weight: 500; height: 18px; padding: 0 7px; border-radius: 9px; display: inline-flex; align-items: center; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.choice .c { grid-column: 2; font-size: var(--fs-xs); line-height: 1.4; color: var(--mute); }
+.choice.other .l { font-weight: 400; color: var(--mute); }
+.choice.other .k { grid-row: 1; align-self: center; }
+.choice.sent { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.choice.sent .k { background: var(--ink); color: var(--bg); }
+.choice.off { opacity: .45; }
+.ask.done { border-color: var(--line2); }
+.pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
+.pn-note .i { width: 13px; height: 13px; }
+/* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
+   and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
+.ps-gap { height: 12px; }
+.item a.t, .epic a.t { text-decoration: none; }
+.item a.t:hover, .epic a.t:hover { text-decoration: underline; }
+a.act, a.more, a.brand { text-decoration: none; }
+@media (max-width: 720px) {
+  .ps-split { grid-template-columns: minmax(0, 1fr); }
+  .ps-panel { border-left: 0; padding-left: 0; }
+  .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
+  .ps-desk { grid-template-columns: minmax(0, 1fr); }
+  .ps-wrap .ps-wide { display: none; }
+  .ps-wrap .state { padding: 0; width: 22px; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div class="kit-bar kit-past"><span class="chip warn">past version</span><span class="sm">v2 · approved</span><span class="grow"></span><a class="sm" href="../flow-status-detail.html">Open the current version</a></div>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.1a4 4 0 0 1 0 7.8M22 21v-1a5 5 0 0 0-3-4.6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.7-6L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.7 6L3 16M8 16H3v5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <!-- Project status -->
+  <symbol id="i-approve" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 7c0 3.5 3 5 10 5"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4"/><path d="m13 3.5-2.5 2.5L13 8.5"/></symbol>
+  <symbol id="i-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6"/></symbol>
+  <symbol id="i-decide" viewBox="0 0 24 24"><path d="M12 21v-7M12 14 6.5 8.5M12 14l5.5-5.5"/><path d="M4 11V6.5h4.5M20 11V6.5h-4.5"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h0A1.5 1.5 0 0 1 4 15.5z"/><path d="M10 8.6a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><path d="M12 13.8v.1"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></symbol>
+  <symbol id="i-claude" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m11 3 1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="m18.5 15 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-running" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></symbol>
+</svg>
+
+<header class="kit-bar">
+  <a class="kit-name brand" href="kit.html"><span class="mark"></span>Project status</a>
+  <span class="chip line mono">flow 2</span>
+  <span class="grow"></span>
+  <div class="seg" role="group" aria-label="Desktop frame width">
+    <button type="button" data-width-set="1280" aria-pressed="false">1280</button>
+    <button type="button" data-width-set="full" aria-pressed="true">Full</button>
+  </div>
+  <div class="seg" role="group" aria-label="Preview theme">
+    <button type="button" data-scheme="light dark" data-default-scheme aria-pressed="true">Auto</button>
+    <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+  </div>
+</header>
+
+<main class="page flow-page">
+  <div class="flow-head">
+    <h1>Flow · See an item&#x27;s detail, and answer Claude, without leaving the page</h1>
+    <span class="grow"></span>
+    <span class="chip line mono">kit v3.1 · flow 2 · v2</span>
+    <span class="chip ok">approved</span>
+  <span class="row kit-issues"><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/1" target="_blank" rel="noopener">epic #1</a><a class="chip line" href="https://github.com/itaibenamram/project-status-sync/issues/10" target="_blank" rel="noopener">#10</a></span></div>
+  <p class="story"><b>As an owner,</b> I want to tap any row and see what it is about right on the page: its checks, its size, the latest comments and where it links, with GitHub one icon away instead of the default. When a Claude thread needs me, I want its question on the page as a row I can answer with one tap, and my answer to reach that thread without me finding the PR. It stays event driven, and an agent gets the same detail for fewer tokens than running git or gh itself.</p>
+  <ul class="roles">
+    <li><b>Owner (Itai)</b> opens rows instead of GitHub tabs, and answers asks with a tap.</li>
+    <li><b>Claude threads</b> ask on their own PR with one marked comment, then wait for the PR event.</li>
+    <li><b>Grok and Sunny</b> can ask the same way, and show in the conversation by their marks.</li>
+  </ul>
+  <p class="lede xs mute">Drawn at 390×844 and 1280 in Project status&#x27;s kit, v3.1 (the detail panel, the ask and the answer icon are new). The rows are the same example project as flow 1. Built in three parts that ship one at a time: the panel (steps 1–4), asks (step 5), answers (steps 6–7).</p>
+
+  <div class="ops" id="decisions">
+    <div class="ops-tile"><div class="k">Scope</div><div class="v">One story for the panel, asks and answers (D-7)</div></div>
+    <div class="ops-tile"><div class="k">When</div><div class="v">On GitHub events only; nothing polls (D-8)</div></div>
+    <div class="ops-tile"><div class="k">Agents</div><div class="v">One call, at most 300 tokens per item; gh costs ≈700 to 9,500</div></div>
+    <div class="ops-tile"><div class="k">Back to the thread</div><div class="v">A comment as you on the PR the thread watches</div></div>
+  </div>
+
+  <section class="module" id="architecture">
+    <h2 class="sec-hd">How it fits</h2>
+    <p>The panel is drawn from what the Action already reads on every event. Answers are the one new write, and they travel back on GitHub, the only road that reaches an existing Claude thread from outside Claude.</p>
+<pre class="code">GitHub event ─▶ status-sync Action
+                 ├─ read: the same 1 GraphQL call, plus body, check names and PR size
+                 ├─ derive: Status (an open ask adds a needs-you row) and one Detail per open item
+                 └─ write: status, text, detail:&lt;repo&gt;#&lt;n&gt; to KV ─▶ Worker ─▶ /&lt;owner&gt;/&lt;repo&gt;/&lt;n&gt; (panel) and .txt (agents)
+
+Claude thread ─ comment with status:ask on its PR ─▶ (event) ─▶ needs-you row
+Owner taps an option ─▶ Worker POST …/&lt;n&gt;/answer (owner only, same origin)
+                      ─▶ GitHub comment as the owner on that PR ─▶ the thread watching it wakes
+                                                                ─▶ the same event refreshes the page
+
+Not used: Claude scheduled-task API triggers (a new session each call), messages between
+Claude Code sessions (only another session can send), posting into a project thread (no outside API).</pre>
+  </section>
+
+  <section class="module" id="data-model">
+    <h2 class="sec-hd">Data model</h2>
+<div class="erd-wrap"><svg class="erd" width="972" height="246" viewBox="0 0 972 246" role="img" aria-label="Data model: status one per open item detail; status shows as a needs-you row ask; detail shows on top ask; ask is answered by answer."><defs><marker id="erd-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z"/></marker></defs><path d="M129.5 170 L129.5 58 L405 58" marker-end="url(#erd-arrow)"/><text class="e" x="137.5" y="118" text-anchor="start">one per open item</text><path d="M239 198 L405 198" marker-end="url(#erd-arrow)"/><text class="e" x="322" y="191" text-anchor="middle">shows as a needs-you row</text><path d="M494.5 86 L494.5 170" marker-end="url(#erd-arrow)"/><text class="e" x="502.5" y="132" text-anchor="start">shows on top</text><path d="M584 198 L693 198" marker-end="url(#erd-arrow)"/><text class="e" x="638.5" y="191" text-anchor="middle">is answered by</text><g><rect x="20" y="170" width="219" height="56" rx="8"/><text class="t" x="32" y="193">Status</text><text class="s" x="32" y="212">one snapshot · made after an event</text></g><g class="key"><rect x="405" y="30" width="179" height="56" rx="8"/><text class="t" x="417" y="53">Detail</text><text class="s" x="417" y="72">one open item&amp;#x27;s panel</text></g><g class="key"><rect x="405" y="170" width="179" height="56" rx="8"/><text class="t" x="417" y="193">Ask</text><text class="s" x="417" y="212">a marked question · options</text></g><g><rect x="693" y="170" width="259" height="56" rx="8"/><text class="t" x="705" y="193">Answer</text><text class="s" x="705" y="212">the owner&amp;#x27;s comment · quotes the ask</text></g></svg></div>
+    <table class="tbl">
+      <thead><tr><th scope="col">Thing</th><th scope="col">What it holds</th><th scope="col">Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Detail</td><td>Body (first 600 characters), checks, size, last 5 comments, links, the Claude thread link</td><td>Written by the event that changed the item; removed when it closes</td></tr>
+        <tr><td>Ask</td><td>Question, up to 4 options, who asked, when</td><td>The newest marked comment from Claude or an agent with no owner comment after it</td></tr>
+        <tr><td>Answer</td><td>The quoted question, the answer, the status:page marker</td><td>Posted only by the owner&#x27;s sign-in, as the owner, on the ask&#x27;s item</td></tr>
+      </tbody>
+    </table>
+    <p class="xs mute">KV keys: status:&lt;repo&gt;, text:&lt;repo&gt;, detail:&lt;repo&gt;#&lt;number&gt; (the repo part encoded, as today). Nothing else is stored; GitHub keeps the history.</p>
+  </section>
+
+  <section class="module" id="contract">
+    <h2 class="sec-hd">Data and contract</h2>
+    <div class="grid2">
+<pre class="code">An ask (any Claude or agent comment, on a PR or issue)
+&lt;!-- status:ask --&gt;          on its own line
+&lt;the question&gt;               one line
+- [ ] &lt;label&gt; (recommended): &lt;what it means&gt;
+                             0 to 4; the mark and meaning are optional
+&lt;anything else&gt;              shown as is
+
+An answer (posted by the page)
+&gt; &lt;the question&gt;
+**&lt;the option&gt;** or the typed line
+&lt;!-- status:page --&gt;</pre>
+<pre class="code">POST /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;/answer
+form: text (≤ 2,000 characters)
+needs: Access token whose email = settings owner
+       Origin = the page&#x27;s own
+→ 303 back to the panel, or the panel with
+  &quot;Not sent&quot; and the text kept
+
+Status row: action &quot;answer&quot;, note &quot;Claude asks&quot;</pre>
+    </div>
+  </section>
+
+  <section class="module" id="review">
+    <h2 class="sec-hd">Review</h2>
+    <ul>
+      <li>The page gains its first write. It writes only issue and PR comments, never labels, merges or code, and only for the owner&#x27;s sign-in.</li>
+      <li>The reply token is the owner&#x27;s fine-grained MERGE_TOKEN with issues write added. The Action hands it to the Worker as a secret; it never reaches the browser or KV.</li>
+      <li>The security policy changes in one place: form-action allows the page&#x27;s own origin. Still no scripts.</li>
+      <li>A thread treats an answer as information. Merging stays with ready and the merge token (flow 1, D-3).</li>
+    </ul>
+  </section>
+
+  <section class="module" id="edges">
+    <h2 class="sec-hd">Edge cases</h2>
+    <table class="tbl">
+      <thead><tr><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Two open asks on one item</td><td>The newest is the row; the older shows in the conversation</td></tr>
+        <tr><td>An ask on a closed item</td><td>No row</td></tr>
+        <tr><td>An ask on an issue with no open PR</td><td>Your answer lands on the issue and shows as Claude&#x27;s turn; no thread wakes</td></tr>
+        <tr><td>The thread that asked has ended</td><td>The answer lands; the page can&#x27;t tell, and the next thread on the PR reads it</td></tr>
+        <tr><td>GitHub refuses the post</td><td>The panel says it wasn&#x27;t sent and keeps the text</td></tr>
+        <tr><td>An item opened before its Detail exists</td><td>The panel shows the row&#x27;s own facts and the GitHub icon</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="module" id="code-hygiene">
+    <h2 class="sec-hd">Code hygiene</h2>
+    <p>As in flow 1: Python with uv, a pure core with I/O at the edges, pytest from recorded GitHub answers; TypeScript for the Worker with vitest. Nothing names Sunup. Kitflow bugs go to the kitflow repo (CLAUDE.md).</p>
+<pre class="code">src/status_sync/github.py      the one read adds body, check names and states, PR size
+src/status_sync/detail.py      NEW  pure: an item&#x27;s facts → Detail and its text
+src/status_sync/asks.py        NEW  pure: the open Ask on an item
+src/status_sync/derive.py      an open Ask makes a needs-you row, action answer
+src/status_sync/cloudflare.py  writes and removes detail entries; hands the reply token to the Worker
+src/status_sync/cli.py         --item &lt;number&gt; --text
+page/src/index.ts              /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt; (.txt too) and POST …/answer
+page/src/render.ts             the panel, the phone screen, the answer row
+page/src/access.ts             returns the sign-in&#x27;s email for the owner check
+kit/kit.css, kit/src/kit.html  v3.1: detail panel, ask, answer icon
+skills/status-setup            one CLAUDE.md line: ask on your PR; token link with issues write
+docs/status.md, README.md      Detail, the ask contract, the answer</pre>
+    <p>Migration: no schema change; new KV keys only. The Worker gains one secret.</p>
+    <p>Tests, by check:</p>
+    <ul>
+      <li>H2.1 to H2.5: <span class="mono">page/test/page.test.ts</span> renders the panel and phone screen from a fixture Detail; <span class="mono">tests/test_detail.py</span> builds Details from recorded answers; screenshots at 1280 and 390.</li>
+      <li>H2.6: <span class="mono">tests/test_detail.py</span> text of the fixture&#x27;s largest item stays under 1,200 characters; the run log shows one read per event.</li>
+      <li>H2.7: <span class="mono">tests/test_asks.py</span> marker, options, newest wins, agent asks, closed items.</li>
+      <li>H2.8 to H2.10: <span class="mono">page/test/worker.test.ts</span> owner post, other viewer refused, wrong origin refused, no token; <span class="mono">tests/test_derive.py</span> the ask leaves Needs you after an owner reply.</li>
+    </ul>
+  </section>
+
+  <section class="module" id="left-out">
+    <h2 class="sec-hd">Left out</h2>
+    <ul>
+      <li>Posting straight into a Claude thread: nothing outside Claude can, so answers go through the PR.</li>
+      <li>Waking a thread that has no PR, or whose session has ended.</li>
+      <li>Answers counting as approval for steps that can&#x27;t be undone.</li>
+      <li>Merge and approve acting in place (see Open).</li>
+      <li>Phone notifications.</li>
+    </ul>
+  </section>
+
+  <h2 class="sec-hd">Screens</h2>
+  <div class="steps">
+<section class="step" data-from="Status page › any row">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">2 min ago</span></div><div class="answer"><span class="n">3 things</span> need you</div><div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i" aria-hidden="true"><use href="#i-approve"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Should the export include closed accounts?</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude asks · 12 min</span></span><span class="end"><span class="act need" role="button" aria-label="Answer PR 191" title="Answer PR 191"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg></span></span></div><div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>5</b>moving</span></span></div><div class="item open"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Weekly review panel</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#39</span>· nothing for 2 days</span></span><span class="end"><span class="state quiet"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Quiet</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i" aria-hidden="true"><use href="#i-running"/></svg>checks running</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span><span class="t">27 Cal bank payments match no statement</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· asked 1 h ago</span></span><span class="end"></span></div></div></div><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Checks<span class="c">1 of 4 red</span></div><div class="ck fail"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg>test · android<span class="d">2 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">4 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>kit<span class="d">4 min ago</span></div><div class="ck run"><svg class="i" aria-hidden="true"><use href="#i-running"/></svg>deploy preview<span class="d">running</span></div></div></div></div></div><div class="frame desktop" style="height:760px"><div class="ps-wrap split"><div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">Updated 2 min ago, after PR 183 merged</span></div><div class="ps-split"><div><div class="answer"><span class="n">3 things</span> need you</div><div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i" aria-hidden="true"><use href="#i-approve"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Should the export include closed accounts?</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude asks · 12 min</span></span><span class="end"><span class="act need" role="button" aria-label="Answer PR 191" title="Answer PR 191"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg></span></span></div><div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>5</b>moving</span></span></div><div class="item open"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Weekly review panel</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#39</span>· nothing for 2 days</span></span><span class="end"><span class="state quiet"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Quiet</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i" aria-hidden="true"><use href="#i-running"/></svg>checks running</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span><span class="t">27 Cal bank payments match no statement</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· asked 1 h ago</span></span><span class="end"></span></div></div><div class="ps-panel"><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="act ghost" role="button" aria-label="Close" title="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Checks<span class="c">1 of 4 red</span></div><div class="ck fail"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg>test · android<span class="d">2 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">4 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>kit<span class="d">4 min ago</span></div><div class="ck run"><svg class="i" aria-hidden="true"><use href="#i-running"/></svg>deploy preview<span class="d">running</span></div><div class="size"><span><b>6</b> files</span><span><b>+214</b> added</span><span><b>−38</b> removed</span></div><div class="sh">Latest<span class="c">3 of 9</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sunday, and one more moves two days over the holiday weekend. If the matcher uses the posting date, all three show as a new place instead of the same one.</span></div><span class="more">More<svg class="i sm" aria-hidden="true"><use href="#i-down"/></svg></span><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b>· 3 h ago</span><span class="bd">Use the bank&#x27;s own date, not the posting date.</span></div><div class="sh">Links</div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg>Closes: Payee history for one place<span class="ref">#172</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg>Mentioned by: Cal statement import<span class="ref">PR 186</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Epic: The everyday Sunup app<span class="ref">#58</span></div></div></div></div></div></div>
+<div class="cap"><span class="num">1</span><div><h3>A row opens its detail</h3><p>Tapping PR 188 in The work opens it beside the list. The page widens to 1216 px, the list keeps the left and the panel takes the right 480 px; the open row is marked in ink, never cobalt, because opening a row is not something that needs you. The address becomes /itaibenamram/Personal-finance/188, so the browser&#x27;s back closes the panel and the link can be shared or saved. On the phone the row opens its own screen with a back link to the page. It is plain links and server-drawn pages, no JavaScript, so the page keeps its strict security policy.</p><div class="checks"><span class="check" data-check="H2.1">H2.1 A row opens its detail at /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;: a 480 px panel beside the list on desktop with the open row marked in ink, a full screen with a back link on the phone, and no JavaScript · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Checks<span class="c">1 of 4 red</span></div><div class="ck fail"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg>test · android<span class="d">2 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">4 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>kit<span class="d">4 min ago</span></div><div class="ck run"><svg class="i" aria-hidden="true"><use href="#i-running"/></svg>deploy preview<span class="d">running</span></div><div class="size"><span><b>6</b> files</span><span><b>+214</b> added</span><span><b>−38</b> removed</span></div></div></div></div><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Merge the share grants export</span><span class="pn-acts"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span><span class="act" role="button" aria-label="Open PR 189 on GitHub" title="Open PR 189 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who you" aria-label="You" title="You">I</span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· waiting on you · 2 h</span></div><div class="sh">Checks<span class="c">3 of 3 passed</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>test · android<span class="d">2 h ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">2 h ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>kit<span class="d">2 h ago</span></div><div class="size"><span><b>4</b> files</span><span><b>+96</b> added</span><span><b>−12</b> removed</span></div></div></div></div></div></div>
+<div class="cap"><span class="num">2</span><div><h3>A PR&#x27;s head, checks and size</h3><p>The head says what it is and who has it, with the same marks and state as its row. Its icons open it on GitHub and in the Claude thread that made it; the thread link is read from the attribution line every Claude PR starts with. A PR waiting on you shows its one cobalt action here too. Left, PR 188 is Claude&#x27;s and Fixing; right, PR 189 waits on you, so its head carries the cobalt merge. Checks are one row each, red first, so &quot;test · android&quot; is named without opening Actions. Size is three numbers: files, lines added, lines removed.</p><div class="checks"><span class="check" data-check="H2.2">H2.2 A PR&#x27;s detail opens with its title, number, who has it next, its state, its one action, and icons that open it on GitHub and in its Claude thread · not started</span><span class="check" data-check="H2.3">H2.3 A PR&#x27;s detail lists each check with a pass, fail or running icon and its name, and its size as files changed, lines added and lines removed · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min <span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="sh">Latest<span class="c">3 of 9</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.</span></div><div class="cmt"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="hd"><b>Sunny</b>· 1 h ago</span><span class="bd">Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sunday, and one more moves two days over the holiday weekend. If the matcher uses the posting date, all three show as a new place instead of the same one.</span></div><span class="more">More<svg class="i sm" aria-hidden="true"><use href="#i-down"/></svg></span><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b>· 3 h ago</span><span class="bd">Use the bank&#x27;s own date, not the posting date.</span></div><div class="sh">Links</div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg>Closes: Payee history for one place<span class="ref">#172</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg>Mentioned by: Cal statement import<span class="ref">PR 186</span></div><div class="lnk"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg>Epic: The everyday Sunup app<span class="ref">#58</span></div></div></div></div><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Investments</span><span class="pn-acts"><span class="act" role="button" aria-label="Open #32 on GitHub" title="Open #32 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span></span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg><span class="ref">#32</span>· 9 of 18 done · 3 in progress</span></div><div class="epic"><span class="bar" role="img" aria-label="9 of 18 done, 3 in progress, 6 to do"><span class="d" style="flex:9"></span><span class="p" style="flex:3"></span><span class="o" style="flex:6"></span></span></div><div class="sh">In progress<span class="c">3</span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Share grants: the export&#x27;s average price</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 190</span>· checks passed</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Grok" title="Grok"><svg class="i" aria-hidden="true"><use href="#i-sparkles"/></svg></span><span><span class="t">Say when unsorted investments hide a suggestion</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#123</span>· asked 3 h ago</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Investment fees per year</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#201</span>· 2 h ago</span></span><span class="end"></span></div><div class="sh">To do<span class="c">6</span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Dividends by month</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#205</span>· opened 4 days ago</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Tax report for foreign dividends</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#207</span>· opened 4 days ago</span></span><span class="end"></span></div><span class="more">All 6 to do<svg class="i sm" aria-hidden="true"><use href="#i-right"/></svg></span></div></div></div></div></div>
+<div class="cap"><span class="num">3</span><div><h3>The conversation, links, and an epic</h3><p>Below the checks come the last 5 comments, newest first, each with the speaker&#x27;s mark, name and age; long ones fold to 6 lines. The status relay&#x27;s quotes and CI bots are left out, so only people and agents speak. Then the links: the issue the PR closes, PRs that mention it, and its epic. Tapping an epic in Getting there opens its sub-issues by state, each a row that opens its own detail.</p><div class="checks"><span class="check" data-check="H2.4">H2.4 The detail shows the last 5 comments with each speaker&#x27;s mark and age, folds long ones to 6 lines, leaves out the status relay and CI bots, and lists the issue a PR closes, the open PRs that mention an issue, and the epic · not started</span><span class="check" data-check="H2.5">H2.5 An epic&#x27;s detail lists its sub-issues with their state · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="surface pad"><pre class="code">$ status-sync --repo itaibenamram/Personal-finance --item 188 --text
+PR 188 See what you spent at the same place before
+next: claude · fixing · 18 min · epic #58 · closes #172 · thread: claude.ai/code/project/…?thread=cmsg_…
+checks: FAIL test·android 2m | ok lint | ok kit | running deploy-preview
+size: 6 files +214 -38
+claude 18m: Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.
+sunny 1h: Cal shows the date as DD/MM in the export, but the statement uses the posting date. Two of the 27 payments in #176 move a day.
+you 3h: Use the bank&#x27;s own date, not the posting date.
+
+≈ 190 tokens, 1 GraphQL call (or GET /itaibenamram/Personal-finance/188.txt from KV)
+
+The same facts through gh, PR 8 of project-status-sync, measured 2026-12-05:
+  gh api pulls/8 + issues/8/comments + check-runs       3 calls   ≈ 9,500 tokens
+  the same with --jq filters                             3 calls   ≈   700 tokens</pre></div></div>
+<div class="cap"><span class="num">4</span><div><h3>Agents read the same, for less</h3><p>An agent never needs the page. The status-sync command prints the same detail as short text from one GitHub read, and the page serves it from storage at .txt. It is a fraction of what the same answer costs through git or gh (D-8). Nothing polls: the Action rewrites an item&#x27;s detail on the GitHub event that changed it, and threads learn of changes from their own PR events.</p><div class="checks"><span class="check" data-check="H2.6">H2.6 An agent gets an item&#x27;s detail in one call of at most 300 tokens, from status-sync --item or the page&#x27;s .txt, and every detail is rewritten by the event that changed it, never by polling · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">2 min ago</span></div><div class="answer"><span class="n">3 things</span> need you</div><div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i" aria-hidden="true"><use href="#i-approve"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Should the export include closed accounts?</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude asks · 12 min</span></span><span class="end"><span class="act need" role="button" aria-label="Answer PR 191" title="Answer PR 191"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg></span></span></div></div></div><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who you" aria-label="You" title="You">I</span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· waiting on you · 12 min</span></div><div class="ask"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice" role="button"><span class="k">1</span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span><span class="choice other" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></span><span class="l">Something else…</span></span></span></div><div class="sh">Latest<span class="c">1 of 1</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div></div></div></div></div><div class="frame desktop" style="height:700px"><div class="ps-wrap split"><div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">Updated 2 min ago, after PR 183 merged</span></div><div class="ps-split"><div><div class="answer"><span class="n">3 things</span> need you</div><div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i" aria-hidden="true"><use href="#i-approve"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span></span></div><div class="item open"><span class="need-bar"></span><span><span class="t">Should the export include closed accounts?</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude asks · 12 min</span></span><span class="end"><span class="act need" role="button" aria-label="Answer PR 191" title="Answer PR 191"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg></span></span></div><div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>5</b>moving</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Weekly review panel</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#39</span>· nothing for 2 days</span></span><span class="end"><span class="state quiet"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Quiet</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i" aria-hidden="true"><use href="#i-running"/></svg>checks running</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span><span class="t">27 Cal bank payments match no statement</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· asked 1 h ago</span></span><span class="end"></span></div></div><div class="ps-panel"><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="act ghost" role="button" aria-label="Close" title="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></span><span class="m"><span class="who you" aria-label="You" title="You">I</span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· waiting on you · 12 min</span></div><div class="ask"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice" role="button"><span class="k">1</span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span><span class="choice other" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg></span><span class="l">Something else…</span></span></span></div><div class="sh">Latest<span class="c">1 of 1</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div><div class="sh">Checks<span class="c">2 of 2 passed</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>test · android<span class="d">20 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">21 min ago</span></div></div></div></div></div><div class="surface pad"><pre class="code">&lt;!-- status:ask --&gt;
+Should the export include closed accounts?
+- [ ] Only ones closed this year (recommended): adds the 4 accounts closed in 2025; older closed accounts stay out.
+- [ ] Yes, all of them: every closed account that ever held grants.
+- [ ] No: open accounts only, as the export does today.
+
+4 accounts closed in 2025 still hold grants that vested before they closed.</pre></div></div>
+<div class="cap"><span class="num">5</span><div><h3>Claude asks</h3><p>A thread that needs a call from you posts one comment on its PR with the status:ask marker, the question and up to 4 options. It costs the thread that one comment and no reads, and then it ends its turn and waits for the PR event. The Action turns it into a needs-you row with the answer icon, the question as its title. Its panel puts the ask on top in a cobalt outline, laid out like Claude&#x27;s own questions: one numbered row per option, its label in bold and what it means underneath, the thread&#x27;s recommendation marked and first, and a last row, Something else, that opens a line to type. A tap on a row sends it; there is no separate send.</p><div class="checks"><span class="check" data-check="H2.7">H2.7 A Claude or agent comment with the status:ask marker and up to 4 options shows as a needs-you row with the answer icon, and its panel shows the question with one numbered row per option (label, what it means, the recommended one marked) and a Something else row to type an answer · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude has it · 1 min</span></div><div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice sent" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice off" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice off" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span></span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Sent to PR 191 as you, 1 min ago</span></div><div class="sh">Latest<span class="c">2 of 2</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b>· 1 min ago</span><span class="bd">Only ones closed this year</span></div></div></div></div></div><div class="frame desktop" style="height:700px"><div class="ps-wrap split"><div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">Updated 1 min ago, after your answer on PR 191</span></div><div class="ps-split"><div><div class="answer"><span class="n">2 things</span> need you</div><div class="item"><span class="need-bar"></span><span><span class="t">Approve the drawn story: sort movements</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 174</span>· story · 40 min</span></span><span class="end"><span class="act need" role="button" aria-label="Approve PR 174" title="Approve PR 174"><svg class="i" aria-hidden="true"><use href="#i-approve"/></svg></span></span></div><div class="item"><span class="need-bar"></span><span><span class="t">Merge the share grants export</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 189</span>· live data · 2 h</span></span><span class="end"><span class="act need" role="button" aria-label="Merge PR 189" title="Merge PR 189"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span></span></div><div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>6</b>moving</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i" aria-hidden="true"><use href="#i-wrench"/></svg>Fixing</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Weekly review panel</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#39</span>· nothing for 2 days</span></span><span class="end"><span class="state quiet"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>Quiet</span></span></div><div class="item"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· <svg class="i" aria-hidden="true"><use href="#i-running"/></svg>checks running</span></span><span class="end"></span></div><div class="item"><span class="who" aria-label="Sunny" title="Sunny"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span><span class="t">27 Cal bank payments match no statement</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-issue"/></svg><span class="ref">#176</span>· asked 1 h ago</span></span><span class="end"></span></div><div class="item open"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span><span class="t">Share grants export: closed accounts</span><span class="m"><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· <svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>You replied 1 min ago</span></span><span class="end"></span></div></div><div class="ps-panel"><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="act ghost" role="button" aria-label="Close" title="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></span><span class="m"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· Claude has it · 1 min</span></div><div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice sent" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice off" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice off" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span></span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Sent to PR 191 as you, 1 min ago</span></div><div class="sh">Latest<span class="c">2 of 2</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div><div class="cmt"><span class="who you" aria-label="You" title="You">I</span><span class="hd"><b>You</b>· 1 min ago</span><span class="bd">Only ones closed this year</span></div><div class="sh">Checks<span class="c">2 of 2 passed</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>test · android<span class="d">20 min ago</span></div><div class="ck pass"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>lint<span class="d">21 min ago</span></div></div></div></div></div><div class="surface pad"><pre class="code">Posted on PR 191 as itaibenamram, 13:14:
+&gt; Should the export include closed accounts?
+
+Only ones closed this year
+&lt;!-- status:page --&gt;
+
+→ PR 191&#x27;s issue_comment event wakes the Claude thread watching PR 191
+→ the same event refreshes the Status: the ask has an owner reply after it, so its row leaves Needs you</pre></div></div>
+<div class="cap"><span class="num">6</span><div><h3>You answer, and it reaches the thread</h3><p>Tapping &quot;Only ones closed this year&quot; posts it on PR 191 as you, with the question quoted and a hidden status:page marker so the thread can tell where it came from. The row you tapped takes an ink outline and a check, the others grey out, and the box loses its cobalt outline because nothing waits on you now; the panel says it was sent. That comment is the event that wakes the thread watching PR 191, and the same event refreshes the page: the row leaves Needs you, the count drops to 2, and PR 191 moves to The work as Claude&#x27;s, with your reply on its row. Your answer is information for the thread, never approval for a step that can&#x27;t be undone.</p><div class="checks"><span class="check" data-check="H2.8">H2.8 Tapping an option row, or sending a typed line, posts a comment as the owner on the same item, quoting the question and carrying the status:page marker · not started</span><span class="check" data-check="H2.9">H2.9 After the owner&#x27;s answer the ask leaves Needs you, and the answer shows in the conversation · not started</span></div></div></div>
+</section>
+<section class="step">
+<div class="step-frames"><div class="steps row"><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who you" aria-label="You" title="You">I</span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· waiting on you · 12 min</span></div><div class="ask"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>To answer here, give MERGE_TOKEN issues write</span></div><div class="sh">Latest<span class="c">1 of 1</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div></div></div></div><div class="frame phone"><div class="status"><span>9:41</span><span>5G</span></div><div class="ps-phone"><div class="ps-panel whole"><span class="pn-back"><svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>Project status</span><div class="pn-head"><span class="t">Share grants export: closed accounts</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 191 on GitHub" title="Open PR 191 on GitHub"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span></span><span class="m"><span class="who you" aria-label="You" title="You">I</span><svg class="i" aria-hidden="true"><use href="#i-pr"/></svg><span class="ref">PR 191</span>· waiting on you · 12 min</span></div><div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Only the owner answers here</span></div><div class="sh">Latest<span class="c">1 of 1</span></div><div class="cmt"><span class="who" aria-label="Claude" title="Claude"><svg class="i" aria-hidden="true"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 12 min ago</span><span class="bd">The export now covers every open account. 4 accounts closed in 2025 still hold grants that vested before they closed.</span></div></div></div></div></div><div class="surface pad"><pre class="code">POST /itaibenamram/Personal-finance/191/answer   (signed in as a viewer who isn&#x27;t the owner)
+→ 403 Only the owner answers here. Nothing is posted.
+
+POST /itaibenamram/Personal-finance/191/answer   (Origin: another site)
+→ 403 Nothing is posted.</pre></div></div>
+<div class="cap"><span class="num">7</span><div><h3>When the page can&#x27;t post</h3><p>Left: the owner, on a project with no reply token. The question still shows, with one line linking the token (its link comes with issues write ticked); the GitHub icon in the head still opens the PR. Right: someone else who may view the page. They see the question in grey, since it waits on the owner, not on them, with nothing to tap; and the page refuses a post from them: it checks the sign-in&#x27;s email against the settings&#x27; owner and that the post comes from the page itself.</p><div class="checks"><span class="check" data-check="H2.10">H2.10 With no reply token, or for a viewer who isn&#x27;t the owner, the panel has no answer box, the owner sees one line linking the token, and a post from anyone else is refused · not started</span></div></div></div>
+</section>
+  </div>
+
+  <h2 class="sec-hd">What it needs</h2>
+  <table class="needs">
+    <thead><tr><th scope="col">Check</th><th scope="col">What the screen shows</th><th scope="col">Today</th></tr></thead>
+    <tbody><tr><td>H2.1</td><td>A row opens its detail at /&lt;owner&gt;/&lt;repo&gt;/&lt;number&gt;: a 480 px panel beside the list on desktop with the open row marked in ink, a full screen with a back link on the phone, and no JavaScript</td><td><span class="chip">not started</span></td></tr><tr><td>H2.2</td><td>A PR&#x27;s detail opens with its title, number, who has it next, its state, its one action, and icons that open it on GitHub and in its Claude thread</td><td><span class="chip">not started</span></td></tr><tr><td>H2.3</td><td>A PR&#x27;s detail lists each check with a pass, fail or running icon and its name, and its size as files changed, lines added and lines removed</td><td><span class="chip">not started</span></td></tr><tr><td>H2.4</td><td>The detail shows the last 5 comments with each speaker&#x27;s mark and age, folds long ones to 6 lines, leaves out the status relay and CI bots, and lists the issue a PR closes, the open PRs that mention an issue, and the epic</td><td><span class="chip">not started</span></td></tr><tr><td>H2.5</td><td>An epic&#x27;s detail lists its sub-issues with their state</td><td><span class="chip">not started</span></td></tr><tr><td>H2.6</td><td>An agent gets an item&#x27;s detail in one call of at most 300 tokens, from status-sync --item or the page&#x27;s .txt, and every detail is rewritten by the event that changed it, never by polling</td><td><span class="chip">not started</span></td></tr><tr><td>H2.7</td><td>A Claude or agent comment with the status:ask marker and up to 4 options shows as a needs-you row with the answer icon, and its panel shows the question with one numbered row per option (label, what it means, the recommended one marked) and a Something else row to type an answer</td><td><span class="chip">not started</span></td></tr><tr><td>H2.8</td><td>Tapping an option row, or sending a typed line, posts a comment as the owner on the same item, quoting the question and carrying the status:page marker</td><td><span class="chip">not started</span></td></tr><tr><td>H2.9</td><td>After the owner&#x27;s answer the ask leaves Needs you, and the answer shows in the conversation</td><td><span class="chip">not started</span></td></tr><tr><td>H2.10</td><td>With no reply token, or for a viewer who isn&#x27;t the owner, the panel has no answer box, the owner sees one line linking the token, and a post from anyone else is refused</td><td><span class="chip">not started</span></td></tr></tbody>
+  </table>
+
+  <section id="changed">
+    <h2 class="sec-hd">Changed</h2>
+    <table class="tbl">
+      <thead><tr><th scope="col">Was (v1)</th><th scope="col">Now (v2)</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>Options as pill chips that wrap, and an &quot;Or write a line&quot; box with a send button (steps 5, 6)</td><td>Like Claude&#x27;s own questions: one numbered row per option with its label, what it means and the recommended one first; a Something else row to type; a tap on a row sends (steps 5, 6, H2.7, H2.8)</td><td>&quot;Almost there - I don&#x27;t approve the question styles. can we do something similar to Claude&#x27;s?&quot; (Itai)</td></tr>
+        <tr><td>An option is a label only</td><td>An option can carry what it means and a (recommended) mark (contract)</td><td>The rows need a meaning line and a recommendation, as Claude&#x27;s questions have</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="decided">
+    <h2 class="sec-hd">Decided</h2>
+    <ol class="decided">
+      <li><b>D-7</b> One story covers the detail panel, Claude&#x27;s asks and the owner&#x27;s answers. (Itai, 2026-12-05)</li>
+      <li><b>D-8</b> v2 stays event driven and agent native, and must be more token efficient for an agent than running git or gh commands. (Itai, 2026-12-05)</li>
+    </ol>
+  </section>
+
+  <section id="open">
+    <h2 class="sec-hd">Open</h2>
+    <ol class="open-q">
+      <li>Approved.</li>
+      <li>Side panel or modal on desktop? Proposed: a side panel, so the list stays in view and rows can be stepped through.</li>
+      <li>Should the panel&#x27;s merge and approve icons act in place (add ready, approve the story PR) instead of opening GitHub? Proposed: yes, as a later part, once the page holds a token.</li>
+      <li>Can Grok and Sunny ask through the page too? Proposed: yes, the same marker works for any agent in the settings.</li>
+    </ol>
+  </section>
+</main>
+<script>/* kitflow-runtime */
+(()=>{const P=new URLSearchParams(location.search),inSb=P.has('sb'),SCHEMES=['light dark','light','dark'];
+const m=document.querySelector('meta[name="color-scheme"]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'color-scheme',content:'light dark'}));
+const k='kit-scheme',set=v=>{if(!SCHEMES.includes(v))return;m.content=v;document.documentElement.style.colorScheme=v;document.querySelectorAll('[data-scheme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scheme===v)))};
+let first='light dark';try{first=localStorage.getItem(k)||first}catch{}
+set(inSb&&SCHEMES.includes(P.get('scheme'))?P.get('scheme'):first);
+document.querySelectorAll('[data-scheme]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.scheme;try{v==='light dark'?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}set(v)}));
+const jump=id=>{const el=[...document.querySelectorAll('[data-check]')].find(x=>x.dataset.check===id);if(!el)return;el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sel)';el.style.outlineOffset='2px';setTimeout(()=>{el.style.outline='';el.style.outlineOffset=''},2000)};
+const fromHash=()=>{if(location.hash.startsWith('#check-'))jump(decodeURIComponent(location.hash.slice(7)))};
+const width=v=>{document.querySelectorAll('.steps').forEach(s=>{s.dataset.width=v;s.style.setProperty('--frame-w',/^[0-9]+$/.test(v)?v+'px':'none')});document.querySelectorAll('[data-width-set]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.widthSet===v)))};
+addEventListener('message',e=>{const d=e.data||{};if(SCHEMES.includes(d.kitScheme))set(d.kitScheme);if(d.kitJump)jump(String(d.kitJump));if(d.kitWidth)width(String(d.kitWidth))});
+addEventListener('hashchange',fromHash);fromHash();
+document.querySelectorAll('[data-width-set]').forEach(b=>b.addEventListener('click',()=>width(b.dataset.widthSet)));
+if(inSb){document.documentElement.classList.add('in-storybook');
+const up=msg=>{try{parent.postMessage(msg,'*')}catch{}};
+document.addEventListener('keydown',e=>{const t=e.target,typing=t&&t.closest?t.closest('input,textarea,select,[contenteditable]'):null;
+if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='/'){e.preventDefault();up({kitSearch:true})}
+else if(!typing&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.key==='['){e.preventDefault();up({kitFold:true})}});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=(a.getAttribute('href')||'').match(/^((?:(?:flow|screen)-[\w-]+|kit)\.html)(#.*)?$/);if(h){e.preventDefault();up({kitOpen:h[1],kitHash:h[2]||''})}});}})();
+</script>
+</body>
+</html>
