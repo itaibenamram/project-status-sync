@@ -3,7 +3,7 @@
 
 import { teamKeys, verifyAccess, type Jwk } from "./access";
 import { MAX_TEXT, deliver, hookFor, mention, secretName, tell, type Answer, type Fetcher } from "./deliver";
-import { renderEmpty, renderIndex, renderStatus, type Answered, type Detail, type Status, type Told } from "./render";
+import { renderEmpty, renderIndex, renderRefused, renderStatus, type Answered, type Detail, type Status, type Told } from "./render";
 
 export interface Env {
   STATUS: KVNamespace;
@@ -20,7 +20,7 @@ export interface Deps {
 const HEADERS = {
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin", // not no-referrer: that makes browsers send "Origin: null" with the page's own form posts
   "X-Frame-Options": "DENY",
 };
 const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
@@ -75,6 +75,15 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   return html(raw ? renderStatus(JSON.parse(raw) as Status, new Date(now)) : renderEmpty(repo), raw ? 200 : 404);
 }
 
+/** A post is the page's own when the browser says so (Sec-Fetch-Site), or, without that header, when its Origin
+ *  is ours. Origin alone isn't enough: under some referrer policies a browser sends "Origin: null" with a
+ *  same-origin form post, which is what refused the first live message. */
+function fromPage(req: Request, url: URL): boolean {
+  const site = req.headers.get("Sec-Fetch-Site");
+  if (site) return site === "same-origin";
+  return req.headers.get("Origin") === url.origin;
+}
+
 const secrets = (env: Env) => env as unknown as Record<string, string | undefined>;
 const isOwner = (s: Status, who: string) => !!s.owner_email && s.owner_email.toLowerCase() === who.toLowerCase();
 
@@ -101,8 +110,8 @@ async function told(req: Request, url: URL, env: Env, deps: Deps, who: string, n
   const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)\/(\d+)\/tell$/);
   if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
   const [, repo, num] = m;
-  const refuse = (why: string, status = 403) => new Response(why, { status, headers: HEADERS });
-  if (req.headers.get("Origin") !== url.origin) return refuse("Messages come from the page itself");
+  const refuse = (why: string, status = 403) => html(renderRefused(why, `/${repo}/${num}`), status);
+  if (!fromPage(req, url)) return refuse("This didn't come from the page itself, so nothing was sent");
   const raw = await env.STATUS.get(`status:${repo}`);
   if (!raw) return refuse("Not found", 404);
   const s = JSON.parse(raw) as Status;
@@ -142,8 +151,8 @@ async function answer(req: Request, url: URL, env: Env, deps: Deps, who: string,
   const m = url.pathname.match(/^\/([\w.-]+\/[\w.-]+?)\/(\d+)\/answer$/);
   if (!m) return new Response("Not found", { status: 404, headers: HEADERS });
   const [, repo, num] = m;
-  const refuse = (why: string, status = 403) => new Response(why, { status, headers: HEADERS });
-  if (req.headers.get("Origin") !== url.origin) return refuse("Answers come from the page itself");
+  const refuse = (why: string, status = 403) => html(renderRefused(why, `/${repo}/${num}`), status);
+  if (!fromPage(req, url)) return refuse("This didn't come from the page itself, so nothing was sent");
   const raw = await env.STATUS.get(`status:${repo}`);
   if (!raw) return refuse("Not found", 404);
   const s = JSON.parse(raw) as Status;

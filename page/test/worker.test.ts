@@ -283,6 +283,32 @@ describe("answering an ask", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("takes the page's own post when the browser sends Origin: null, and still refuses another site's", async () => {
+    await reachable(184, { reach: ["claude"] });
+    const send = async (headers: Record<string, string>) =>
+      handle(
+        new Request(`https://status.example.com/${REPO}/184/tell`, {
+          method: "POST",
+          headers: { "Cf-Access-Jwt-Assertion": await token({ email: OWNER }), "Content-Type": "application/x-www-form-urlencoded", ...headers },
+          body: "to=claude&text=hello",
+        }),
+        { ...e(), [SECRET]: "gh-token" } as unknown as Env,
+        { now: () => NOW, keys: async () => keys, fetch: recorder },
+      );
+    expect((await send({ Origin: "null", "Sec-Fetch-Site": "same-origin" })).status).toBe(303);
+    expect(calls).toHaveLength(1);
+    const others: Record<string, string>[] = [{ Origin: "null" }, {}, { Origin: "https://status.example.com", "Sec-Fetch-Site": "cross-site" }, { Origin: "null", "Sec-Fetch-Site": "same-site" }];
+    for (const h of others) {
+      const r = await send(h);
+      expect(r.status).toBe(403);
+      const page = await r.text();
+      expect(page).toContain("Not sent");
+      expect(page).toContain(`<a href="/${REPO}/184">Back to the item</a>`);
+    }
+    expect(calls).toHaveLength(1);
+    expect((await get(`/${REPO}`, await token({}))).headers.get("Referrer-Policy")).toBe("same-origin");
+  });
+
   it("opens an answer to an agent's ask with For <agent>: (H3.6)", async () => {
     await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify({ ...base, ask: askOf("grok", true) }));
     await post({ choice: "2" }, { env: { [HOOKS]: HOOK_LINES } });

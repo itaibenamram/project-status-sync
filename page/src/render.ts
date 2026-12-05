@@ -452,6 +452,16 @@ function panel(s: Status, open: Open, now: Date): string {
   return out + tellRow(s, d, open) + `</div>`;
 }
 
+/** A post the page refused: what happened in one line, and the way back to the item. */
+export function renderRefused(why: string, back: string): string {
+  return page(
+    "Not sent",
+    `<div class="ps-wrap">${brandHead(true)}` +
+      `<div class="calm-box"><div class="answer calm"><span class="n">Not sent</span></div>` +
+      `<p class="sub">${esc(why)}.</p><p class="sub"><a href="${esc(back)}">Back to the item</a></p></div></div>`,
+  );
+}
+
 export function renderEmpty(repo?: string): string {
   return page(
     "Project status",
