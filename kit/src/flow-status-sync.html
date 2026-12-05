@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="kit:type" content="flow">
   <meta name="kit:preset" content="blueprint">
-  <meta name="kit:status" content="in development">
+  <meta name="kit:status" content="changed">
   <meta name="kit:version" content="3">
   <meta name="kit:epic" content="1">
   <meta name="kit:issues" content="1">
@@ -35,7 +35,7 @@
     <h1>Flow · See where the project stands without asking</h1>
     <span class="grow"></span>
     <span class="chip line mono">flow 1 · v3</span>
-    <span class="chip">in development</span>
+    <span class="chip">changed</span>
   </div>
   <p class="story"><b>As an owner,</b> I want one page that always shows where the project stands: what's waiting on me, on Grok, on Sunny and on Claude, what's being built, what's ready, what has gone quiet and what merged. It updates itself on every GitHub change, with no AI and no one asking. Green PRs merge themselves, and an answer left on an issue always reaches someone, so I stop being the messenger.</p>
   <ul class="roles">
@@ -195,18 +195,24 @@ automerge.yml (off-the-shelf merge Action)
 
 Sunny comments on issue #168, and no open PR mentions it
 → nothing to wake, so #168 shows in The work with Claude&#x27;s mark (step 2)</pre></div></div>
-<div class="cap"><span class="num">8</span><div><h3>Every reply reaches a thread</h3><p>The relay that already carries Grok's and Sunny's replies now also carries Itai's own. A reply with nowhere to go shows on the page as Claude's turn instead of being missed.</p><div class="checks"><span class="check" data-check="H1.11">H1.11 The owner&#x27;s own issue comments are relayed to open PRs that mention the issue, like Grok&#x27;s and Sunny&#x27;s · not started</span></div></div></div>
+<div class="cap"><span class="num">8</span><div><h3>Every reply reaches a thread</h3><p>The relay that already carries Grok's and Sunny's replies now also carries Itai's own. Each reply is quoted on one open PR, the newest that mentions the issue, so one reply wakes one thread (flow 2, D-13). A reply with nowhere to go shows on the page as Claude's turn instead of being missed.</p><div class="checks"><span class="check" data-check="H1.11">H1.11 The owner&#x27;s own issue comments are relayed like Grok&#x27;s and Sunny&#x27;s, each to one open PR, the newest that mentions the issue · not started</span></div></div></div>
 </section>
   </div>
 
   <h2 class="sec-hd">What it needs</h2>
   <table class="needs">
     <thead><tr><th scope="col">Check</th><th scope="col">What the screen shows</th><th scope="col">Today</th></tr></thead>
-    <tbody><tr><td>H1.1</td><td>The page opens on one line saying how many things need the owner, then those items, each with what it is, its number, how long it has waited and the one action it needs; with none it says Nothing needs you</td><td><span class="chip">not started</span></td></tr><tr><td>H1.2</td><td>Every open item in The work shows who has it next with that actor&#x27;s mark (Claude, Grok, Sunny), including issues whose last word is the owner&#x27;s, Grok&#x27;s or Sunny&#x27;s with no Claude reply after it</td><td><span class="chip">not started</span></td></tr><tr><td>H1.3</td><td>The work opens with counts of stuck and moving work, and lists a PR with a red check as Fixing</td><td><span class="chip">not started</span></td></tr><tr><td>H1.4</td><td>Open work with no commit, comment or CI run for 24 hours is marked Quiet, and stuck items come before the rest</td><td><span class="chip">not started</span></td></tr><tr><td>H1.5</td><td>Getting there lists the latest PRs merged in the last 7 days, newest first, with all of them one tap away, and the phone app&#x27;s current version</td><td><span class="chip">not started</span></td></tr><tr><td>H1.6</td><td>Each epic shows how many of its sub-issues are done and in progress, as numbers and a light bar</td><td><span class="chip">not started</span></td></tr><tr><td>H1.7</td><td>The page says when it last changed and which event changed it, and warns that it may be behind when the last update is over an hour old while work is open</td><td><span class="chip">not started</span></td></tr><tr><td>H1.8</td><td>Every issue, PR, label, assignment, comment, review, merge or CI-done event refreshes the page within about a minute with no AI calls, and a burst of events makes one refresh</td><td><span class="chip">not started</span></td></tr><tr><td>H1.9</td><td>building and review are no longer labels, and needs you comes off by itself when the owner replies without the Claude Code footer</td><td><span class="chip">not started</span></td></tr><tr><td>H1.10</td><td>A PR labelled ready squash-merges itself once every check is green and the branch is up to date, and the deploys that run after a merge still run</td><td><span class="chip">not started</span></td></tr><tr><td>H1.11</td><td>The owner&#x27;s own issue comments are relayed to open PRs that mention the issue, like Grok&#x27;s and Sunny&#x27;s</td><td><span class="chip">not started</span></td></tr></tbody>
+    <tbody><tr><td>H1.1</td><td>The page opens on one line saying how many things need the owner, then those items, each with what it is, its number, how long it has waited and the one action it needs; with none it says Nothing needs you</td><td><span class="chip">not started</span></td></tr><tr><td>H1.2</td><td>Every open item in The work shows who has it next with that actor&#x27;s mark (Claude, Grok, Sunny), including issues whose last word is the owner&#x27;s, Grok&#x27;s or Sunny&#x27;s with no Claude reply after it</td><td><span class="chip">not started</span></td></tr><tr><td>H1.3</td><td>The work opens with counts of stuck and moving work, and lists a PR with a red check as Fixing</td><td><span class="chip">not started</span></td></tr><tr><td>H1.4</td><td>Open work with no commit, comment or CI run for 24 hours is marked Quiet, and stuck items come before the rest</td><td><span class="chip">not started</span></td></tr><tr><td>H1.5</td><td>Getting there lists the latest PRs merged in the last 7 days, newest first, with all of them one tap away, and the phone app&#x27;s current version</td><td><span class="chip">not started</span></td></tr><tr><td>H1.6</td><td>Each epic shows how many of its sub-issues are done and in progress, as numbers and a light bar</td><td><span class="chip">not started</span></td></tr><tr><td>H1.7</td><td>The page says when it last changed and which event changed it, and warns that it may be behind when the last update is over an hour old while work is open</td><td><span class="chip">not started</span></td></tr><tr><td>H1.8</td><td>Every issue, PR, label, assignment, comment, review, merge or CI-done event refreshes the page within about a minute with no AI calls, and a burst of events makes one refresh</td><td><span class="chip">not started</span></td></tr><tr><td>H1.9</td><td>building and review are no longer labels, and needs you comes off by itself when the owner replies without the Claude Code footer</td><td><span class="chip">not started</span></td></tr><tr><td>H1.10</td><td>A PR labelled ready squash-merges itself once every check is green and the branch is up to date, and the deploys that run after a merge still run</td><td><span class="chip">not started</span></td></tr><tr><td>H1.11</td><td>The owner&#x27;s own issue comments are relayed like Grok&#x27;s and Sunny&#x27;s, each to one open PR, the newest that mentions the issue</td><td><span class="chip">not started</span></td></tr></tbody>
   </table>
 
   <section id="changed">
     <h2 class="sec-hd">Changed</h2>
+    <table class="tbl">
+      <thead><tr><th scope="col">Was</th><th scope="col">Now (v3, changed)</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><td>An issue reply was quoted on every open PR that mentions the issue (step 8, H1.11)</td><td>Quoted on one, the newest. The code must change: replies.py relays to one PR</td><td>"When several open PRs mention the same issue, I think it's fine if only the newest one is the one that posts to it." (Itai, #12)</td></tr>
+      </tbody>
+    </table>
     <table class="tbl">
       <thead><tr><th scope="col">Was</th><th scope="col">Now (v3)</th><th scope="col">Why</th></tr></thead>
       <tbody>

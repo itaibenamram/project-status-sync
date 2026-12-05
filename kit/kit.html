@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="kit:type" content="kit">
-<meta name="kit:version" content="3.0">
-<title>Project status design kit · v3.0</title>
+<meta name="kit:version" content="3.1">
+<title>Project status design kit · v3.1</title>
 <style>/* Kitflow base kit. kit-build copies this to kit/kit.css, tunes the tokens from the brief,
    and appends the product's own components under "Product components" at the end. */
 
@@ -369,17 +369,83 @@ a:hover { text-decoration: underline; }
 .diagram svg .box.acc { stroke: var(--ink); }
 /* Motion: rows ease in and out of a list when a refresh moves them; off under reduced motion (base rule). */
 .item, .state, .answer .n { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
+/* Detail panel (kit v3.1, flow 2): a row opens its detail beside the list on desktop, and as its own screen on the phone.
+   The open row is marked in ink; cobalt stays for the ask and its answer. */
+.ps-wrap.split { max-width: 1216px; }
+.ps-split { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 0 32px; align-items: start; }
+.ps-panel { border-left: 1px solid var(--line); padding: 0 0 24px 24px; min-width: 0; }
+.ps-panel.whole { border-left: 0; padding: 0; }
+.item.open { background: var(--sunk); box-shadow: inset 2px 0 0 var(--ink); padding-inline: 8px; }
+.pn-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.pn-head .t { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.pn-head .m { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.pn-head .m .i { width: 12px; height: 12px; }
+.pn-acts { display: flex; align-items: center; gap: 6px; }
+.pn-back { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--ink2); padding: 10px 0 0; }
+.ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.ck .i { width: 14px; height: 14px; flex: none; }
+.ck.pass .i { color: var(--ok); }
+.ck.fail { color: var(--bad); }
+.ck.run .i { color: var(--mute); }
+.ck .d { margin-left: auto; color: var(--mute); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.size { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: var(--fs-sm); color: var(--mute); font-variant-numeric: tabular-nums; }
+.size b { color: var(--ink); font-weight: 600; }
+.cmt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cmt .hd { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--mute); font-variant-numeric: tabular-nums; }
+.cmt .hd b { color: var(--ink); font-weight: 600; }
+.cmt .bd { grid-column: 2; font-size: var(--fs-sm); line-height: 1.45; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.lnk { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: var(--fs-sm); color: var(--ink); border-bottom: 1px solid var(--line); }
+.lnk .i { width: 14px; height: 14px; color: var(--mute); flex: none; }
+.lnk .ref { margin-left: auto; }
+.ask { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--acc); border-radius: var(--r-lg); }
+.ask .hd { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--mute); }
+.ask .q { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.choices { display: grid; gap: 8px; }
+.choice { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line2); border-radius: var(--r); background: var(--panel); cursor: pointer; }
+.choice:hover { background: var(--sunk); }
+.choice .k { grid-row: 1 / span 2; align-self: start; width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--sunk); color: var(--ink2); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
+.choice .k .i { width: 13px; height: 13px; }
+.choice .l { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.choice .rec { margin-left: 6px; vertical-align: 1px; font-size: 10.5px; font-weight: 500; height: 18px; padding: 0 7px; border-radius: 9px; display: inline-flex; align-items: center; background: var(--sunk); color: var(--ink2); white-space: nowrap; }
+.choice .c { grid-column: 2; font-size: var(--fs-xs); line-height: 1.4; color: var(--mute); }
+.choice.other .l { font-weight: 400; color: var(--mute); }
+.choice.other .k { grid-row: 1; align-self: center; }
+.choice.sent { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.choice.sent .k { background: var(--ink); color: var(--bg); }
+.choice.off { opacity: .45; }
+.ask.done { border-color: var(--line2); }
+.pn-note { display: flex; align-items: center; gap: 6px; padding: 10px 0; font-size: var(--fs-xs); color: var(--mute); }
+.pn-note .i { width: 13px; height: 13px; }
 /* The live page (page/ Worker): one markup for both screens. Below 720px it takes the phone frame's sizes and one column,
    and drops what the phone screens leave out (.ps-wide: state words, the event after "Updated", the checks shortcut). */
 .ps-gap { height: 12px; }
+/* The live panel: its back link is the phone's way out and its close icon the desktop's, so each shows on one screen only;
+   on the phone the open item takes the whole screen and the list waits behind the back link (H2.1). */
+.ps-split > .ps-panel .pn-back { display: none; text-decoration: none; }
+.ps-split > .ps-panel h1.t { margin: 0; }
+.lnk a { color: inherit; text-decoration: none; }
+.lnk a:hover { text-decoration: underline; }
+.cmt .bd { white-space: pre-line; }
+/* The live ask: each option is a button in a form, and Something else is a one-line form of its own; no script. */
+button.choice { font: inherit; text-align: left; width: 100%; color: inherit; }
+form.choices { margin: 0; }
+form.choice.other { grid-template-columns: 24px minmax(0, 1fr) auto; margin: 0; cursor: text; }
+form.choice.other input.l { font: inherit; font-size: var(--fs-sm); color: var(--ink); background: none; border: 0; outline: 0; min-width: 0; padding: 4px 0; }
+form.choice.other:focus-within { border-color: var(--ink); }
+.pn-note a { color: inherit; }
 .item a.t, .epic a.t { text-decoration: none; }
 .item a.t:hover, .epic a.t:hover { text-decoration: underline; }
 a.act, a.more, a.brand { text-decoration: none; }
 @media (max-width: 720px) {
+  .ps-split { grid-template-columns: minmax(0, 1fr); }
+  .ps-panel { border-left: 0; padding-left: 0; }
+  .ps-split > .ps-list, .ps-split > .ps-panel .act.ghost { display: none; }
+  .ps-split > .ps-panel .pn-back { display: inline-flex; }
   .ps-wrap { --fs: 15px; --fs-sm: 14px; --fs-xs: 12.5px; --tap: 44px; --h-control: 36px; font-size: var(--fs); padding: 0 16px 24px; }
   .ps-desk { grid-template-columns: minmax(0, 1fr); }
   .ps-wrap .ps-wide { display: none; }
   .ps-wrap .state { padding: 0; width: 22px; justify-content: center; }
+  .ps-wrap .pn-head .state { padding: 0 8px; width: auto; }
 }
 </style>
 </head>
@@ -429,6 +495,7 @@ a.act, a.more, a.brand { text-decoration: none; }
   <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10M18 17V9a3 3 0 0 0-3-3h-4"/><path d="m13 3.5-2.5 2.5L13 8.5"/></symbol>
   <symbol id="i-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.6"/></symbol>
   <symbol id="i-decide" viewBox="0 0 24 24"><path d="M12 21v-7M12 14 6.5 8.5M12 14l5.5-5.5"/><path d="M4 11V6.5h4.5M20 11V6.5h-4.5"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h0A1.5 1.5 0 0 1 4 15.5z"/><path d="M10 8.6a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4"/><path d="M12 13.8v.1"/></symbol>
   <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></symbol>
   <symbol id="i-claude" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
   <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m11 3 1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="m18.5 15 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
@@ -441,7 +508,7 @@ a.act, a.more, a.brand { text-decoration: none; }
 </svg>
 
 <div class="kit-bar">
-  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.0 · responsive</span>
+  <span class="brand"><span class="mark"></span>Project status design kit</span><span class="chip line">v3.1 · responsive</span>
   <nav>
     <a href="#foundations">Foundations</a>
     <a href="#controls">Controls</a>
@@ -451,6 +518,7 @@ a.act, a.more, a.brand { text-decoration: none; }
     <a href="#getting-there">Getting there</a>
     <a href="#tables">Tables</a>
     <a href="#charts">Charts</a>
+    <a href="#detail">Detail</a>
     <a href="#overlays">Overlays</a>
     <a href="#states">States</a>
     <a href="#frames">Frames</a>
@@ -459,8 +527,8 @@ a.act, a.more, a.brand { text-decoration: none; }
   <span class="seg"><button data-scheme="light dark">System</button><button data-scheme="light">Light</button><button data-scheme="dark">Dark</button></span>
 </div>
 <div class="page">
-  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#needs-you">Needs you</a><a class="chip line" href="#who">Who has it</a><a class="chip line" href="#work">The work</a><a class="chip line" href="#getting-there">Getting there</a><a class="chip line" href="#tables">Tables</a><a class="chip line" href="#charts">Charts</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#frames">Frames</a></nav>
-  <h1>Project status design kit · v3.0</h1>
+  <nav class="kit-chips" aria-label="Sections"><a class="chip line" href="#foundations">Foundations</a><a class="chip line" href="#controls">Controls</a><a class="chip line" href="#needs-you">Needs you</a><a class="chip line" href="#who">Who has it</a><a class="chip line" href="#work">The work</a><a class="chip line" href="#getting-there">Getting there</a><a class="chip line" href="#tables">Tables</a><a class="chip line" href="#charts">Charts</a><a class="chip line" href="#detail">Detail</a><a class="chip line" href="#overlays">Overlays</a><a class="chip line" href="#states">States</a><a class="chip line" href="#frames">Frames</a></nav>
+  <h1>Project status design kit · v3.1</h1>
   <p class="lede">A quiet, dense instrument panel. The page is ink and greys, and the only colour that speaks is cobalt, which always means "this needs you". Red is for Fixing, amber for Quiet, and green only for checks that passed. Icons carry the actions and states, so a row reads at a glance. Inter at 13px on desktop and 15px on the phone, tabular numbers for every count and time, soft 12px corners and pill tags. One token set follows the system light or dark theme. Version 3.0 replaces the Sunup kit this repo started from; it keeps Sunup's layout rules (answer first, the page as the canvas, mark the exception).</p>
 
   <h2 id="foundations">Foundations</h2>
@@ -498,9 +566,9 @@ a.act, a.more, a.brand { text-decoration: none; }
     </figure>
     <figure class="surface pad">
       <div class="row wrap" style="gap:14px">
-        <svg class="i"><use href="#i-approve"/></svg><svg class="i"><use href="#i-merge"/></svg><svg class="i"><use href="#i-decide"/></svg><svg class="i"><use href="#i-refresh"/></svg><svg class="i"><use href="#i-reply"/></svg><svg class="i"><use href="#i-pr"/></svg><svg class="i"><use href="#i-issue"/></svg><svg class="i"><use href="#i-wrench"/></svg><svg class="i"><use href="#i-moon"/></svg><svg class="i"><use href="#i-running"/></svg><svg class="i"><use href="#i-flag"/></svg><svg class="i"><use href="#i-phone"/></svg><svg class="i"><use href="#i-claude"/></svg><svg class="i"><use href="#i-sparkles"/></svg><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-external"/></svg>
+        <svg class="i"><use href="#i-approve"/></svg><svg class="i"><use href="#i-merge"/></svg><svg class="i"><use href="#i-decide"/></svg><svg class="i"><use href="#i-refresh"/></svg><svg class="i"><use href="#i-reply"/></svg><svg class="i"><use href="#i-ask"/></svg><svg class="i"><use href="#i-pr"/></svg><svg class="i"><use href="#i-issue"/></svg><svg class="i"><use href="#i-wrench"/></svg><svg class="i"><use href="#i-moon"/></svg><svg class="i"><use href="#i-running"/></svg><svg class="i"><use href="#i-flag"/></svg><svg class="i"><use href="#i-phone"/></svg><svg class="i"><use href="#i-claude"/></svg><svg class="i"><use href="#i-sparkles"/></svg><svg class="i"><use href="#i-sun"/></svg><svg class="i"><use href="#i-external"/></svg>
       </div>
-      <figcaption><b>Never an action or a state without its icon</b>, and never an icon without an accessible name. Approve, merge, decide, retry, reply; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
+      <figcaption><b>Never an action or a state without its icon</b>, and never an icon without an accessible name. Approve, merge, decide, retry, reply, answer; PR and issue; fixing, quiet, running; epic, app version; Claude, Grok, Sunny. 1.75 stroke, 16px, the same set on every screen.</figcaption>
     </figure>
     <figure class="surface pad">
       <div class="row wrap" style="gap:12px">
@@ -627,6 +695,41 @@ a.act, a.more, a.brand { text-decoration: none; }
       <div class="epic"><span class="t">Investments</span><span class="f">9 of 18</span><span class="bar" role="img" aria-label="9 of 18 done, 3 in progress"><span class="d" style="flex:9"></span><span class="p" style="flex:3"></span><span class="o" style="flex:6"></span></span></div>
       <div class="epic"><span class="t">Agent tools</span><span class="f">6 of 11</span><span class="bar" role="img" aria-label="6 of 11 done, 2 in progress"><span class="d" style="flex:6"></span><span class="p" style="flex:2"></span><span class="o" style="flex:3"></span></span></div>
       <figcaption>The page's only chart is <b>one bar per epic on the same scale of its own sub-issues</b>, with the figures written beside it and an aria-label carrying them. No history and no trend lines.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="detail">Detail panel <span class="new">new</span></h2>
+  <div class="spec">
+    <figure class="full">
+      <div class="frame desktop" style="height:560px"><div class="ps-wrap split">
+        <div class="ps-head"><span class="brand"><span class="mark"></span>Project status</span><span class="fresh">Updated 2 min ago</span></div>
+        <div class="ps-split">
+          <div>
+            <div class="sh">The work<span class="counts"><span><b>3</b>stuck</span><span><b>5</b>moving</span></span></div>
+            <div class="item open"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">See what you spent at the same place before</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· 1 check red</span></span><span class="end"><span class="state fixing"><svg class="i"><use href="#i-wrench"/></svg>Fixing</span></span></div>
+            <div class="item"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span><span class="t">Sort movements, part 1b</span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 184</span>· checks running</span></span><span class="end"></span></div>
+          </div>
+          <div class="ps-panel">
+            <div class="pn-head"><span class="t">See what you spent at the same place before</span><span class="pn-acts"><span class="act" role="button" aria-label="Open PR 188 on GitHub" title="Open PR 188 on GitHub"><svg class="i"><use href="#i-external"/></svg></span><span class="act" role="button" aria-label="Open the Claude thread" title="Open the Claude thread"><svg class="i"><use href="#i-claude"/></svg></span><span class="act ghost" role="button" aria-label="Close" title="Close"><svg class="i"><use href="#i-close"/></svg></span></span><span class="m"><svg class="i"><use href="#i-pr"/></svg><span class="ref">PR 188</span>· Claude has it · 18 min</span></div>
+            <div class="sh">Checks<span class="c">1 of 4 red</span></div>
+            <div class="ck fail"><svg class="i"><use href="#i-close"/></svg>test · android<span class="d">2 min ago</span></div>
+            <div class="ck pass"><svg class="i"><use href="#i-check"/></svg>lint<span class="d">4 min ago</span></div>
+            <div class="ck run"><svg class="i"><use href="#i-running"/></svg>deploy preview<span class="d">running</span></div>
+            <div class="size"><span><b>6</b> files</span><span><b>+214</b> added</span><span><b>−38</b> removed</span></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>A row opens its detail beside the list.</b> On desktop the page widens to 1216px and the panel takes the right 480px; the open row is marked in ink. On the phone the panel is the whole screen, with a back link. Checks are an icon and a name each, size is three numbers, and GitHub and the Claude thread are icon buttons in the head.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="cmt"><span class="who" aria-label="Claude"><svg class="i"><use href="#i-claude"/></svg></span><span class="hd"><b>Claude</b>· 18 min ago</span><span class="bd">Pushed the payee matcher. One test fails on the Cal date format; fixing it now.</span></div>
+      <div class="lnk"><svg class="i"><use href="#i-issue"/></svg>Closes: Payee history for one place<span class="ref">#172</span></div>
+      <figcaption><b>The conversation and links.</b> A comment is its speaker's mark, name, age and up to 6 lines. A link is an icon, its title and its number.</figcaption>
+    </figure>
+    <figure class="surface pad">
+      <div class="ask"><span class="hd"><svg class="i" ><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice" role="button"><span class="k">1</span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span><span class="choice other" role="button"><span class="k"><svg class="i" ><use href="#i-edit"/></svg></span><span class="l">Something else…</span></span></span></div>
+      <div class="ask done"><span class="hd"><svg class="i" aria-hidden="true"><use href="#i-ask"/></svg>Claude asks · 12 min ago</span><span class="q">Should the export include closed accounts?</span><span class="choices"><span class="choice sent" role="button"><span class="k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="l">Only ones closed this year<span class="rec">Recommended</span></span><span class="c">Adds the 4 accounts closed in 2025; older closed accounts stay out.</span></span><span class="choice off" role="button"><span class="k">2</span><span class="l">Yes, all of them</span><span class="c">Every closed account that ever held grants.</span></span><span class="choice off" role="button"><span class="k">3</span><span class="l">No</span><span class="c">Open accounts only, as the export does today.</span></span></span><span class="pn-note"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Sent to PR 191 as you, 1 min ago</span></div>
+      <figcaption><b>An ask reads like Claude&#x27;s own questions and is outlined in cobalt because it needs you.</b> One numbered row per option: its label in bold, what it means underneath, the recommended one marked and first, and a last row, Something else, to type an answer. A tap on a row sends it. Once answered, the chosen row takes an ink outline and a check, the others grey out, and the outline goes grey.</figcaption>
     </figure>
   </div>
 

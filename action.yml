@@ -16,6 +16,12 @@ inputs:
     description: >-
       A fine-grained token (contents, pull requests and workflows: write) on this repo. With it, PRs labelled
       ready squash-merge themselves once green and up to date, and the workflows after a merge still run.
+      The page also answers asks with it, as the owner; give it issues: write to answer on issues too.
+    default: ""
+  agent-webhooks:
+    description: >-
+      One line per agent that takes the owner's page answers by webhook: `<agent key> <url> <key>`, for the
+      agents with `webhook: true` in the settings. Kept as a Worker secret. Empty sends nothing.
     default: ""
   cloudflare-token:
     description: >-
@@ -45,6 +51,7 @@ runs:
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
         REPLIES: ${{ inputs.replies }}
         MERGE_TOKEN: ${{ inputs.merge-token }}
+        AGENT_WEBHOOKS: ${{ inputs.agent-webhooks }}
       run: |
         out="$RUNNER_TEMP/status.json"
         echo "file=$out" >> "$GITHUB_OUTPUT"

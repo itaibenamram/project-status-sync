@@ -11,7 +11,7 @@ import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import cloudflare, derive, github, merge, replies, settings, text
+from . import cloudflare, derive, detail, github, merge, replies, settings, text
 
 
 def describe_event(name: str | None, payload: dict) -> str | None:
@@ -63,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", help="owner/name; defaults to GITHUB_REPOSITORY")
     ap.add_argument("--settings", default=".github/status-sync.yml", help="read from the repo itself when not here")
     ap.add_argument("--text", action="store_true", help="print the Status as short plain text (for agents) and stop")
+    ap.add_argument("--item", type=int, metavar="NUMBER", help="with --text: one open item's detail instead of the whole Status")
     ap.add_argument("--out", default="status.json")
     ap.add_argument("--facts", help="derive from a saved facts file instead of reading GitHub")
     ap.add_argument("--save-facts", help="also write the facts that were read, for a test fixture")
@@ -96,13 +97,19 @@ def main(argv: list[str] | None = None) -> int:
         now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         answer = github.fetch(s, repo=repo, token=token)
         event = describe_event(os.environ.get("GITHUB_EVENT_NAME"), payload)
-        facts = github.normalize(answer, s, now=now, event=event, repo=repo)
+        facts = github.normalize(answer, s, now=now, event=event, repo=repo, own_job=os.environ.get("GITHUB_JOB"))
         if a.merge and _merge(facts, s, repo):
-            facts = github.normalize(github.fetch(s, repo=repo, token=token), s, now=now, event=event, repo=repo)
+            facts = github.normalize(github.fetch(s, repo=repo, token=token), s, now=now, event=event, repo=repo, own_job=os.environ.get("GITHUB_JOB"))
     if a.save_facts:
         Path(a.save_facts).write_text(json.dumps(facts, indent=2))
 
     status = derive.derive(facts, s)
+    if a.text and a.item:
+        one = detail.details(facts, status, s).get(a.item)
+        if not one:
+            raise SystemExit(f"status-sync: {a.item} isn't an open item or an epic in {status['repo'] or repo}")
+        sys.stdout.write(one["text"])
+        return 0
     if a.text:
         sys.stdout.write(text.render(status))
         return 0
@@ -115,7 +122,12 @@ def main(argv: list[str] | None = None) -> int:
             print("cloudflare: skipped, no cloudflare-token (see README, Use it)", file=sys.stderr)
             return 0
         cf, site = _site(s)
-        cloudflare.publish(cf, site, status["repo"] or repo, status, text.render(status))
+        changed = cloudflare.publish(cf, site, status["repo"] or repo, status, text.render(status), detail.details(facts, status, s))
+        print(f"cloudflare: details {', '.join(changed) if changed else 'unchanged'}", file=sys.stderr)
+        if site.aud:
+            for line in cloudflare.hand_over(cf, site, status["repo"] or repo, reply_token=os.environ.get("MERGE_TOKEN"),
+                                             webhooks=os.environ.get("AGENT_WEBHOOKS")):
+                print(f"cloudflare: secrets {line}", file=sys.stderr)
         for m in site.made:
             print(f"cloudflare: created {m}", file=sys.stderr)
         for n in site.notes:

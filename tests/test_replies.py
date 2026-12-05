@@ -97,14 +97,24 @@ def gh():
     srv.shutdown()
 
 
-def test_carry_out_relays_to_each_open_pr_that_mentions_the_issue_once(gh):
+# H1.11, H2.12
+def test_carry_out_relays_to_the_newest_open_pr_that_mentions_the_issue(gh):
     done = replies.carry_out(replies.plan("issue_comment", event("itaibenamram"), S), gh)
     assert FakeGitHub.state["calls"] == [
         "DELETE /repos/o/r/issues/150/labels/needs%20you",
-        "POST /repos/o/r/issues/201/comments",
-        "POST /repos/o/r/issues/205/comments",
+        "POST /repos/o/r/issues/205/comments",  # PR 201 mentions the issue too, and its thread stays asleep
     ]
-    assert done == ["took 'needs you' off #150", "relayed #150 to PR 201, PR 205"]
+    assert done == ["took 'needs you' off #150", "relayed #150 to PR 205"]
+
+
+# H2.11
+def test_an_ask_and_a_page_answer_are_relayed_to_no_one():
+    ask = "<!-- status:ask -->\nFlag all US-listed funds?\n- [ ] Yes\n- [ ] No"
+    assert replies.plan("issue_comment", event("sunup-finops-advisor", body=ask), S) is None
+    answer = "> Flag all US-listed funds?\n\n**No**\n<!-- status:page -->"
+    p = replies.plan("issue_comment", event("itaibenamram", body=answer), S)
+    assert p.relay is None and p.remove_label == "needs you"  # the label still comes off
+    assert replies.plan("issue_comment", event("itaibenamram", body=answer, labels=()), S) is None
 
 
 def test_with_no_open_pr_nothing_is_posted_and_the_page_shows_it(gh):

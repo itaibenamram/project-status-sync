@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
+from .asks import open_ask
 from .settings import Settings
 
 STATUS_VERSION = 1
@@ -132,10 +133,13 @@ def _row(item: dict, kind: str, now: datetime, s: Settings, parents, epics) -> d
     state = state_of(item, kind, now, s)
     since = last_activity(item, kind, s)
     note = why if why else _checks_note(item) if kind == "pr" else None
+    ask = open_ask(_comments(item, s), s)
+    if ask:  # H2.7: an open ask needs the owner, with the question as the row's title
+        who, note, since = "you", f"{_name(ask['who'], s)} asks", ask["at"]
     row = {
         "kind": kind,
         "number": item["number"],
-        "title": item["title"],
+        "title": ask["question"] if ask else item["title"],
         "url": item.get("url"),
         "waiting_on": who,
         "state": state,
@@ -144,7 +148,7 @@ def _row(item: dict, kind: str, now: datetime, s: Settings, parents, epics) -> d
         "epic": _epic_of(item, kind, parents, epics),
     }
     if who == "you":
-        row["action"] = action_for(item, kind, s)
+        row["action"] = "answer" if ask else action_for(item, kind, s)
     return row
 
 
@@ -158,7 +162,9 @@ def derive(facts: dict, s: Settings) -> dict:
     parents = {x["number"]: e["number"] for e in facts.get("epics", []) for x in e.get("sub_issues", [])}
     parents |= {i["number"]: i["parent"] for i in facts.get("issues", []) if i.get("parent")}
     rows = [_row(i, "issue", now, s, parents, epics) for i in facts.get("issues", []) if i["number"] not in epics]
-    rows += [_row(p, "pr", now, s, parents, epics) for p in facts.get("pulls", []) if not p.get("draft")]
+    # A draft has no row, unless its thread is asking the owner something.
+    rows += [_row(p, "pr", now, s, parents, epics) for p in facts.get("pulls", [])
+             if not p.get("draft") or open_ask(_comments(p, s), s)]
 
     # H1.1: what needs you, oldest first. An item that needs you shows only here.
     needs = sorted((r for r in rows if r["waiting_on"] == "you"), key=lambda r: _t(r["since"]))
@@ -199,6 +205,7 @@ def derive(facts: dict, s: Settings) -> dict:
         "open_work": bool(needs or stuck or moving),  # the page warns when behind only while work is open
         "people": {a.key: a.name for a in s.agents} | {"claude": "Claude", "you": "You"},
         "marks": {a.key: a.icon for a in s.agents if a.icon} | {"claude": "claude"},  # icon per actor
+        "owner_email": s.owner_email,  # whose sign-in may answer an ask on the page (H2.10)
     }
 
 

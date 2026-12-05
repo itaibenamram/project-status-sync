@@ -359,17 +359,25 @@ export function proofCounts(ids, proofs) {
 // The gate: a story is built when one of its PRs merged (or it shipped) or all its checks are done. A built story
 // with checks that aren't proven is "built, not proven". Under require it fails the build, unless it was built before
 // proof: require was turned on; that one only warns, and its next version must pass.
+// A story built across several PRs stays "in development" (or changed, reopened) until its last part ships. While it
+// does, only the checks already delivered must be proven: those marked done whose PR evidence, if any, has merged.
+// The rest are still to build and never fail the build. Shipped, or any other status, holds every check to proof.
+export const PARTLY_BUILT = ["in development", "changed", "reopened"];
 export function storyGate({ slug, status, prs, ids, checks, proofs, facts }) {
   const merged = prs.filter((n) => facts.merged.has(n));
   const shipped = status === "shipped";
   const allDone = ids.length > 0 && ids.every((id) => checks.get(id)?.status === "done");
   const built = merged.length > 0 || shipped || allDone;
-  const open = ids.filter((id) => proofs.get(id)?.state !== "proven");
+  const waitsOn = (id) => parseEvidence(checks.get(id)?.evidence).filter((e) => e.kind === "pr" && !facts.merged.has(e.pr) && !facts.shallow).map((e) => e.pr);
+  const delivered = (id) => checks.get(id)?.status === "done" && !waitsOn(id).length;
+  const partly = PARTLY_BUILT.includes(status) && !ids.every(delivered);
+  const toBuild = partly ? ids.filter((id) => !delivered(id)) : [];
+  const open = ids.filter((id) => !toBuild.includes(id) && proofs.get(id)?.state !== "proven");
   // Git dates carry their own time zone, so they are compared as times, never as text.
   const when = merged.length ? Math.max(...merged.map((n) => Date.parse(facts.merged.get(n)))) : Date.parse(facts.changedAt(`stories/${slug}.brief.md`, `src/flow-${slug}.html`) ?? "");
   const before = Boolean(facts.requireSince) && when < Date.parse(facts.requireSince);
   const reason = merged.length ? `PR ${merged.map((n) => `#${n}`).join(", ")} merged` : shipped ? "shipped" : "all checks done";
-  return { built, notProven: built && open.length > 0, open, merged, reason, before };
+  return { built, notProven: built && open.length > 0, open, toBuild, waitsOn, merged, reason, before, partly };
 }
 
 // "#60, 57" and "60,57" both read as [60, 57]. Anything that isn't a whole number is kept, so the check can name it.
@@ -563,8 +571,10 @@ export function validate(kitDir) {
           builtNotProven.push({ slug, prs: gate.merged, failed: gate.open.filter((id) => proof.proofs.get(id)?.state === "failed").length });
           if (level === "require" && !proof.facts.shallow) {
             const lines = gate.open.map((id) => `    ${id}  ${proof.proofs.get(id).why || proof.proofs.get(id).state}`);
-            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run kitflow:verify ${slug}.`;
-            if (gate.before) warn(f, `${say} It was built before proof: require, so this only warns; its next version must pass.`);
+            const later = gate.toBuild.length ? `\n    Still to build (not held to proof while ${flow.status}): ${gate.toBuild.map((id) => `${id}${gate.waitsOn(id).length ? ` (waits on PR ${gate.waitsOn(id).map((n) => `#${n}`).join(", ")})` : ""}`).join(", ")}.` : "";
+            const split = gate.merged.length && ![...PARTLY_BUILT, "shipped"].includes(flow.status) ? `\n    If this story is built across several PRs, set status: in development; then only checks already done must be proven.` : "";
+            const say = `${slug}: ${gate.reason}, but ${gate.open.length === 1 ? "1 check is" : `${gate.open.length} checks are`} not proven:\n${lines.join("\n")}\n    Fix them and run kitflow:verify ${slug}.${later}${split}`;
+            if (gate.before) warn(f, `${say}\n    It was built before proof: require, so this only warns; its next version must pass.`);
             else err(f, say);
           }
         }

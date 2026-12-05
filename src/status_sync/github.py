@@ -13,7 +13,7 @@ from .settings import Settings
 
 API = "https://api.github.com/graphql"
 
-_ITEM = """number title url createdAt author { login }
+_ITEM = """number title url body createdAt author { login }
       labels(first: 20) { nodes { name } }
       assignees(first: 10) { nodes { login } }
       comments(last: 10) { nodes { author { login } body createdAt } }"""
@@ -21,7 +21,7 @@ _ITEM = """number title url createdAt author { login }
 
 def query(s: Settings) -> str:
     epics = "\n".join(
-        f"    e{n}: issue(number: {n}) {{ number title url subIssues(first: 100) {{ nodes {{ number state }} }} }}"
+        f"    e{n}: issue(number: {n}) {{ number title url subIssues(first: 100) {{ nodes {{ number state title }} }} }}"
         for n in s.epics
     )
     app = ""
@@ -36,10 +36,13 @@ def query(s: Settings) -> str:
     }}
     pullRequests(states: OPEN, first: 100, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
       nodes {{ {_ITEM}
-        isDraft mergeStateStatus headRefOid
+        isDraft mergeStateStatus headRefOid changedFiles additions deletions
         closingIssuesReferences(first: 10) {{ nodes {{ number }} }}
         reviews(last: 10) {{ nodes {{ author {{ login }} body submittedAt }} }}
-        commits(last: 1) {{ nodes {{ commit {{ committedDate statusCheckRollup {{ state }} }} }} }} }}
+        commits(last: 1) {{ nodes {{ commit {{ committedDate statusCheckRollup {{ state
+          contexts(first: 30) {{ nodes {{ __typename
+            ... on CheckRun {{ name status conclusion completedAt }}
+            ... on StatusContext {{ context state createdAt }} }} }} }} }} }} }} }}
     }}
     merged: pullRequests(states: MERGED, first: 50, orderBy: {{field: UPDATED_AT, direction: DESC}}) {{
       nodes {{ number title url mergedAt }}
@@ -51,6 +54,40 @@ def query(s: Settings) -> str:
 
 
 _CHECKS = {"SUCCESS": "success", "FAILURE": "failure", "ERROR": "failure", "PENDING": "pending", "EXPECTED": "pending"}
+
+
+_RUN_OK = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+
+
+def _check_runs(rollup: dict | None, own_job: str | None = None) -> list[dict]:
+    """Each check on the last commit: its name, pass, fail or run, and when it finished (H2.3).
+
+    `own_job` is the job this very run is (GITHUB_JOB). While it runs it is a check on the PR whose event
+    started it, and counting it would keep that PR "running" for ever, so a ready PR would never merge itself.
+    """
+    out = []
+    for c in ((rollup or {}).get("contexts") or {}).get("nodes", []):
+        if c.get("__typename") == "StatusContext":
+            state = {"SUCCESS": "pass", "PENDING": "run", "EXPECTED": "run"}.get(c.get("state") or "", "fail")
+            out.append({"name": c.get("context") or "status", "state": state, "at": c.get("createdAt")})
+        elif c.get("conclusion") == "CANCELLED":
+            continue  # a run a newer event replaced (this Action cancels its own older runs) says nothing about the code
+        elif own_job and c.get("name") == own_job and c.get("status") != "COMPLETED":
+            continue
+        else:
+            done = c.get("status") == "COMPLETED"
+            state = "run" if not done else "pass" if c.get("conclusion") in _RUN_OK else "fail"
+            out.append({"name": c.get("name") or "check", "state": state, "at": c.get("completedAt")})
+    return out
+
+
+def _verdict(runs: list[dict], rollup: str | None) -> str | None:
+    """Red if a check failed, pending while one runs, else green. Without named checks, GitHub's own rollup,
+    which counts a cancelled run as a failure and would leave a PR Fixing with nothing to fix."""
+    if not runs:
+        return None if rollup is None else _CHECKS.get(rollup)
+    states = {r["state"] for r in runs}
+    return "failure" if "fail" in states else "pending" if "run" in states else "success"
 
 
 def _login(node: dict | None) -> str:
@@ -70,6 +107,7 @@ def _common(n: dict) -> dict:
         "number": n["number"],
         "title": n["title"],
         "url": n.get("url"),
+        "body": n.get("body") or "",
         "created_at": n["createdAt"],
         "author": _login(n),
         "labels": [x["name"] for x in n["labels"]["nodes"]],
@@ -78,27 +116,30 @@ def _common(n: dict) -> dict:
     }
 
 
-def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: str) -> dict:
+def normalize(answer: dict, s: Settings, *, now: str, event: str | None, repo: str, own_job: str | None = None) -> dict:
     r = answer["data"]["repository"]
     issues = [{**_common(n), "parent": (n.get("parent") or {}).get("number")} for n in r["issues"]["nodes"]]
     pulls = []
     for n in r["pullRequests"]["nodes"]:
         commit = (n["commits"]["nodes"] or [{}])[-1].get("commit") or {}
         rollup = (commit.get("statusCheckRollup") or {}).get("state")
+        runs = _check_runs(commit.get("statusCheckRollup"), own_job)
         pulls.append({
             **_common(n),
             "draft": n.get("isDraft", False),
             "closes": [x["number"] for x in n["closingIssuesReferences"]["nodes"]],
             "last_commit_at": commit.get("committedDate"),
-            "checks": _CHECKS.get(rollup or ""),
+            "checks": _verdict(runs, rollup),
             "merge_state": (n.get("mergeStateStatus") or "").lower() or None,  # clean, behind, dirty, blocked...
             "head_sha": n.get("headRefOid"),
+            "check_runs": runs,
+            "size": {"files": n.get("changedFiles") or 0, "added": n.get("additions") or 0, "removed": n.get("deletions") or 0},
         })
     epics = []
     for num in s.epics:
         e = r.get(f"e{num}")
         if e:
-            subs = [{"number": x["number"], "closed": x["state"] == "CLOSED"} for x in e["subIssues"]["nodes"]]
+            subs = [{"number": x["number"], "closed": x["state"] == "CLOSED", "title": x.get("title")} for x in e["subIssues"]["nodes"]]
             epics.append({"number": e["number"], "title": e["title"], "url": e.get("url"), "sub_issues": subs})
     merged = [
         {"number": m["number"], "title": m["title"], "url": m.get("url"), "merged_at": m["mergedAt"]}

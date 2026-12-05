@@ -1,6 +1,7 @@
 // The Worker against local KV (Miniflare): Access first, then the page and the Status from KV.
 import { env } from "cloudflare:test";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import details from "../../tests/data/details.json";
 import fixture from "../../tests/data/status.json";
 import type { Jwk } from "../src/access";
 import { handle, type Env } from "../src/index";
@@ -96,10 +97,143 @@ describe("the page from KV", () => {
     expect(await r.text()).toContain("Nothing has been published for someone/else");
     expect((await get("/someone/else.json", jwt)).status).toBe(404);
   });
+  it("serves an item's detail as a panel, as short text for agents, and as JSON (H2.1, H2.6)", async () => {
+    const jwt = await token({});
+    await e().STATUS.put(`detail:${REPO}#188`, JSON.stringify((details as Record<string, unknown>)["188"]));
+    const page = await get(`/${REPO}/188`, jwt);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
+    const html = await page.text();
+    expect(html).toContain('class="item open"');
+    expect(html).toContain("Checks");
+    const t = await get(`/${REPO}/188.txt`, jwt);
+    expect(t.headers.get("Content-Type")).toContain("text/plain");
+    const body = await t.text();
+    expect(body).toMatch(/^PR 188 See what you spent/);
+    expect(body.length).toBeLessThanOrEqual(1200); // about 300 tokens
+    expect(((await (await get(`/${REPO}/188.json`, jwt)).json()) as { number: number }).number).toBe(188);
+    expect((await get(`/${REPO}/188`)).status).toBe(403); // Access first, as everywhere
+  });
+  it("opens an item with no stored detail from its row, and says so for agents", async () => {
+    const jwt = await token({});
+    const page = await get(`/${REPO}/184`, jwt);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("No detail is stored for this one yet");
+    expect((await get(`/${REPO}/184.txt`, jwt)).status).toBe(404);
+    expect((await get("/someone/else/5", jwt)).status).toBe(404);
+  });
   it("has no other routes and takes no writes", async () => {
     const jwt = await token({});
     expect((await get("/a/b/c", jwt)).status).toBe(404);
+    expect((await get("/a/b/5/6", jwt)).status).toBe(404);
     const put = await handle(new Request(`https://status.example.com/${REPO}.json`, { method: "PUT", body: "{}", headers: { "Cf-Access-Jwt-Assertion": jwt } }), e(), { now: () => NOW, keys: async () => keys });
     expect(put.status).toBe(405);
+  });
+});
+
+// Flow 2: the page's one write. GitHub and the agents' webhooks are a recorder here.
+describe("answering an ask", () => {
+  const OWNER = "owner@example.com";
+  const SECRET = "REPLY_ITAIBENAMRAM_PERSONAL_FINANCE";
+  const HOOKS = "HOOKS_ITAIBENAMRAM_PERSONAL_FINANCE";
+  const base = (details as Record<string, Record<string, unknown>>)["184"];
+  const askOf = (who: string, webhook: boolean) => ({
+    question: "Should the export include closed accounts?",
+    options: [{ label: "Only ones closed this year", meaning: "Adds the 4 accounts closed in 2025.", recommended: true }, { label: "No", meaning: null, recommended: false }],
+    who, at: "2026-12-03T14:12:00Z", webhook,
+  });
+  let calls: { url: string; auth: string | null; body: Record<string, unknown> }[];
+  let github = 201;
+  let hook = 200;
+  const recorder = async (url: string, init: RequestInit) => {
+    calls.push({ url, auth: new Headers(init.headers).get("Authorization"), body: JSON.parse(String(init.body)) });
+    return new Response("{}", { status: url.includes("api.github.com") ? github : hook });
+  };
+  const post = async (form: Record<string, string>, o: { email?: string; origin?: string; env?: Record<string, string>; path?: string } = {}) =>
+    handle(
+      new Request(`https://status.example.com${o.path ?? `/${REPO}/184/answer`}`, {
+        method: "POST",
+        headers: { "Cf-Access-Jwt-Assertion": await token({ email: o.email ?? OWNER }), Origin: o.origin ?? "https://status.example.com", "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(form).toString(),
+      }),
+      { ...e(), [SECRET]: "gh-token", ...(o.env ?? {}) } as unknown as Env,
+      { now: () => NOW, keys: async () => keys, fetch: recorder },
+    );
+  beforeEach(async () => {
+    calls = [];
+    github = 201;
+    hook = 200;
+    await e().STATUS.put(`status:${REPO}`, JSON.stringify({ ...fixture, owner_email: OWNER }));
+    await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify({ ...base, ask: askOf("claude", false) }));
+  });
+
+  it("posts one comment as the owner with the question, the choice and what it means, and nothing else (H2.8, H2.11)", async () => {
+    const r = await post({ choice: "1" });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`https://status.example.com/${REPO}/184`);
+    expect(calls).toHaveLength(1); // one write: no quote elsewhere, no mention, no label, no webhook
+    expect(calls[0].url).toBe(`https://api.github.com/repos/${REPO}/issues/184/comments`);
+    expect(calls[0].auth).toBe("Bearer gh-token");
+    expect(calls[0].body.body).toBe("> Should the export include closed accounts?\n\n**Only ones closed this year**: Adds the 4 accounts closed in 2025.\n<!-- status:page -->");
+    const panel = await (await get(`/${REPO}/184`, await token({ email: OWNER }))).text();
+    expect(panel).toContain('class="ask done"');
+    expect(panel).toContain("Sent to PR 184 as you");
+  });
+
+  it("posts a typed line the same way", async () => {
+    expect((await post({ text: "  Ask me next week  " })).status).toBe(303);
+    expect(calls[0].body.body).toBe("> Should the export include closed accounts?\n\n**Ask me next week**\n<!-- status:page -->");
+  });
+
+  it("also sends the whole answer to the asking agent's webhook, and to no one else (H2.13)", async () => {
+    await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify({ ...base, ask: askOf("grok", true) }));
+    const hooks = "sunny https://bots.example.com/r/sunny k-sunny\ngrok https://bots.example.com/r/grok k-grok";
+    expect((await post({ choice: "2" }, { env: { [HOOKS]: hooks } })).status).toBe(303);
+    expect(calls.map((c) => c.url)).toEqual([`https://api.github.com/repos/${REPO}/issues/184/comments`, "https://bots.example.com/r/grok"]);
+    expect(calls[1].auth).toBe("Bearer k-grok");
+    expect(calls[1].body).toEqual({
+      repo: REPO, item: 184, url: "https://github.com/itaibenamram/Personal-finance/pull/184",
+      question: "Should the export include closed accounts?", answer: "No", meaning: null, from: "owner",
+    });
+    expect(await (await get(`/${REPO}/184`, await token({ email: OWNER }))).text()).toContain("as you and to Grok");
+  });
+
+  it("sends nothing to an agent with no webhook line, and says when a webhook refuses", async () => {
+    await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify({ ...base, ask: askOf("grok", true) }));
+    expect((await post({ choice: "1" })).status).toBe(303); // no HOOKS secret
+    expect(calls).toHaveLength(1);
+    hook = 500;
+    calls = [];
+    await post({ choice: "1" }, { env: { [HOOKS]: "grok https://bots.example.com/r/grok k-grok" } });
+    expect(calls).toHaveLength(2);
+    expect(await (await get(`/${REPO}/184`, await token({ email: OWNER }))).text()).toContain("webhook wasn't reached");
+  });
+
+  it("refuses anyone but the owner, another origin, a missing token and an empty or long answer (H2.10)", async () => {
+    expect((await post({ choice: "1" }, { email: "viewer@example.com" })).status).toBe(403);
+    expect((await post({ choice: "1" }, { origin: "https://evil.example.com" })).status).toBe(403);
+    expect((await post({ choice: "1" }, { env: { [SECRET]: "" } })).status).toBe(409);
+    expect((await post({})).status).toBe(400);
+    expect((await post({ choice: "9" })).status).toBe(400);
+    expect((await post({ text: "x".repeat(2001) })).status).toBe(400);
+    expect((await post({ choice: "1" }, { path: `/${REPO}/184/answer/more` })).status).toBe(405);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("says Not sent and keeps the text when GitHub refuses, and records nothing", async () => {
+    github = 403;
+    const r = await post({ text: "Ask me next week" }, { env: { [HOOKS]: "claude https://bots.example.com/r/x k" } });
+    expect(r.status).toBe(502);
+    const body = await r.text();
+    expect(body).toContain("Not sent: GitHub said 403");
+    expect(body).toContain('value="Ask me next week"');
+    expect(calls).toHaveLength(1);
+    expect(await e().STATUS.get(`answered:${REPO}#184`)).toBeNull();
+  });
+
+  it("goes back to the panel when nothing is being asked", async () => {
+    await e().STATUS.put(`detail:${REPO}#184`, JSON.stringify(base));
+    expect((await post({ choice: "1" })).status).toBe(303);
+    expect(calls).toHaveLength(0);
   });
 });

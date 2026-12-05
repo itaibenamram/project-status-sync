@@ -1,0 +1,512 @@
+{
+  "131": {
+    "v": 1,
+    "kind": "issue",
+    "number": 131,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/131",
+    "waiting_on": "you",
+    "state": "quiet",
+    "since": "2026-12-02T10:00:00Z",
+    "note": null,
+    "title": "Keep or drop the idea: US estate tax",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "action": "decide",
+    "mentioned_by": [],
+    "text": "issue #131 Keep or drop the idea: US estate tax\nnext: you \u00b7 needs you to decide \u00b7 quiet \u00b7 since 12-02 10:00 \u00b7 epic #32\n"
+  },
+  "189": {
+    "v": 1,
+    "kind": "pr",
+    "number": 189,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/189",
+    "waiting_on": "you",
+    "state": "moving",
+    "since": "2026-12-03T12:20:00Z",
+    "note": "checks passed",
+    "title": "Share grants export",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "action": "merge",
+    "checks": [],
+    "size": {
+      "files": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "closes": [
+      {
+        "number": 170,
+        "title": "Sub-issue 170"
+      }
+    ],
+    "thread": null,
+    "text": "PR 189 Share grants export\nnext: you \u00b7 needs you to merge \u00b7 moving \u00b7 since 12-03 12:20 \u00b7 epic #32 \u00b7 closes #170\nsize: 0 files +0 -0\n"
+  },
+  "174": {
+    "v": 1,
+    "kind": "pr",
+    "number": 174,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/174",
+    "waiting_on": "you",
+    "state": "moving",
+    "since": "2026-12-03T13:42:00Z",
+    "note": "checks passed",
+    "title": "Story: sort movements yourself",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "action": "approve",
+    "checks": [],
+    "size": {
+      "files": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "closes": [
+      {
+        "number": 169,
+        "title": "Payee history for one place"
+      }
+    ],
+    "thread": null,
+    "text": "PR 174 Story: sort movements yourself\nnext: you \u00b7 needs you to approve \u00b7 moving \u00b7 since 12-03 13:42 \u00b7 epic #58 \u00b7 closes #169\nsize: 0 files +0 -0\n"
+  },
+  "188": {
+    "v": 1,
+    "kind": "pr",
+    "number": 188,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/188",
+    "waiting_on": "claude",
+    "state": "fixing",
+    "since": "2026-12-03T14:04:00Z",
+    "note": "a check is red",
+    "title": "See what you spent at the same place before",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "Shows what you spent at the same place before, on the movement's page.\n\nCloses #169. Related: #176",
+    "comments": [
+      {
+        "who": "claude",
+        "at": "2026-12-03T14:04:00Z",
+        "body": "Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now."
+      },
+      {
+        "who": "sunny",
+        "at": "2026-12-03T13:20:00Z",
+        "body": "Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sunday."
+      },
+      {
+        "who": "you",
+        "at": "2026-12-03T11:20:00Z",
+        "body": "Use the bank's own date, not the posting date."
+      },
+      {
+        "who": "claude",
+        "at": "2026-12-03T10:05:00Z",
+        "body": "Starting on the payee matcher."
+      }
+    ],
+    "comments_total": 4,
+    "checks": [
+      {
+        "name": "test \u00b7 android",
+        "state": "fail",
+        "at": "2026-12-03T14:20:00Z"
+      },
+      {
+        "name": "lint",
+        "state": "pass",
+        "at": "2026-12-03T14:18:00Z"
+      },
+      {
+        "name": "kit",
+        "state": "pass",
+        "at": "2026-12-03T14:18:00Z"
+      },
+      {
+        "name": "deploy preview",
+        "state": "run",
+        "at": null
+      }
+    ],
+    "size": {
+      "files": 6,
+      "added": 214,
+      "removed": 38
+    },
+    "closes": [
+      {
+        "number": 169,
+        "title": "Payee history for one place"
+      }
+    ],
+    "thread": "https://claude.ai/code/project/chan_01?thread=cmsg_02",
+    "text": "PR 188 See what you spent at the same place before\nnext: claude \u00b7 fixing \u00b7 since 12-03 14:04 \u00b7 epic #58 \u00b7 closes #169\nthread: https://claude.ai/code/project/chan_01?thread=cmsg_02\nchecks: FAIL test \u00b7 android | ok lint | ok kit | running deploy preview\nsize: 6 files +214 -38\nclaude 12-03 14:04: Pushed the payee matcher. One test fails on the Cal date format (DD/MM in the export); fixing it now.\nsunny 12-03 13:20: Cal shows the date as DD/MM in the export, but the statement uses the posting date, which is the day the bank books the payment rather than the day you paid. For most payments they match. Two of the 27 payments in #176 move a day because they were made late on a Friday and booked on Sun\u2026\nyou 12-03 11:20: Use the bank's own date, not the posting date.\n"
+  },
+  "39": {
+    "v": 1,
+    "kind": "issue",
+    "number": 39,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/39",
+    "waiting_on": "claude",
+    "state": "quiet",
+    "since": "2026-12-01T10:00:00Z",
+    "note": null,
+    "title": "Weekly review panel",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [
+      {
+        "who": "claude",
+        "at": "2026-12-01T10:00:00Z",
+        "body": "Started on the panel."
+      }
+    ],
+    "comments_total": 1,
+    "mentioned_by": [],
+    "text": "issue #39 Weekly review panel\nnext: claude \u00b7 quiet \u00b7 since 12-01 10:00 \u00b7 epic #32\nclaude 12-01 10:00: Started on the panel.\n"
+  },
+  "142": {
+    "v": 1,
+    "kind": "issue",
+    "number": 142,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/142",
+    "waiting_on": "sunny",
+    "state": "quiet",
+    "since": "2026-12-02T12:00:00Z",
+    "note": "asked",
+    "title": "Sunny's own sign-in, part 2",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "",
+    "comments": [
+      {
+        "who": "claude",
+        "at": "2026-12-02T12:00:00Z",
+        "body": "Asked Sunny to try the new sign-in."
+      }
+    ],
+    "comments_total": 1,
+    "mentioned_by": [],
+    "text": "issue #142 Sunny's own sign-in, part 2\nnext: sunny \u00b7 quiet \u00b7 since 12-02 12:00 \u00b7 epic #58\nclaude 12-02 12:00: Asked Sunny to try the new sign-in.\n"
+  },
+  "184": {
+    "v": 1,
+    "kind": "pr",
+    "number": 184,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/184",
+    "waiting_on": "claude",
+    "state": "running",
+    "since": "2026-12-03T14:16:00Z",
+    "note": "checks running",
+    "title": "Sort movements, part 1b",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "checks": [],
+    "size": {
+      "files": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "closes": [
+      {
+        "number": 171,
+        "title": "Sort movements, part 1b"
+      }
+    ],
+    "thread": null,
+    "text": "PR 184 Sort movements, part 1b\nnext: claude \u00b7 running \u00b7 since 12-03 14:16 \u00b7 epic #58 \u00b7 closes #171\nsize: 0 files +0 -0\n"
+  },
+  "190": {
+    "v": 1,
+    "kind": "pr",
+    "number": 190,
+    "url": "https://github.com/itaibenamram/Personal-finance/pull/190",
+    "waiting_on": "claude",
+    "state": "ready",
+    "since": "2026-12-03T14:02:00Z",
+    "note": "checks passed",
+    "title": "Share grants: the export's average price",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "checks": [],
+    "size": {
+      "files": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "closes": [
+      {
+        "number": 172,
+        "title": "Sub-issue 172"
+      }
+    ],
+    "thread": null,
+    "text": "PR 190 Share grants: the export's average price\nnext: claude \u00b7 ready \u00b7 since 12-03 14:02 \u00b7 epic #32 \u00b7 closes #172\nsize: 0 files +0 -0\n"
+  },
+  "150": {
+    "v": 1,
+    "kind": "issue",
+    "number": 150,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/150",
+    "waiting_on": "claude",
+    "state": "moving",
+    "since": "2026-12-03T14:00:00Z",
+    "note": "You replied",
+    "title": "Phone purchases capture",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "",
+    "comments": [
+      {
+        "who": "you",
+        "at": "2026-12-03T14:00:00Z",
+        "body": "Go with the second option."
+      },
+      {
+        "who": "claude",
+        "at": "2026-12-03T09:30:00Z",
+        "body": "Plan posted."
+      }
+    ],
+    "comments_total": 2,
+    "mentioned_by": [],
+    "text": "issue #150 Phone purchases capture\nnext: claude \u00b7 moving \u00b7 since 12-03 14:00 \u00b7 epic #58\nyou 12-03 14:00: Go with the second option.\nclaude 12-03 09:30: Plan posted.\n"
+  },
+  "168": {
+    "v": 1,
+    "kind": "issue",
+    "number": 168,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/168",
+    "waiting_on": "claude",
+    "state": "moving",
+    "since": "2026-12-03T13:57:00Z",
+    "note": "Sunny replied",
+    "title": "Transfer to your own Excellence account",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [
+      {
+        "who": "sunny",
+        "at": "2026-12-03T13:57:00Z",
+        "body": "Looks right to me."
+      },
+      {
+        "who": "claude",
+        "at": "2026-12-03T10:00:00Z",
+        "body": "Drafted the transfer screen."
+      }
+    ],
+    "comments_total": 2,
+    "mentioned_by": [],
+    "text": "issue #168 Transfer to your own Excellence account\nnext: claude \u00b7 moving \u00b7 since 12-03 13:57 \u00b7 epic #32\nsunny 12-03 13:57: Looks right to me.\nclaude 12-03 10:00: Drafted the transfer screen.\n"
+  },
+  "176": {
+    "v": 1,
+    "kind": "issue",
+    "number": 176,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/176",
+    "waiting_on": "sunny",
+    "state": "moving",
+    "since": "2026-12-03T13:20:00Z",
+    "note": "asked",
+    "title": "27 Cal bank payments match no statement",
+    "epic": {
+      "number": 58,
+      "title": "The everyday Sunup app"
+    },
+    "body": "",
+    "comments": [],
+    "comments_total": 0,
+    "mentioned_by": [
+      {
+        "number": 188,
+        "title": "See what you spent at the same place before"
+      }
+    ],
+    "text": "issue #176 27 Cal bank payments match no statement\nnext: sunny \u00b7 moving \u00b7 since 12-03 13:20 \u00b7 epic #58 \u00b7 PRs 188\n"
+  },
+  "123": {
+    "v": 1,
+    "kind": "issue",
+    "number": 123,
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/123",
+    "waiting_on": "grok",
+    "state": "moving",
+    "since": "2026-12-03T11:20:00Z",
+    "note": "asked",
+    "title": "Say when unsorted investments hide a suggestion",
+    "epic": {
+      "number": 32,
+      "title": "Investments"
+    },
+    "body": "",
+    "comments": [
+      {
+        "who": "claude",
+        "at": "2026-12-03T11:20:00Z",
+        "body": "Grok, which suggestions does this hide?"
+      }
+    ],
+    "comments_total": 1,
+    "mentioned_by": [],
+    "text": "issue #123 Say when unsorted investments hide a suggestion\nnext: grok \u00b7 moving \u00b7 since 12-03 11:20 \u00b7 epic #32\nclaude 12-03 11:20: Grok, which suggestions does this hide?\n"
+  },
+  "58": {
+    "v": 1,
+    "kind": "epic",
+    "number": 58,
+    "title": "The everyday Sunup app",
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/58",
+    "subs": [
+      {
+        "number": 100,
+        "title": "Sign in on the phone",
+        "state": "done"
+      },
+      {
+        "number": 101,
+        "title": "See your month",
+        "state": "done"
+      },
+      {
+        "number": 102,
+        "title": "Sort a movement",
+        "state": "done"
+      },
+      {
+        "number": 142,
+        "title": "Sunny's own sign-in, part 2",
+        "state": "to do"
+      },
+      {
+        "number": 169,
+        "title": "Payee history for one place",
+        "state": "in progress"
+      },
+      {
+        "number": 171,
+        "title": "Sort movements, part 1b",
+        "state": "in progress"
+      },
+      {
+        "number": 176,
+        "title": "27 Cal bank payments match no statement",
+        "state": "to do"
+      },
+      {
+        "number": 150,
+        "title": "Phone purchases capture",
+        "state": "to do"
+      }
+    ],
+    "text": "epic #58 The everyday Sunup app: 3/8 done\nin progress: #169 Payee history for one place; #171 Sort movements, part 1b\nto do: #142 Sunny's own sign-in, part 2; #176 27 Cal bank payments match no statement; #150 Phone purchases capture\n"
+  },
+  "32": {
+    "v": 1,
+    "kind": "epic",
+    "number": 32,
+    "title": "Investments",
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/32",
+    "subs": [
+      {
+        "number": 110,
+        "title": "Sub-issue 110",
+        "state": "done"
+      },
+      {
+        "number": 111,
+        "title": "Sub-issue 111",
+        "state": "done"
+      },
+      {
+        "number": 131,
+        "title": "Sub-issue 131",
+        "state": "to do"
+      },
+      {
+        "number": 168,
+        "title": "Sub-issue 168",
+        "state": "to do"
+      },
+      {
+        "number": 123,
+        "title": "Sub-issue 123",
+        "state": "to do"
+      },
+      {
+        "number": 39,
+        "title": "Sub-issue 39",
+        "state": "to do"
+      },
+      {
+        "number": 172,
+        "title": "Sub-issue 172",
+        "state": "in progress"
+      },
+      {
+        "number": 170,
+        "title": "Sub-issue 170",
+        "state": "in progress"
+      }
+    ],
+    "text": "epic #32 Investments: 2/8 done\nin progress: #172 Sub-issue 172; #170 Sub-issue 170\nto do: #131 Sub-issue 131; #168 Sub-issue 168; #123 Sub-issue 123; #39 Sub-issue 39\n"
+  },
+  "80": {
+    "v": 1,
+    "kind": "epic",
+    "number": 80,
+    "title": "Agent tools",
+    "url": "https://github.com/itaibenamram/Personal-finance/issues/80",
+    "subs": [
+      {
+        "number": 120,
+        "title": "Sub-issue 120",
+        "state": "done"
+      },
+      {
+        "number": 121,
+        "title": "Sub-issue 121",
+        "state": "to do"
+      }
+    ],
+    "text": "epic #80 Agent tools: 1/2 done\nto do: #121 Sub-issue 121\n"
+  }
+}

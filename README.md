@@ -60,7 +60,7 @@ Three things in the project's repo, and an optional fourth. An agent can do the 
 
 4. **Optional: green PRs merge themselves.** [Create a fine-grained token here](https://github.com/settings/personal-access-tokens/new?name=MERGE_TOKEN&description=Project+status%3A+merges+PRs+labelled+ready&expires_in=366&contents=write&pull_requests=write&workflows=write) (contents, pull requests and workflows: write come ticked; pick this repo under Repository access) and save it as the repo secret `MERGE_TOKEN`. Then a PR labelled `ready` squash-merges once every check is green and its branch is up to date; a branch that is behind is updated first. It merges with your token, so the workflows that run after a merge, like deploys, still start.
 
-Besides the refresh, a new comment on an issue sets off two things. If the owner wrote it without the Claude Code footer, `needs you` comes off. The owner's and each agent's comments are also quoted on every open PR that mentions the issue, which wakes the Claude thread watching that PR. A reply with no open PR shows on the page as Claude's turn. Set `replies: "false"` to turn this off. The page reads a PR's state from GitHub, so labels like `building` or `review` aren't needed and can be deleted.
+Besides the refresh, a new comment on an issue sets off two things. If the owner wrote it without the Claude Code footer, `needs you` comes off. The owner's and each agent's comments are also quoted on one open PR, the newest that mentions the issue, which wakes the Claude thread watching that PR. One reply wakes one thread. A reply with no open PR shows on the page as Claude's turn. Set `replies: "false"` to turn this off. The page reads a PR's state from GitHub, so labels like `building` or `review` aren't needed and can be deleted.
 
 On its first run the Action sets up the rest and says what it made: the storage, the page, and an Access sign-in for `viewers`. The run's summary links the page, at `https://project-status.<your-subdomain>.workers.dev/<owner>/<repo>`. More projects share the same page and storage; each adds only steps 1 to 3. Without the token the Action still works out the Status and keeps it on the run.
 
@@ -72,7 +72,28 @@ Agents don't need the page. Each is a few hundred tokens:
 
 - `uvx --from git+https://github.com/itaibenamram/project-status-sync status-sync --repo owner/name --text` prints the Status as short text, straight from GitHub (uses `GITHUB_TOKEN` or `gh auth token`).
 - The page serves the same text at `/<owner>/<repo>.txt`, and the full Status at `.json`.
+- One item: add `--item <number>` for its detail (who has it, checks, size, the latest comments, links) in at most 300 tokens. The page serves the same at `/<owner>/<repo>/<number>.txt`, and opens it as a panel at `/<owner>/<repo>/<number>`.
 - [docs/status.md](docs/status.md) describes the Status in one screen.
+
+### Asking the owner
+
+An agent that needs a call from the owner posts one comment on its own PR (or issue), then ends its turn and waits. It doesn't poll, and it reads nothing first:
+
+```
+<!-- status:ask -->
+Should the export include closed accounts?
+- [ ] Only ones closed this year (recommended): adds the 4 accounts closed in 2025
+- [ ] Yes, all of them
+- [ ] No: open accounts only, as today
+```
+
+The marker goes on its own line, then the question on one line, then up to 4 options; `(recommended)` and the meaning after the colon are optional. It shows on the page as a needs-you row. The owner's tap comes back as one comment on the same item, holding the question, the choice and what it means, with `<!-- status:page -->`. That is the whole message: nothing else is posted anywhere, and no other thread is woken. An answer is information, never approval for a step that can't be undone.
+
+The page writes only after the owner's tap. To answer, it uses the `merge-token` (give it issues: write to answer on issues too), and only the sign-in named by `owner_email` in the settings (the first of `viewers` unless set) may answer.
+
+### Agents that take answers by webhook
+
+An agent that doesn't watch GitHub comments, such as a Grok Bot routine, can get the owner's answer pushed to it. Give it `webhook: true` in the settings, and save the repo secret `AGENT_WEBHOOKS` with one line per agent, `<agent key> <url> <key>`, passed to the Action as `agent-webhooks`. When that agent asked, the page also sends one `POST <url>` with `Authorization: Bearer <key>` and JSON `repo`, `item`, `url`, `question`, `answer`, `meaning`, `from`. A run starts only for an answer meant for that agent, and it needs no read to understand it.
 
 ## Claude Code
 
